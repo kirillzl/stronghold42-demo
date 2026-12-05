@@ -3,65 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stronghold42 × Grok: live demo</title>
-<meta name="description" content="Deterministic trade-finance compliance agents propose, a human officer decides, Grok 4.7 explains behind a guard that rejects invented numbers and dates. Synthetic data, TRL 4.">
-<meta property="og:title" content="Stronghold42 × Grok: live demo">
-<meta property="og:description" content="Agents propose. A human decides. Grok 4.7 explains, and a guard rejects invented numbers. Click Run.">
+<title>Stronghold42 × Grok: can AI check trade documents without inventing facts?</title>
+<meta name="description" content="Banks check trade documents by hand. Stronghold42 lets AI agents find the problems, Grok explain them, and a human decide, with a guard so Grok can't invent a date or amount. Synthetic data.">
+<meta property="og:title" content="Stronghold42 × Grok: try to make Grok lie">
+<meta property="og:description" content="AI agents find the problem, Grok explains it, a human decides, and a guard blocks invented dates and amounts. Live demo, synthetic data.">
 <meta name="theme-color" content="#0B0D0D">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d0d'/%3E%3Ctext x='16' y='22' font-size='15' text-anchor='middle' fill='%237cc2bb' font-family='monospace'%3E42%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0b0d0d;--panel:#101414;--line:#1f2626;--line2:#2a3333;--text:#ece9e2;--mute:#8d9592;--dim:#5f6866;--teal:#7cc2bb;--teal2:#2d6a66;--amber:#d9a845;--red:#e07a6a;--green:#8cc79a;--mono:'IBM Plex Mono',ui-monospace,monospace;--sans:'Instrument Sans',system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif}
-*{box-sizing:border-box}html,body{margin:0;background:var(--ink);color:var(--text);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+:root{--ink:#0b0d0d;--panel:#101414;--line:#1f2626;--line2:#2a3333;--text:#ece9e2;--mute:#8d9592;--dim:#5f6866;--teal:#7cc2bb;--teal2:#2d6a66;--amber:#d9a845;--red:#e07a6a;--redbg:#2a1512;--green:#8cc79a;--greenbg:#13231a;--mono:'IBM Plex Mono',ui-monospace,monospace;--sans:'Instrument Sans',system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif}
+*{box-sizing:border-box}html,body{margin:0;background:var(--ink);color:var(--text);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
 .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,13,13,.92);backdrop-filter:blur(6px);z-index:5}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,13,13,.94);backdrop-filter:blur(6px);z-index:5}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:56px}
 .logo{font-family:var(--serif);font-size:21px;color:var(--text)}.logo b{color:var(--teal);font-weight:400}
 nav{display:flex;gap:22px;font-size:13px;color:var(--mute);align-items:center}nav a{color:var(--mute)}nav a:hover{color:var(--text);text-decoration:none}
 .cta{background:var(--teal2);color:var(--text)!important;padding:7px 13px;border-radius:6px}
 .banner{border-bottom:1px solid var(--line);background:#0e1212;font:500 11px/1 var(--mono);letter-spacing:.09em;color:var(--mute);text-transform:uppercase}
 .banner .wrap{display:flex;gap:18px;flex-wrap:wrap;padding-top:11px;padding-bottom:11px}.banner span::before{content:"● ";color:var(--teal)}
-.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.12em;color:var(--teal);text-transform:uppercase}.eyebrow i{color:var(--dim);font-style:normal;margin-left:10px}
-h1{font:400 50px/1.05 var(--serif);margin:14px 0 10px;letter-spacing:-.01em}h1 em{color:var(--mute);font-style:normal}
-.lede{color:var(--mute);max-width:700px;margin:0 0 26px;font-size:16px}
-.hero{padding:44px 0 8px}
-.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 8px}
-.case{font:500 12px/1 var(--mono);padding:9px 11px;border:1px solid var(--line2);border-radius:6px;background:transparent;color:var(--mute);cursor:pointer}
-.case[aria-pressed=true]{border-color:var(--teal);color:var(--text);background:#122020}
-.casetitle{color:var(--mute);font-size:13px;margin:6px 0 18px;min-height:20px}
-.btn{font:600 14px/1 var(--sans);padding:12px 18px;border-radius:7px;border:1px solid var(--teal2);background:var(--teal2);color:var(--text);cursor:pointer}
+.hero{padding:40px 0 6px}
+h1{font:400 44px/1.12 var(--serif);margin:0 0 12px;letter-spacing:-.01em;max-width:960px}h1 em{color:var(--mute);font-style:normal}
+.eyebrow{font:500 11px/1 var(--mono);letter-spacing:.12em;color:var(--teal);text-transform:uppercase;margin-bottom:14px}
+.q{margin:26px 0 14px;font:400 30px/1.25 var(--serif)}.q b{font-weight:400;color:var(--red)}
+.cmp{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel)}
+.cmp table{width:100%;border-collapse:collapse}.cmp th,.cmp td{text-align:left;padding:14px 18px;border-top:1px solid var(--line);font-size:18px}
+.cmp th{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);border-top:0;background:#0d1111}
+.cmp td.l{color:var(--mute);width:18%}.cmp td.v{font-weight:500}
+.cmp tr.bad td{background:var(--redbg)}.cmp tr.bad td.v.doc{color:#ffb3a3}
+.m{font:600 14px var(--mono);padding:5px 10px;border-radius:6px;white-space:nowrap}.m.ok{color:var(--green);background:var(--greenbg)}.m.bad{color:#ffd0c6;background:#5a2219}
+.extra{margin-top:10px;font-size:14px;color:var(--amber)}
+.actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:24px 0 6px}
+.btn{font:600 16px/1 var(--sans);padding:15px 22px;border-radius:9px;border:1px solid var(--teal2);background:var(--teal2);color:var(--text);cursor:pointer}
 .btn:hover{filter:brightness(1.15)}.btn:disabled{opacity:.45;cursor:wait}
-.btn.ghost{background:transparent;border-color:#5a3a33;color:#f0b3a6}
-.hint{font:12px var(--mono);color:var(--dim)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:22px 0}
-.card{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:18px 18px 16px;position:relative;min-height:120px}
-.card.wide{grid-column:1/-1}
-.card h3{margin:0 0 12px;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between;gap:10px}
-.card h3 .tag{color:var(--dim)}
-.empty{color:var(--dim);font:13px var(--mono)}
-.f{border-top:1px solid var(--line);padding:10px 0}.f:first-child{border-top:0;padding-top:0}
-.f .row{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.st{font:500 11px/1 var(--mono);padding:4px 7px;border-radius:4px;letter-spacing:.05em}
-.st.DISCREPANCY{color:var(--red);background:#2a1714}.st.HIT{color:var(--amber);background:#2a2110}.st.INFO{color:var(--amber);background:#211d12}.st.OK,.st.NO_MATCH{color:var(--green);background:#14231a}
-.fid{font:500 13px var(--mono)}.agent{font:12px var(--mono);color:var(--dim)}
-.f p{margin:6px 0 4px;font-size:14px}.ev{font:12px var(--mono);color:var(--mute)}.ev b{color:var(--teal);font-weight:500}
-.proposal{font:500 22px/1.2 var(--mono);margin:4px 0 8px}.proposal.HOLD_FOR_SCREENING_REVIEW,.proposal.DISCREPANCY_PROPOSED{color:var(--amber)}.proposal.COMPLYING_PROPOSED{color:var(--green)}
-.small{font-size:13px;color:var(--mute)}
-.note{font:17px/1.6 var(--sans);min-height:84px;white-space:pre-wrap}
+.btn.lie{background:#7a2a1f;border-color:#a8473a;font-size:18px;padding:17px 26px;box-shadow:0 0 0 4px rgba(224,122,106,.12)}
+.hint{font:12px var(--mono);color:var(--dim);flex-basis:100%}
+.steps{list-style:none;margin:26px 0 10px;padding:0;display:grid;gap:12px}
+.step{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:44px 1fr;gap:6px 14px;opacity:.55;transition:opacity .3s,border-color .3s}
+.step.on{opacity:1}.step.ok{border-color:#2c4a3a}.step.bad{border-color:#6a2e25}
+.step>*:not(.n){grid-column:2}.n{grid-row:1/4;grid-column:1;width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font:500 15px var(--mono);color:var(--mute)}
+.step.on .n{border-color:var(--teal);color:var(--teal)}.step.bad .n{border-color:var(--red);color:var(--red)}
+.st{font:600 18px var(--sans)}.st small{font:400 12px var(--mono);color:var(--dim);margin-left:8px;letter-spacing:.04em}
+.sd{color:var(--mute);font-size:15px}
+.note{font-size:18px;line-height:1.6;color:var(--text);white-space:pre-wrap}
 .note .planted{background:#3a1611;color:#ffb3a3;border-bottom:1px dashed var(--red)}
-.cursor{display:inline-block;width:8px;height:17px;background:var(--teal);vertical-align:-3px;animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
-.think{font:13px var(--mono);color:var(--teal)}
-.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.pill{font:12px var(--mono);border:1px solid var(--line2);border-radius:999px;padding:4px 9px;color:var(--mute)}.pill b{color:var(--text);font-weight:500}
-.verdict{font:500 20px/1.2 var(--mono);margin:2px 0 8px}.verdict.ok{color:var(--green)}.verdict.bad{color:var(--red)}
-.shown{border-left:2px solid var(--line2);padding:4px 0 4px 12px;margin-top:10px;font-size:14px}
-table{width:100%;border-collapse:collapse;font:12px var(--mono)}td,th{text-align:left;padding:6px 8px;border-top:1px solid var(--line)}th{color:var(--dim);font-weight:500}td.h{color:var(--teal)}
-.how{border-top:1px solid var(--line);margin-top:30px;padding:30px 0 50px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.how h4{font:400 22px/1.2 var(--serif);margin:8px 0 6px}.how p{color:var(--mute);font-size:14px;margin:0}
+.think{font:14px var(--mono);color:var(--teal)}
+.cursor{display:inline-block;width:8px;height:18px;background:var(--teal);vertical-align:-3px;animation:b 1s steps(1) infinite}@keyframes b{50%{opacity:0}}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.pill{font:12px var(--mono);border:1px solid var(--line2);border-radius:999px;padding:4px 9px;color:var(--mute)}.pill b{color:var(--text);font-weight:500}
+.verdict{font:600 22px var(--sans)}.verdict.ok{color:var(--green)}.verdict.bad{color:var(--red)}
+.blocked{margin-top:8px;font-size:18px;color:#ffd0c6;background:#3a1611;border:1px solid #7a2a1f;border-radius:8px;padding:12px 14px}
+.shown{border-left:2px solid var(--line2);padding:4px 0 4px 12px;margin-top:10px;font-size:15px;color:var(--mute)}
+.decision{font:600 20px var(--sans)}
+details{margin:26px 0;border:1px solid var(--line);border-radius:12px;background:#0d1111}
+summary{cursor:pointer;padding:14px 18px;font:500 13px var(--mono);letter-spacing:.06em;color:var(--mute)}
+.tech{padding:4px 18px 18px}.tech h4{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:16px 0 8px}
+.f{border-top:1px solid var(--line);padding:9px 0;font-size:14px}.f:first-child{border-top:0}
+.tag{font:500 11px var(--mono);padding:3px 6px;border-radius:4px;margin-right:6px}.tag.DISCREPANCY{color:var(--red);background:#2a1714}.tag.HIT,.tag.INFO{color:var(--amber);background:#2a2110}.tag.OK,.tag.NO_MATCH{color:var(--green);background:#14231a}
+.ev{font:12px var(--mono);color:var(--mute)}
+table.led{width:100%;border-collapse:collapse;font:12px var(--mono)}table.led td,table.led th{text-align:left;padding:5px 8px;border-top:1px solid var(--line)}table.led th{color:var(--dim);font-weight:500}table.led td.h{color:var(--teal)}
+.cases{display:flex;gap:8px;flex-wrap:wrap}.case{font:500 12px var(--mono);padding:7px 10px;border:1px solid var(--line2);border-radius:6px;background:transparent;color:var(--mute);cursor:pointer}.case[aria-pressed=true]{border-color:var(--teal);color:var(--text);background:#122020}
+.how{border-top:1px solid var(--line);margin-top:20px;padding:26px 0 40px;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.how h4{font:400 21px/1.2 var(--serif);margin:6px 0}.how p{color:var(--mute);font-size:14px;margin:0}
 footer{border-top:1px solid var(--line);color:var(--dim);font:12px var(--mono);padding:20px 0 40px}footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.err{color:var(--red);font:13px var(--mono)}
-@media(max-width:800px){.grid,.how{grid-template-columns:1fr}h1{font-size:36px}nav .hide{display:none}}
+.err{color:var(--red);font:14px var(--mono)}
+@media(max-width:800px){h1{font-size:32px}.q{font-size:24px}.how{grid-template-columns:1fr}nav .hide{display:none}.cmp th,.cmp td{padding:10px;font-size:15px}}
 </style>
 </head>
 <body>
@@ -69,34 +75,48 @@ footer{border-top:1px solid var(--line);color:var(--dim);font:12px var(--mono);p
   <a class="logo" href="https://stronghold42.com">Stronghold<b>42</b></a>
   <nav><span class="hide">Live demo · Grok for Builders</span><a href="https://github.com/kirillzl/stronghold42-demo">GitHub repo</a><a class="cta" href="https://stronghold42.com">stronghold42.com</a></nav>
 </div></header>
-<div class="banner"><div class="wrap"><span>Synthetic data only</span><span>TRL 4</span><span>Agents propose · a human officer decides</span><span>Grok explains, never decides</span></div></div>
+<div class="banner"><div class="wrap"><span>Synthetic data only</span><span>TRL 4</span><span>A human decides</span><span>Grok explains, never decides</span></div></div>
 
 <main class="wrap">
   <section class="hero">
-    <div class="eyebrow">Live demo <i>trade-finance compliance · documentary credits</i></div>
-    <h1>Agents propose. A human decides.<br><em>Grok 4.7 explains, and a guard checks every number.</em></h1>
-    <p class="lede">Pick a synthetic case and press Run. Deterministic agents check the documents, an adjudicator makes a proposal, Grok 4.7 streams a plain-language note for the officer, and a guard rejects the note if it contains any number or date that is not in the evidence. <b>Tamper test</b> plants a fake date and amount in Grok's output so you can watch the guard catch it.</p>
-    <div class="controls" id="cases"></div>
-    <div class="casetitle" id="casetitle"></div>
-    <div class="controls">
-      <button class="btn" id="run">Run live with Grok</button>
-      <button class="btn ghost" id="tamper">Tamper test</button>
-      <span class="hint" id="status">Each run makes one live xAI API call (server-side). Limited to 10 runs per hour per visitor.</span>
+    <div class="eyebrow">Live demo · real grok-4.7 calls</div>
+    <h1>Banks check trade documents by hand. Stronghold42 lets AI agents find the problems, Grok explain them, and a human decide, <em>with a guard so Grok can't invent a date or amount.</em></h1>
+
+    <div class="q" id="question">The contract says ship from <b>Rotterdam</b>. The shipping document says <b>Antwerp</b>. Should the bank pay?</div>
+    <div class="cmp"><table><thead><tr><th></th><th>Contract says</th><th>Document says</th><th>Match?</th></tr></thead><tbody id="rows">
+      <tr class="bad"><td class="l">Ship from</td><td class="v">Rotterdam</td><td class="v doc">Antwerp</td><td><span class="m bad">✗ mismatch</span></td></tr>
+      <tr><td class="l">Ship by</td><td class="v">by 30 Nov 2026</td><td class="v doc">shipped 12 Nov 2026</td><td><span class="m ok">✓ match</span></td></tr>
+      <tr><td class="l">Amount</td><td class="v">up to EUR 250,000</td><td class="v doc">invoice EUR 248,500</td><td><span class="m ok">✓ match</span></td></tr>
+    </tbody></table></div>
+    <div class="extra" id="extra"></div>
+
+    <div class="actions">
+      <button class="btn" id="run">▶ Run it with Grok (live)</button>
+      <button class="btn lie" id="lie">Try to make Grok lie</button>
+      <span class="hint" id="status">Each click makes one real grok-4.7 call on the server. "Try to make Grok lie" plants a fake amount and date in Grok's answer.</span>
     </div>
   </section>
 
-  <section class="grid">
-    <div class="card" id="c-agents"><h3><span>01 · Agents</span><span class="tag">deterministic · no model</span></h3><div class="empty">Findings appear here.</div></div>
-    <div class="card" id="c-adj"><h3><span>02 · Adjudicator proposal</span><span class="tag">fixed precedence · no model</span></h3><div class="empty">HOLD &gt; DISCREPANCY &gt; COMPLYING</div></div>
-    <div class="card wide" id="c-grok"><h3><span>03 · Officer note</span><span class="tag" id="grok-tag">Grok 4.7 via xAI Responses API · non-authoritative</span></h3><div class="note" id="note"><span class="empty">The note streams here.</span></div><div class="meta" id="meta"></div></div>
-    <div class="card" id="c-guard"><h3><span>04 · Guard</span><span class="tag">numbers &amp; dates must come from the evidence</span></h3><div class="empty">Verdict appears here.</div></div>
-    <div class="card" id="c-off"><h3><span>05 · Officer decides · ledger</span><span class="tag">hash-chained</span></h3><div class="empty">Decision and audit trail appear here.</div></div>
-  </section>
+  <ol class="steps">
+    <li class="step" id="s1"><span class="n">1</span><div class="st">Agents check the documents <small>deterministic code, no AI</small></div><div class="sd" id="d1">Compare the shipping document and invoice against the contract.</div></li>
+    <li class="step" id="s2"><span class="n">2</span><div class="st">Rules flag the mismatch <small>fixed rules, same input → same answer</small></div><div class="sd" id="d2">Anything that does not match is flagged. No AI in this step.</div></li>
+    <li class="step" id="s3"><span class="n">3</span><div class="st">Grok explains it to a human <small id="grok-tag">grok-4.7 · xAI API</small></div><div class="sd note" id="note">Grok writes a short note for the person who has to decide.</div><div class="pills" id="pills"></div></li>
+    <li class="step" id="s4"><span class="n">4</span><div class="st">Guard blocks invented facts <small>every number and date must be in the documents</small></div><div class="sd" id="d4">If Grok mentions a number or date that is not in the documents, its note is blocked.</div></li>
+    <li class="step" id="s5"><span class="n">5</span><div class="st">A human decides <small>the AI never decides</small></div><div class="sd" id="d5">The officer accepts or overrides, and every step is written to a tamper-evident log.</div></li>
+  </ol>
+
+  <details id="tech"><summary>Show technical details (banking codes, rule IDs, ledger, other cases)</summary><div class="tech">
+    <h4>Other synthetic cases</h4><div class="cases" id="cases"></div>
+    <h4>Agent findings</h4><div id="t-findings" class="ev">Run a case to see the raw findings.</div>
+    <h4>Adjudicator proposal</h4><div id="t-prop" class="ev">—</div>
+    <h4>Hash-chained ledger</h4><div id="t-ledger" class="ev">—</div>
+    <h4>Glossary</h4><div class="ev">Contract = letter of credit (credit field 44E: port of loading). Shipping document = bill of lading (B/L). MT707 = SWIFT amendment message. Rules R01–R04 point to UCP 600 articles. All parties, vessels and amounts are fictional.</div>
+  </div></details>
 
   <section class="how">
-    <div><div class="eyebrow">Where Grok is used</div><h4>Only for the explanation.</h4><p>Rules, screening and the proposal are deterministic Python. Grok receives only the structured findings and evidence, with instructions to add no facts and recommend no decision.</p></div>
-    <div><div class="eyebrow">The guard</div><h4>No invented numbers.</h4><p>If the note contains a number or date not present in the evidence, it is rejected, the officer sees the deterministic template instead, and the rejected text is kept in the ledger.</p></div>
-    <div><div class="eyebrow">Honest limits</div><h4>A demo, not a product.</h4><p>Four hand-written synthetic cases, a fictional watchlist, TRL 4. The guard checks digits only. Measured results and code: <a href="https://github.com/kirillzl/stronghold42-demo">github.com/kirillzl/stronghold42-demo</a>.</p></div>
+    <div><div class="eyebrow">Where Grok is used</div><h4>Only to explain.</h4><p>Checks and the proposal are plain Python. Grok gets the findings and evidence, with instructions to add no facts and recommend nothing.</p></div>
+    <div><div class="eyebrow">The guard</div><h4>No invented numbers.</h4><p>Any number or date in Grok's note that is not in the documents blocks the note. The human sees a fixed template instead, and the block is logged.</p></div>
+    <div><div class="eyebrow">Honest limits</div><h4>A demo, not a product.</h4><p>Hand-written synthetic cases, TRL 4. The guard checks digits only. Code and measured results: <a href="https://github.com/kirillzl/stronghold42-demo">github.com/kirillzl/stronghold42-demo</a>.</p></div>
   </section>
 </main>
 <footer><div class="wrap"><span>Stronghold42 · all data synthetic · not a customer case · not legal advice</span><span><a href="https://github.com/kirillzl/stronghold42-demo">source (MIT)</a> · <a href="https://stronghold42.com">stronghold42.com</a></span></div></footer>
@@ -104,65 +124,64 @@ footer{border-top:1px solid var(--line);color:var(--dim);font:12px var(--mono);p
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let current="TC-SYN-44E", cases=[], busy=false, left=null;
+const DEFAULT="TC-SYN-PORT-01";
+let current=DEFAULT,busy=false,left=null,timer=null,t0=0,noteText="";
 async function loadCases(){
-  try{const r=await fetch("/api/run?list=1");cases=(await r.json()).cases}catch(e){cases=[{case_id:"TC-SYN-44E",title:""}]}
-  const order=["TC-SYN-44E","TC-SYN-SCR-07","TC-SYN-AMT-12","TC-SYN-CLEAN-01"];
-  cases.sort((a,b)=>order.indexOf(a.case_id)-order.indexOf(b.case_id));
-  $("#cases").innerHTML=cases.map(c=>`<button class="case" data-id="${esc(c.case_id)}" aria-pressed="${c.case_id===current}">${esc(c.case_id)}</button>`).join("");
-  document.querySelectorAll(".case").forEach(b=>b.onclick=()=>{if(busy)return;current=b.dataset.id;document.querySelectorAll(".case").forEach(x=>x.setAttribute("aria-pressed",x===b));showTitle()});
-  showTitle();
+  let cases=[];try{cases=(await (await fetch("/api/run?list=1")).json()).cases}catch(e){}
+  cases.sort((a,b)=>(a.case_id===DEFAULT?-1:b.case_id===DEFAULT?1:a.case_id.localeCompare(b.case_id)));
+  $("#cases").innerHTML=cases.map(c=>`<button class="case" data-id="${esc(c.case_id)}" aria-pressed="${c.case_id===current}" title="${esc(c.title)}">${c.case_id===DEFAULT?"Simple case (default)":esc(c.case_id)}</button>`).join("");
+  document.querySelectorAll(".case").forEach(b=>b.onclick=()=>{if(busy)return;current=b.dataset.id;document.querySelectorAll(".case").forEach(x=>x.setAttribute("aria-pressed",x===b));
+    $("#question").textContent=b.title;$("#rows").innerHTML='<tr><td class="l" colspan="4">Press Run to compare this case.</td></tr>';$("#extra").textContent="";reset();window.scrollTo({top:0,behavior:"smooth"})});
 }
-function showTitle(){const c=cases.find(c=>c.case_id===current);$("#casetitle").textContent=c&&c.title?`${c.case_id}: ${c.title}`:""}
-function head(id){return $(id).querySelector("h3").outerHTML}
-function renderAnalysis(ev){
-  const fs=ev.findings, notOk=fs.filter(f=>f.status!=="OK"), ok=fs.filter(f=>f.status==="OK");
-  $("#c-agents").innerHTML=head("#c-agents")+notOk.map(f=>`<div class="f"><div class="row"><span class="st ${esc(f.status)}">${esc(f.status==="INFO"?"ON FILE":f.status==="NO_MATCH"?"NO MATCH":f.status)}</span><span class="fid">${esc(f.id)}</span><span class="agent">${esc(f.agent)}</span></div><p>${esc(f.summary)}</p>${(f.evidence||[]).map(e=>`<div class="ev">↳ ${esc(e.doc)} / ${esc(e.field)}: <b>${esc(e.value)}</b></div>`).join("")}</div>`).join("")+
-   (ok.length?`<div class="f"><div class="row"><span class="st OK">OK</span><span class="ev">${ok.map(f=>esc(f.id+" "+f.title.toLowerCase())).join(" · ")}</span></div></div>`:"")+
-   `<div class="small" style="margin-top:8px">computed server-side in ${ev.ms} ms by <code>s42demo.engine</code></div>`;
-  const d=ev.decision;
-  $("#c-adj").innerHTML=head("#c-adj")+`<div class="proposal ${esc(d.proposal)}">${esc(d.proposal)}</div><div class="small">${d.reasons&&d.reasons.length?"Based on "+esc(d.reasons.join(", ")):"No discrepancy or screening hit"}</div><div class="small" style="margin-top:10px">A proposal only. The adjudicator uses fixed precedence and no model; the same input always gives the same proposal.</div>`;
+function step(n,cls){const s=$("#s"+n);s.className="step on"+(cls?" "+cls:"")}
+function reset(){for(let i=1;i<=5;i++)$("#s"+i).className="step";$("#pills").innerHTML="";}
+function renderPlain(p){
+  $("#rows").innerHTML=p.rows.map(r=>`<tr class="${r.match?"":"bad"}"><td class="l">${esc(r.label)}</td><td class="v">${esc(r.contract)}</td><td class="v doc">${esc(r.document)}</td><td><span class="m ${r.match?"ok":"bad"}">${r.match?"✓ match":"✗ mismatch"}</span></td></tr>`).join("");
+  if(current!==DEFAULT)$("#question").textContent=p.question;
+  $("#extra").textContent=(p.screening_hit?"⚠ "+p.screening_text+" ":"")+(p.amendment_on_file?"Note: an amendment on file may change this; see technical details.":"");
 }
-let timer=null,t0=0,noteText="";
+function renderTech(ev){
+  $("#t-findings").innerHTML=ev.findings.map(f=>`<div class="f"><span class="tag ${esc(f.status)}">${esc(f.status)}</span><b>${esc(f.id)}</b> ${esc(f.agent)} · ${esc(f.summary)}<div class="ev">${(f.evidence||[]).map(e=>`${esc(e.doc)} / ${esc(e.field)}: ${esc(e.value)}`).join(" · ")} ${f.ref?"· "+esc(f.ref):""}</div></div>`).join("");
+  $("#t-prop").textContent=`${ev.decision.proposal} (reasons: ${ev.decision.reasons.join(", ")||"none"}) · computed in ${ev.ms} ms by s42demo.engine`;
+}
 function setNote(html,cursor){$("#note").innerHTML=html+(cursor?'<span class="cursor"></span>':"")}
 function pill(k,v){return `<span class="pill">${esc(k)} <b>${esc(v)}</b></span>`}
 async function run(tamper){
-  if(busy)return;busy=true;$("#run").disabled=$("#tamper").disabled=true;
-  ["#c-agents","#c-adj","#c-guard","#c-off"].forEach(id=>$(id).innerHTML=head(id)+'<div class="empty">…</div>');
-  $("#meta").innerHTML="";noteText="";setNote('<span class="think">connecting…</span>');
-  t0=performance.now();let first=false,src="",model="";
+  if(busy)return;busy=true;$("#run").disabled=$("#lie").disabled=true;reset();
+  $("#d1").textContent="Checking…";step(1);
+  setNote('<span class="think">waiting…</span>');noteText="";t0=performance.now();let first=false,src="";
   const tick=()=>{if(!first)setNote(`<span class="think">${src==="live"?"Grok 4.7 is reasoning":"waiting"} · ${((performance.now()-t0)/1000).toFixed(1)}s</span>`,true)};
   try{
     const r=await fetch(`/api/run?case=${encodeURIComponent(current)}&tamper=${tamper?1:0}`,{cache:"no-store"});
-    if(r.status===429)throw new Error("rate limit reached for your connection; try again later");if(!r.ok||!r.body)throw new Error("HTTP "+r.status);
+    if(r.status===429)throw new Error("rate limit reached for your connection; try again later");
+    if(!r.ok||!r.body)throw new Error("HTTP "+r.status);
     const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
     while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
       let i;while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);if(!line.trim())continue;const ev=JSON.parse(line);
-        if(ev.type==="analysis"){renderAnalysis(ev)}
-        else if(ev.type==="explain"){src=ev.source;model=ev.model;t0=performance.now();timer=setInterval(tick,100);tick();
-          $("#grok-tag").textContent=src==="live"?`${model} · live · streaming · non-authoritative`:src==="cached"?`${model} · cached last good live output (${ev.cached_at||""}) · ${ev.reason}`:`mock (no model) · ${ev.reason}`;
-          if(ev.remaining_this_hour!==undefined){left=ev.remaining_this_hour;$("#status").textContent=`Live call to the xAI API in progress (server-side).`}
-          else $("#status").textContent=`Not a live call: ${ev.reason}. Showing ${src==="cached"?"the last good live Grok output for this case":"the local mock"}.`}
+        if(ev.type==="analysis"){renderPlain(ev.plain);renderTech(ev);
+          const bad=ev.plain.rows.filter(r=>!r.match);
+          $("#d1").textContent=`Checked ${ev.plain.rows.length} things against the contract in ${ev.ms} ms.`;step(1,"ok");
+          $("#d2").innerHTML=bad.length||ev.plain.screening_hit?`<b style="color:var(--red)">Flagged:</b> ${bad.map(r=>esc(`${r.label}: contract says ${r.contract}, document says ${r.document}`)).join("; ")}${ev.plain.screening_hit?(bad.length?"; ":"")+"possible watchlist match":""}.`:"Nothing flagged: everything matches.";
+          step(2,bad.length||ev.plain.screening_hit?"bad":"ok");step(3)}
+        else if(ev.type==="explain"){src=ev.source;t0=performance.now();timer=setInterval(tick,100);tick();
+          $("#grok-tag").textContent=src==="live"?`${ev.model} · live · streaming`:src==="cached"?`${ev.model} · cached last good live answer (${ev.reason})`:`local mock, no model (${ev.reason})`;
+          if(ev.remaining_this_hour!==undefined)left=ev.remaining_this_hour}
         else if(ev.type==="delta"){if(!first){first=true;clearInterval(timer)}noteText+=ev.t;setNote(esc(noteText),true)}
         else if(ev.type==="tamper"){setNote(esc(noteText)+`<span class="planted">${esc(ev.t)}</span>`,false)}
-        else if(ev.type==="guard"){if(!tamper)setNote(esc(noteText),false);renderGuard(ev,tamper)}
-        else if(ev.type==="ledger"){renderLedger(ev)}
-        else if(ev.type==="done"){clearInterval(timer);if(ev.source==="live")$("#status").textContent=`Done: live ${ev.model} call. ${left} live runs left this hour for you.`;
-          $("#meta").innerHTML=pill("model",ev.model)+pill("source",ev.source)+(ev.source==="live"?pill("time to first token",ev.ttft_s+" s")+pill("Grok latency",ev.latency_s+" s"):"")+pill("end to end",ev.total_s+" s")+pill("max_output_tokens","300")+(ev.tamper?pill("tamper test","on"):"")}
+        else if(ev.type==="guard"){if(!tamper)setNote(esc(noteText),false);step(3,"ok");
+          if(ev.ok){$("#d4").innerHTML=`<span class="verdict ok">✓ Passed.</span> Every number and date in Grok's note is in the documents, so the human sees Grok's note.`;step(4,"ok")}
+          else{$("#d4").innerHTML=`<span class="verdict bad">⛔ Blocked.</span><div class="blocked"><b>Blocked:</b> ${esc(ev.blocked.join(" and "))} ${ev.blocked.length>1?"are":"is"} not in the documents.</div><div class="shown">Grok's note is thrown away. The human sees this fixed text instead: ${esc(ev.shown_text)}</div>`;step(4,"bad")}}
+        else if(ev.type==="ledger"){const o=ev.officer;
+          $("#d5").innerHTML=o?`<span class="decision">${esc(o.decision==="REJECT"?"Overrides the system":o.decision==="ACCEPT"?"Agrees with the flag":"Amends")}</span> · ${esc(o.reason)} <span class="ev">(scripted for the demo, ${esc(o.officer)})</span>`:"Waiting for a human.";step(5,"ok");
+          $("#t-ledger").innerHTML=`<table class="led"><tr><th>#</th><th>actor</th><th>entry</th><th>hash</th></tr>${ev.entries.map(e=>`<tr><td>${e.seq}</td><td>${esc(e.actor)}</td><td>${esc(e.type)}</td><td class="h">${esc(e.hash)}…</td></tr>`).join("")}</table>`}
+        else if(ev.type==="done"){clearInterval(timer);
+          $("#pills").innerHTML=pill("model",ev.model)+pill("source",ev.source)+(ev.source==="live"?pill("first token",ev.ttft_s+" s")+pill("Grok latency",ev.latency_s+" s"):"")+pill("max_output_tokens","300");
+          $("#status").textContent=ev.source==="live"?`Done: live ${ev.model} call. ${left} live runs left this hour for you.`:`Done (${ev.source}).`}
       }}
   }catch(e){clearInterval(timer);setNote(`<span class="err">Request failed: ${esc(e.message)}</span>`)}
-  busy=false;$("#run").disabled=$("#tamper").disabled=false;
+  busy=false;$("#run").disabled=$("#lie").disabled=false;
 }
-function renderGuard(ev,tamper){
-  $("#c-guard").innerHTML=head("#c-guard")+(ev.ok?`<div class="verdict ok">PASSED</div><div class="small">Every number and date in the note appears in the evidence. The officer sees Grok's note, labelled non-authoritative.</div>`
-   :`<div class="verdict bad">REJECTED</div><div class="small">Not in the evidence: ${ev.extra.map(x=>`<code style="color:var(--red)">${esc(x)}</code>`).join(" ")}${tamper?" (planted by the tamper test)":""}. The note is discarded; the officer sees the deterministic template instead:</div><div class="shown small">${esc(ev.shown_text)}</div>`);
-}
-function renderLedger(ev){
-  const o=ev.officer;
-  $("#c-off").innerHTML=head("#c-off")+(o?`<div class="row" style="display:flex;gap:10px;align-items:baseline"><span class="proposal" style="font-size:18px">${esc(o.decision)}</span><span class="agent">${esc(o.officer)} · scripted for the demo</span></div><div class="small" style="margin:4px 0 12px">${esc(o.reason)}</div>`:"")+
-   `<table><tr><th>#</th><th>actor</th><th>entry</th><th>hash</th></tr>${ev.entries.map(e=>`<tr><td>${e.seq}</td><td>${esc(e.actor)}</td><td>${esc(e.type)}</td><td class="h">${esc(e.hash)}…</td></tr>`).join("")}</table><div class="small" style="margin-top:8px">Each hash covers the previous one: editing any entry breaks verification.</div>`;
-}
-$("#run").onclick=()=>run(false);$("#tamper").onclick=()=>run(true);
+$("#run").onclick=()=>run(false);$("#lie").onclick=()=>run(true);
 const qp=new URLSearchParams(location.search);if(qp.get("case"))current=qp.get("case");
 loadCases().then(()=>{if(qp.get("run")==="1")run(qp.get("tamper")==="1")});
 </script>

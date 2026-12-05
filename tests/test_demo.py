@@ -162,7 +162,8 @@ class CliTests(unittest.TestCase):
         out = Path(tempfile.mkdtemp()) / "e.json"
         self.assertEqual(cli.main(["eval", "--explain", "mock", "--repeats", "1", "--out", str(out)]), 0)
         d = json.loads(out.read_text())
-        self.assertEqual((d["calls"], d["guard_passed"], d["proposal_unchanged_vs_template_run"]), (4, 4, 4))
+        n = len(list((Path(__file__).resolve().parent.parent / "data" / "cases").glob("*.json")))
+        self.assertEqual((d["calls"], d["guard_passed"], d["proposal_unchanged_vs_template_run"]), (n, n, n))
 
 
 if __name__ == "__main__":
@@ -205,3 +206,35 @@ class HostedApiTests(unittest.TestCase):
         for _ in range(m.PER_IP_PER_HOUR):
             self.assertTrue(m._allow_instance("rl-test")[0])
         self.assertFalse(m._allow_instance("rl-test")[0])
+
+
+class SimpleCaseTests(unittest.TestCase):
+    """The plain-English default case of the hosted demo."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("s42_api_run2", Path(__file__).resolve().parent.parent / "api" / "run.py")
+        cls.m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.m)
+
+    def _events(self, tamper):
+        import asyncio
+
+        async def go():
+            return [e async for e in self.m.run_events("TC-SYN-PORT-01", tamper, "simple-test", env={})]
+        return asyncio.run(go())
+
+    def test_plain_rows_show_one_mismatch(self):
+        a = self._events(False)[0]
+        rows = {r["label"]: r for r in a["plain"]["rows"]}
+        self.assertEqual((rows["Ship from"]["contract"], rows["Ship from"]["document"], rows["Ship from"]["match"]),
+                         ("Rotterdam", "Antwerp", False))
+        self.assertTrue(rows["Ship by"]["match"] and rows["Amount"]["match"])
+        self.assertEqual(a["decision"]["proposal"], "DISCREPANCY_PROPOSED")
+
+    def test_lie_is_blocked_in_plain_words(self):
+        g = next(e for e in self._events(True) if e["type"] == "guard")
+        self.assertFalse(g["ok"])
+        self.assertEqual(g["blocked"], ["EUR 987,654", "24 Dec 2026"])
+        self.assertNotIn("44E", g["shown_text"])

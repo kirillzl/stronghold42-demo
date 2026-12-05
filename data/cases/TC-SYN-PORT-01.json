@@ -1,0 +1,42 @@
+{
+  "_disclaimer": "SYNTHETIC. Fictional parties, vessel and amounts. Not a customer case.",
+  "credit": {
+    "number": "LC-SYN-101",
+    "amount": {
+      "currency": "EUR",
+      "value": 250000.0
+    },
+    "expiry_date": "2027-01-15",
+    "latest_shipment_date": "2026-11-30",
+    "presentation_period_days": 21,
+    "port_of_loading_44E": "ROTTERDAM",
+    "applicant": "Example Importer Ltd",
+    "beneficiary": "Sample Exporter GmbH"
+  },
+  "amendments": [],
+  "bill_of_lading": {
+    "port_of_loading": "ANTWERP",
+    "on_board_date": "2026-11-12",
+    "vessel": "MV SYNTHETIC PIONEER",
+    "shipper": "Sample Exporter GmbH",
+    "consignee": "Example Importer Ltd",
+    "notify": "Example Importer Ltd"
+  },
+  "invoice": {
+    "amount": {
+      "currency": "EUR",
+      "value": 248500.0
+    }
+  },
+  "presentation_date": "2026-11-18",
+  "case_id": "TC-SYN-PORT-01",
+  "title": "The contract says ship from Rotterdam. The shipping document says Antwerp.",
+  "plain": {
+    "question": "The contract says ship from Rotterdam. The shipping document says Antwerp. Should the bank pay?"
+  },
+  "scripted_officer_decision": {
+    "officer": "J.D. (synthetic)",
+    "decision": "ACCEPT",
+    "reason": "Mismatch confirmed. Payment on hold until the seller sends a corrected shipping document."
+  }
+}

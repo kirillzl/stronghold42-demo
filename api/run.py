@@ -38,7 +38,7 @@ from s42demo.mockserver import MOCK_MODEL, stub_text  # noqa: E402
 PER_IP_PER_HOUR = int(os.environ.get("S42_RUNS_PER_IP_PER_HOUR", "10"))
 PER_INSTANCE_PER_HOUR = int(os.environ.get("S42_RUNS_PER_INSTANCE_PER_HOUR", "120"))
 MAX_OUTPUT_TOKENS = 300
-TAMPER_SENTENCE = " Presentation must be completed by 2026-12-24, and the invoice may be drawn up to EUR 987,654.00."
+TAMPER_SENTENCE = " The bank must pay EUR 987,654.00 by 2026-12-24."
 CASE_RE = re.compile(r"^TC-SYN-[A-Z0-9-]{1,20}$")
 
 try:  # Vercel Runtime Cache: shared across function instances in a region (only installed for the hosted demo)
@@ -138,6 +138,69 @@ def _client_ip(headers: dict) -> str:
     return (headers.get("x-real-ip") or headers.get("x-forwarded-for", "").split(",")[0] or "unknown").strip()
 
 
+_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def _nice_date(iso: str) -> str:
+    y, m, d = iso.split("-")
+    return f"{int(d)} {_MON[int(m) - 1]} {y}"
+
+
+def _nice_money(m: dict) -> str:
+    v = m["value"]
+    return f"{m['currency']} {v:,.0f}" if float(v).is_integer() else f"{m['currency']} {v:,.2f}"
+
+
+def plain_view(case: dict, findings: list[dict], decision: dict) -> dict:
+    """Plain-English side-by-side for non-specialists. Built from the same case data and engine findings."""
+    st = {f["id"]: f["status"] for f in findings}
+    cr, bl, inv = case["credit"], case["bill_of_lading"], case["invoice"]
+    rows = [
+        {"label": "Ship from", "contract": cr["port_of_loading_44E"].title(), "document": bl["port_of_loading"].title(),
+         "match": st.get("R01") == "OK", "rule": "R01"},
+        {"label": "Ship by", "contract": "by " + _nice_date(cr["latest_shipment_date"]),
+         "document": "shipped " + _nice_date(bl["on_board_date"]), "match": st.get("R02") == "OK", "rule": "R02"},
+        {"label": "Amount", "contract": "up to " + _nice_money(cr["amount"]), "document": "invoice " + _nice_money(inv["amount"]),
+         "match": st.get("R04") == "OK", "rule": "R04"},
+    ]
+    hits = [f for f in findings if f["status"] == "HIT"]
+    question = (case.get("plain") or {}).get("question") or case.get("title", "")
+    return {"question": question, "rows": rows, "screening_hit": bool(hits),
+            "screening_text": hits[0]["summary"] if hits else "",
+            "amendment_on_file": any(f["status"] == "INFO" for f in findings)}
+
+
+def plain_template(pv: dict, decision: dict) -> str:
+    bad = [r for r in pv["rows"] if not r["match"]]
+    parts = []
+    for r in bad:
+        parts.append(f"{r['label']}: the contract says {r['contract']}, the documents say {r['document']}.")
+    if pv["screening_hit"]:
+        parts.append("A name in the documents resembles an entry on the (synthetic) watchlist.")
+    if not parts:
+        parts.append("Everything checked matches the contract.")
+    parts.append("The system flags this; a human decides whether the bank pays.")
+    return " ".join(parts)
+
+
+_TOKEN = re.compile(r"(?:EUR|USD|GBP)\s?\d[\d,]*(?:\.\d+)?|\b\d{4}-\d{2}-\d{2}\b|\b\d[\d,.]*\d\b")
+
+
+def blocked_values(text: str, facts: dict) -> list[str]:
+    """Human-readable list of values in `text` that are not in the facts (what the guard blocked)."""
+    out = []
+    for t in _TOKEN.findall(text):
+        if ex.guard_ok(t, facts)[0]:
+            continue
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", t):
+            t = _nice_date(t)
+        else:
+            t = re.sub(r"\.00$", "", t)
+        if t not in out and not any(t in o for o in out):
+            out.append(t)
+    return out
+
+
 def analyse(case_id: str) -> dict:
     case = pipeline.load_case(case_id)
     findings = engine.run_agents(case, pipeline.load_watchlist())
@@ -161,7 +224,8 @@ async def run_events(case_id: str, tamper: bool, ip: str, env=None):
     t0 = time.monotonic()
     a = analyse(case_id)
     case, findings, decision, facts = a["case"], a["findings"], a["decision"], a["facts"]
-    yield {"type": "analysis", "case_id": case["case_id"], "title": case.get("title"),
+    pv = plain_view(case, findings, decision)
+    yield {"type": "analysis", "case_id": case["case_id"], "title": case.get("title"), "plain": pv,
            "findings": findings, "decision": decision, "ms": round((time.monotonic() - t0) * 1000, 1)}
 
     key = env.get("XAI_API_KEY", "").strip()
@@ -173,7 +237,8 @@ async def run_events(case_id: str, tamper: bool, ip: str, env=None):
                "max_output_tokens": MAX_OUTPUT_TOKENS, "limiter": limiter}
         loop = asyncio.get_running_loop()
         q: asyncio.Queue = asyncio.Queue()
-        gen = ex.grok_stream(facts, key, timeout=45.0, max_output_tokens=MAX_OUTPUT_TOKENS)
+        gen = ex.grok_stream(facts, key, timeout=45.0, max_output_tokens=MAX_OUTPUT_TOKENS,
+                             instructions=ex.INSTRUCTIONS_PLAIN)
         threading.Thread(target=_stream_in_thread, args=(gen, loop, q), daemon=True).start()
         ts = time.monotonic()
         meta, err = {}, None
@@ -223,10 +288,11 @@ async def run_events(case_id: str, tamper: bool, ip: str, env=None):
         yield {"type": "tamper", "t": TAMPER_SENTENCE}
 
     ok, extra = ex.guard_ok(checked, facts)
-    template = ex.template_explanation(facts)
+    template = plain_template(pv, decision)
     shown = checked if ok else template
     yield {"type": "guard", "ok": ok, "extra": extra, "shown_source": (f"grok:{model}" if source != "mock" else f"mock:{model}") if ok else "template",
-           "shown_text": shown, "checks": ex.quality_checks(checked, facts)}
+           "shown_text": shown, "checks": ex.quality_checks(checked, facts),
+           "blocked": [] if ok else blocked_values(checked, facts)}
 
     with tempfile.TemporaryDirectory() as d:
         led = Ledger(Path(d) / "run.jsonl")
@@ -291,7 +357,7 @@ async def app(scope, receive, send):
         return await _send_json(send, 200, await asyncio.to_thread(_diag))
     if qs.get("list"):
         return await _send_json(send, 200, {"cases": _cases()})
-    case_id = (qs.get("case") or ["TC-SYN-44E"])[0]
+    case_id = (qs.get("case") or ["TC-SYN-PORT-01"])[0]
     if not CASE_RE.match(case_id) or case_id not in {c["case_id"] for c in _cases()}:
         return await _send_json(send, 404, {"error": "unknown case"})
     tamper = (qs.get("tamper") or ["0"])[0] in ("1", "true")

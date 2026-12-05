@@ -6,10 +6,25 @@
 ![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![data: synthetic](https://img.shields.io/badge/data-100%25%20synthetic-lightgrey)
 
-### ▶ [Try it live: stronghold42-demo.vercel.app](https://stronghold42-demo.vercel.app)
-Click **Run** to stream a live `grok-4.7` officer note for a synthetic case, or **Tamper test** to watch the guard reject a planted date and amount. No install, no key.
+**Banks check trade documents by hand. Stronghold42 lets AI agents find the problems, Grok explain them, and a human decide, with a guard so Grok can't invent a date or amount.**
 
-**Trade-finance compliance agents that propose, a human officer who decides, and Grok 4.7 that explains the result in plain language, behind a guard that refuses invented numbers and dates.**
+### ▶ [Try it live: stronghold42-demo.vercel.app](https://stronghold42-demo.vercel.app)
+
+*The contract says ship from Rotterdam. The shipping document says Antwerp. Should the bank pay?*
+
+| | Contract says | Document says | Match? |
+| --- | --- | --- | --- |
+| Ship from | Rotterdam | Antwerp | ❌ mismatch |
+| Ship by | by 30 Nov 2026 | shipped 12 Nov 2026 | ✅ |
+| Amount | up to EUR 250,000 | invoice EUR 248,500 | ✅ |
+
+1. **Agents check the documents** (plain code, no AI).
+2. **Rules flag the mismatch** (same input, same answer).
+3. **Grok explains it to a human** (live `grok-4.7`, streamed).
+4. **Guard blocks invented facts**: press **Try to make Grok lie** and the demo plants "EUR 987,654 by 24 Dec 2026" in Grok's answer; the guard blocks it because neither value is in the documents.
+5. **A human decides**, and every step goes into a tamper-evident log.
+
+No install, no key. Banking details (letter-of-credit field 44E, bill of lading, MT707 amendments) are behind "Show technical details" on the page and in the sections below.
 
 ![Live run of case TC-SYN-44E with grok-4.7](docs/demo.gif)
 

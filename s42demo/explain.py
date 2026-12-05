@@ -29,6 +29,14 @@ INSTRUCTIONS = (
     "sentences and 70 words: first the proposal and the discrepancy or hit that matters, with its evidence values; "
     "then any amendment or caveat the officer should check. Plain prose, no lists, no markdown."
 )
+INSTRUCTIONS_PLAIN = (
+    "You explain the output of a deterministic document-checking system to a reader who is NOT a trade-finance "
+    "specialist. Use ONLY the facts in the JSON. Add no facts, numbers, dates, names or legal citations that are not "
+    "in it. Do not make or recommend a decision: a human decides. Use plain words: say 'the contract' for the letter "
+    "of credit and 'the shipping document' for the bill of lading; never mention field numbers, message types, rule "
+    "ids or articles. Write at most 2 short sentences and 45 words: what does not match, with both values, and that "
+    "a human now decides. Plain prose, no lists, no markdown."
+)
 DEFAULT_EFFORT = "low"  # reasoning effort; XAI_REASONING_EFFORT=none omits the field
 
 
@@ -122,8 +130,8 @@ def grok_explanation(facts: dict, api_key: str, model: str | None = None, base_u
     return text, {"model": data.get("model", model), "response_id": data.get("id")}
 
 
-def _request_body(facts: dict, model: str, max_output_tokens: int, stream: bool) -> dict:
-    body = {"model": model, "instructions": INSTRUCTIONS, "input": json.dumps(facts, separators=(",", ":")),
+def _request_body(facts: dict, model: str, max_output_tokens: int, stream: bool, instructions: str | None = None) -> dict:
+    body = {"model": model, "instructions": instructions or INSTRUCTIONS, "input": json.dumps(facts, separators=(",", ":")),
             "temperature": 0, "max_output_tokens": max_output_tokens, "store": False}
     if stream:
         body["stream"] = True
@@ -134,7 +142,7 @@ def _request_body(facts: dict, model: str, max_output_tokens: int, stream: bool)
 
 
 def grok_stream(facts: dict, api_key: str, model: str | None = None, base_url: str | None = None,
-                timeout: float = 60.0, max_output_tokens: int = 300):
+                timeout: float = 60.0, max_output_tokens: int = 300, instructions: str | None = None):
     """Stream an explanation from the xAI Responses API (server-sent events).
 
     Yields ("delta", str) for each text chunk, then exactly one ("meta", {"model", "response_id"}).
@@ -142,7 +150,7 @@ def grok_stream(facts: dict, api_key: str, model: str | None = None, base_url: s
     """
     model = model or os.environ.get("XAI_MODEL", DEFAULT_MODEL)
     base = (base_url or os.environ.get("XAI_BASE_URL", DEFAULT_BASE_URL)).rstrip("/")
-    body = _request_body(facts, model, max_output_tokens, stream=True)
+    body = _request_body(facts, model, max_output_tokens, stream=True, instructions=instructions)
     req = urllib.request.Request(base + "/responses", data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "Accept": "text/event-stream",
                                           "Authorization": f"Bearer {api_key}"})
