@@ -88,7 +88,7 @@ def guard_ok(output: str, facts: dict) -> tuple[bool, list[str]]:
 
 # ---- Grok (xAI Responses API)
 def grok_explanation(facts: dict, api_key: str, model: str | None = None, base_url: str | None = None,
-                     timeout: float = 30.0) -> tuple[str, dict]:
+                     timeout: float = 120.0) -> tuple[str, dict]:
     model = model or os.environ.get("XAI_MODEL", DEFAULT_MODEL)
     base = (base_url or os.environ.get("XAI_BASE_URL", DEFAULT_BASE_URL)).rstrip("/")
     body = {"model": model, "instructions": INSTRUCTIONS, "input": json.dumps(facts, indent=1),

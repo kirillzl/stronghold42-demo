@@ -53,9 +53,10 @@ What the Grok layer does and the safeguards around it:
 - Request uses `store: false` and `temperature: 0`. Default model is `grok-4.7` (override with `XAI_MODEL`).
 
 **Honest status of the Grok integration:** the request/response handling is unit-tested against a local mock server that
-mimics the Responses API shape (`tests/test_demo.py`). **It has not yet been run against the live xAI API** (no API key was
-available when this was written), so treat live behaviour (model name, response shape, guard strictness) as unverified until
-you run `--explain grok` with a real key. No Grok output is shipped in this repo.
+mimics the Responses API shape (`tests/test_demo.py`). A live run against the xAI Responses API was completed on
+5 December 2026 (Europe/Berlin) for case `TC-SYN-44E` with `--explain grok`: the API returned model `grok-4.7`, and the
+number/date guard passed. The HTTP client timeout is 120 seconds (a 30-second timeout was too short for one live call).
+No Grok output is shipped in this repo; live ledgers stay in git-ignored `runs/`.
 
 ## Run it
 
