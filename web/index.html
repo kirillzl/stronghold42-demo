@@ -26,20 +26,20 @@ nav{display:flex;gap:20px;font-size:14px;align-items:center}nav a{color:var(--mu
 .cta{background:var(--teal2);color:var(--text)!important;padding:7px 13px;border-radius:6px}
 .banner{border-bottom:1px solid var(--line);background:#0e1212;font:500 12px/1 var(--mono);letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
 .banner .wrap{display:flex;gap:8px 18px;flex-wrap:wrap;padding-top:11px;padding-bottom:11px}.banner span::before{content:"● ";color:var(--teal)}
-.hero{padding:34px 0 4px}
-.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.12em;color:var(--teal);text-transform:uppercase;margin-bottom:14px}
-h1{font:400 46px/1.1 var(--serif);margin:0 0 12px;letter-spacing:-.01em;max-width:960px;text-wrap:balance}h1 em{color:var(--mute);font-style:normal}
-.lead{font-size:18px;color:var(--mute);max-width:760px;margin:0 0 4px}
-.card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:22px 22px 20px;margin-top:22px}
-.q{margin:0 0 14px;font:400 30px/1.25 var(--serif);text-wrap:balance}.q b{font-weight:400;color:var(--red)}
+.hero{padding:22px 0 0}
+.eyebrow{font:500 12px/1 var(--mono);letter-spacing:.12em;color:var(--teal);text-transform:uppercase;margin-bottom:10px}
+h1{font:400 42px/1.1 var(--serif);margin:0 0 10px;letter-spacing:-.01em;max-width:960px;text-wrap:balance}h1 em{color:var(--mute);font-style:normal}
+.lead{font-size:18px;color:var(--mute);max-width:900px;margin:0 0 4px}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 20px 18px;margin-top:16px}
+.q{margin:0 0 12px;font:400 27px/1.25 var(--serif);text-wrap:balance}.q b{font-weight:400;color:var(--red)}
 .cmp{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0d1111}
-.cmp table{width:100%;border-collapse:collapse}.cmp th,.cmp td{text-align:left;padding:13px 18px;border-top:1px solid var(--line);font-size:18px}
+.cmp table{width:100%;border-collapse:collapse}.cmp th,.cmp td{text-align:left;padding:10px 18px;border-top:1px solid var(--line);font-size:17px}
 .cmp th{font:500 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);border-top:0;background:#0d1111}
 .cmp td.l{color:var(--mute);width:18%}.cmp td.v{font-weight:500}
 .cmp tr.bad td{background:var(--redbg)}.cmp tr.bad td.v.doc{color:#ffb3a3}
 .m{font:600 14px var(--mono);padding:5px 10px;border-radius:6px;white-space:nowrap}.m.ok{color:var(--green);background:var(--greenbg)}.m.bad{color:#ffd0c6;background:#5a2219}
 .extra{margin-top:10px;font-size:14px;color:var(--amber)}
-.actions{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:center;margin:20px 0 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:16px 0 0}
 .btn{font:600 17px/1.1 var(--sans);padding:16px 24px;border-radius:10px;border:1px solid var(--teal2);background:var(--teal2);color:var(--text);cursor:pointer;min-height:52px}
 .btn.go{background:#296b66;border-color:#4ea39b;box-shadow:0 0 0 4px rgba(124,194,187,.14)}
 .btn:hover{filter:brightness(1.15)}.btn:disabled{opacity:.5;cursor:progress;filter:none}
@@ -101,11 +101,12 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
 @media(max-width:900px){.facts{grid-template-columns:1fr 1fr}.sum{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){
   header{position:static}.wrap{padding:0 16px}nav .hide{display:none}nav{gap:12px}
-  h1{font-size:33px}.lead{font-size:16px}.card{padding:16px 14px}.q{font-size:24px}
+  .banner span:nth-child(n+3){display:none}.banner .wrap{padding-top:9px;padding-bottom:9px}.hero{padding-top:16px}
+  h1{font-size:30px}.lead{font-size:15px}.card{padding:14px 12px;margin-top:12px}.q{font-size:22px}
   .facts,.mt,.how{grid-template-columns:1fr}.how{gap:18px}
   .btn{width:100%;font-size:17px}
   .cmp thead{position:absolute;left:-9999px}.cmp table,.cmp tbody{display:block}
-  .cmp tr{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"l m" "c d";gap:6px 12px;padding:12px 14px;border-top:1px solid var(--line)}.cmp tr:first-child{border-top:0}
+  .cmp tr{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"l m" "c d";gap:4px 12px;padding:9px 14px;border-top:1px solid var(--line)}.cmp tr:first-child{border-top:0}
   .cmp tr.bad{background:var(--redbg)}.cmp tr.bad td{background:none}
   .cmp td{display:block;padding:0;border:0;font-size:17px}.cmp td.l{grid-area:l;width:auto;align-self:center}.cmp td.c{grid-area:c}.cmp td.d{grid-area:d}.cmp td.mm{grid-area:m;justify-self:end}
   .cmp td[data-label]:not(.l)::before{content:attr(data-label);display:block;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
@@ -127,7 +128,7 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
   <section class="hero" aria-labelledby="h1">
     <div class="eyebrow">Live demo · real grok-4.7 calls</div>
     <h1 id="h1">AI agents find the problems. Grok explains them. <em>A human decides.</em></h1>
-    <p class="lead">Banks check trade documents by hand. Stronghold42 adds a guard so Grok can't invent a date or an amount. Press a button to see it on one synthetic case.</p>
+    <p class="lead">Banks check trade documents by hand. Stronghold42 adds a guard so Grok can't invent a date or an amount.</p>
   </section>
 
   <section class="card" id="demo" aria-labelledby="question">
@@ -142,7 +143,7 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
     <div class="actions">
       <button class="btn go" id="run" type="button" aria-describedby="status">▶ Run it live</button>
       <button class="btn lie" id="lie" type="button" aria-describedby="status">Try to make Grok lie</button>
-      <p class="hint" id="status">Each press makes one real grok-4.7 call from our server, no key needed. "Try to make Grok lie" plants a fake amount and date in Grok's answer.</p>
+      <p class="hint" id="status">Press one button. Each press makes one real grok-4.7 call from our server, no key needed. "Try to make Grok lie" plants a fake amount and date in Grok's answer.</p>
     </div>
   </section>
 
