@@ -243,6 +243,19 @@ async def run_events(case_id: str, tamper: bool, ip: str, env=None):
            "total_s": round(time.monotonic() - t0, 2), "tamper": tamper}
 
 
+def _diag() -> dict:
+    """Health check for the shared limiter backend (no secrets, no visitor data)."""
+    out = {"runtime_cache_sdk": _rc is not None, "api_key_configured": bool(os.environ.get("XAI_API_KEY", "").strip())}
+    if _rc is not None:
+        try:
+            k = f"diag:{time.time_ns()}"
+            _rc.set(k, {"v": 1}, {"ttl": 60})
+            out["roundtrip"] = _rc.get(k)
+        except Exception as e:  # noqa: BLE001
+            out["error"] = type(e).__name__ + ": " + str(e)[:160]
+    return out
+
+
 def _cases() -> list[dict]:
     return [{"case_id": c["case_id"], "title": c.get("title")} for c in pipeline.list_cases()]
 
@@ -269,6 +282,8 @@ async def app(scope, receive, send):
     headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
     if scope.get("method") not in ("GET", "HEAD"):
         return await _send_json(send, 405, {"error": "GET only"})
+    if qs.get("diag"):
+        return await _send_json(send, 200, await asyncio.to_thread(_diag))
     if qs.get("list"):
         return await _send_json(send, 200, {"cases": _cases()})
     case_id = (qs.get("case") or ["TC-SYN-44E"])[0]
