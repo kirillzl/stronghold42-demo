@@ -203,5 +203,5 @@ class HostedApiTests(unittest.TestCase):
     def test_rate_limit(self):
         m = self.m
         for _ in range(m.PER_IP_PER_HOUR):
-            self.assertTrue(m._allow("rl-test")[0])
-        self.assertFalse(m._allow("rl-test")[0])
+            self.assertTrue(m._allow_instance("rl-test")[0])
+        self.assertFalse(m._allow_instance("rl-test")[0])

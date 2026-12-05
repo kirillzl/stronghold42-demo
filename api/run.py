@@ -16,6 +16,7 @@ Cost protection: per-IP and per-instance rate limits, max_output_tokens cap, las
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -40,6 +41,14 @@ MAX_OUTPUT_TOKENS = 300
 TAMPER_SENTENCE = " Presentation must be completed by 2026-12-24, and the invoice may be drawn up to EUR 987,654.00."
 CASE_RE = re.compile(r"^TC-SYN-[A-Z0-9-]{1,20}$")
 
+try:  # Vercel Runtime Cache: shared across function instances in a region (only installed for the hosted demo)
+    from vercel.cache import RuntimeCache
+    _rc = RuntimeCache(namespace="s42demo", strict=True)
+except Exception:  # noqa: BLE001
+    _rc = None
+
+PER_IP_PER_HOUR_SHARED_GLOBAL = int(os.environ.get("S42_RUNS_GLOBAL_PER_HOUR", "300"))
+
 _hits: dict[str, deque] = defaultdict(deque)
 _all: deque = deque()
 _lock = threading.Lock()
@@ -61,7 +70,7 @@ def _seed_cache() -> None:
 _seed_cache()
 
 
-def _allow(ip: str) -> tuple[bool, int, str]:
+def _allow_instance(ip: str) -> tuple[bool, int, str]:
     now = time.time()
     with _lock:
         for q in (_hits[ip], _all):
@@ -74,6 +83,50 @@ def _allow(ip: str) -> tuple[bool, int, str]:
         _hits[ip].append(now)
         _all.append(now)
         return True, PER_IP_PER_HOUR - len(_hits[ip]), ""
+
+
+def _allow_shared(ip: str) -> tuple[bool, int, str]:
+    """Fixed hourly window in Vercel Runtime Cache. Get-then-set is not atomic: a burst can slip one or two extra runs."""
+    hour = int(time.time() // 3600)
+    k_ip = f"rl:{hashlib.sha256(ip.encode()).hexdigest()[:16]}:{hour}"
+    k_all = f"rl:all:{hour}"
+    n_ip, n_all = int(_rc.get(k_ip) or 0), int(_rc.get(k_all) or 0)
+    if n_ip >= PER_IP_PER_HOUR:
+        return False, 0, f"rate limit: {PER_IP_PER_HOUR} live runs per hour per visitor"
+    if n_all >= PER_IP_PER_HOUR_SHARED_GLOBAL:
+        return False, PER_IP_PER_HOUR - n_ip, "demo-wide hourly budget reached"
+    _rc.set(k_ip, n_ip + 1, {"ttl": 3600})
+    _rc.set(k_all, n_all + 1, {"ttl": 3600})
+    return True, PER_IP_PER_HOUR - n_ip - 1, ""
+
+
+async def _allow(ip: str) -> tuple[bool, int, str, str]:
+    if _rc is not None:
+        try:
+            return (*(await asyncio.to_thread(_allow_shared, ip)), "shared")
+        except Exception:  # noqa: BLE001  (cache unavailable -> per-instance limiter)
+            pass
+    return (*_allow_instance(ip), "instance")
+
+
+def _cache_get(case_id: str):
+    if _rc is not None:
+        try:
+            v = _rc.get(f"good:{case_id}")
+            if v:
+                return v
+        except Exception:  # noqa: BLE001
+            pass
+    return _cache.get(case_id)
+
+
+def _cache_put(case_id: str, v: dict) -> None:
+    _cache[case_id] = v
+    if _rc is not None:
+        try:
+            _rc.set(f"good:{case_id}", v, {"ttl": 7 * 24 * 3600})
+        except Exception:  # noqa: BLE001
+            pass
 
 
 def _client_ip(headers: dict) -> str:
@@ -107,12 +160,12 @@ async def run_events(case_id: str, tamper: bool, ip: str, env=None):
            "findings": findings, "decision": decision, "ms": round((time.monotonic() - t0) * 1000, 1)}
 
     key = env.get("XAI_API_KEY", "").strip()
-    ok_rate, remaining, why = _allow(ip) if key else (False, 0, "no API key configured on the server")
+    ok_rate, remaining, why, limiter = (await _allow(ip)) if key else (False, 0, "no API key configured on the server", "none")
     text, model, source, latency, ttft, reason = "", None, None, None, None, ""
 
     if key and ok_rate:
         yield {"type": "explain", "source": "live", "model": ex.DEFAULT_MODEL, "remaining_this_hour": remaining,
-               "max_output_tokens": MAX_OUTPUT_TOKENS}
+               "max_output_tokens": MAX_OUTPUT_TOKENS, "limiter": limiter}
         loop = asyncio.get_running_loop()
         q: asyncio.Queue = asyncio.Queue()
         gen = ex.grok_stream(facts, key, timeout=45.0, max_output_tokens=MAX_OUTPUT_TOKENS)
@@ -142,11 +195,11 @@ async def run_events(case_id: str, tamper: bool, ip: str, env=None):
         reason = why
 
     if not text:
-        c = _cache.get(case["case_id"])
+        c = await asyncio.to_thread(_cache_get, case["case_id"])
         if c:
             text, model, source = c["text"], c["model"], "cached"
             yield {"type": "explain", "source": "cached", "model": model, "reason": reason, "cached_at": c["at"],
-                   "cached_latency_s": c["latency_s"]}
+                   "cached_latency_s": c["latency_s"], "limiter": limiter}
         else:
             text, model, source = stub_text(facts), MOCK_MODEL, "mock"
             yield {"type": "explain", "source": "mock", "model": model, "reason": reason}
@@ -155,8 +208,9 @@ async def run_events(case_id: str, tamper: bool, ip: str, env=None):
             await asyncio.sleep(0.012)
 
     if source == "live":
-        _cache[case["case_id"]] = {"text": text, "model": model, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                                   "latency_s": latency, "origin": "live"}
+        await asyncio.to_thread(_cache_put, case["case_id"], {
+            "text": text, "model": model, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "latency_s": latency, "origin": "live"})
 
     checked = text
     if tamper:

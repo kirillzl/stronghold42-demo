@@ -134,7 +134,7 @@ async function run(tamper){
   const tick=()=>{if(!first)setNote(`<span class="think">${src==="live"?"Grok 4.7 is reasoning":"waiting"} · ${((performance.now()-t0)/1000).toFixed(1)}s</span>`,true)};
   try{
     const r=await fetch(`/api/run?case=${encodeURIComponent(current)}&tamper=${tamper?1:0}`,{cache:"no-store"});
-    if(!r.ok||!r.body)throw new Error("HTTP "+r.status);
+    if(r.status===429)throw new Error("rate limit reached for your connection; try again later");if(!r.ok||!r.body)throw new Error("HTTP "+r.status);
     const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
     while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
       let i;while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);if(!line.trim())continue;const ev=JSON.parse(line);
