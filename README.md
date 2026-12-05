@@ -37,7 +37,7 @@ The live page has a "Why this matters" panel. Every figure links to its source, 
 | Discrepancy fee US$80 (DBS) to US$100 (UBA UK, Aug 2025) per discrepant presentation | [DBS](https://www.dbs.com.sg/corporate/forms-and-guides/trade-finance-service-fees), [UBA UK](https://www.ubauk.com/wp-content/uploads/sites/29/2025/08/Schedule-of-Fees-and-Charges-August-2025.pdf) |
 | Global trade finance gap of $2.5 trillion in 2022 | [ADB Brief 256](https://www.adb.org/sites/default/files/publication/906596/adb-brief-256-2023-trade-finance-gaps-growth-jobs-survey.pdf) |
 
-*Measured here:* rules flag the mismatch in under 1 s and Grok's first words arrive in 3.7-5.8 s (6 live runs, 5 Dec 2026, synthetic case). *Pilot targets, not measured:* first-pass checking from days to hours, fewer bounced presentations, fewer discrepancy fees and payment delays.
+*Measured here:* rules flag the mismatch in under 1 s and Grok's first words arrive in 3.7-6.3 s (8 live runs, 5 Dec 2026, synthetic case). *Pilot targets, not measured:* first-pass checking from days to hours, fewer bounced presentations, fewer discrepancy fees and payment delays.
 
 ![Live run of case TC-SYN-44E with grok-4.7](docs/demo.gif)
 
