@@ -67,6 +67,18 @@ table.led{width:100%;border-collapse:collapse;font:12px var(--mono)}table.led td
 .how h4{font:400 21px/1.2 var(--serif);margin:6px 0}.how p{color:var(--mute);font-size:14px;margin:0}
 footer{border-top:1px solid var(--line);color:var(--dim);font:12px var(--mono);padding:20px 0 40px}footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .err{color:var(--red);font:14px var(--mono)}
+.why{border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:22px 0}
+.why h2{font:400 26px/1.15 var(--serif);margin:4px 0 4px}.why .sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.fact{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:#0e1111}
+.fact b{display:block;font:400 28px/1.1 var(--serif);color:var(--text)}.fact span{display:block;color:var(--mute);font-size:13px;margin:6px 0 8px}
+.fact a{font:11px var(--mono);color:var(--teal)}.fact a+a{margin-left:10px}
+.mt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.mt>div{border-radius:8px;padding:12px 14px;font-size:14px}.mt h4{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase;margin:0 0 6px}
+.mt .meas{background:#14231a;border:1px solid #1f3a29}.mt .meas h4{color:var(--green)}
+.mt .tgt{background:#2a2110;border:1px dashed #5a4a22}.mt .tgt h4{color:var(--amber)}.mt ul{margin:0;padding-left:18px;color:var(--mute)}
+.why .fine{font:11px/1.5 var(--mono);color:var(--dim);margin:12px 0 0}
+@media(max-width:800px){.facts,.mt{grid-template-columns:1fr}}
 @media(max-width:800px){h1{font-size:32px}.q{font-size:24px}.how{grid-template-columns:1fr}nav .hide{display:none}.cmp th,.cmp td{padding:10px;font-size:15px}}
 </style>
 </head>
@@ -104,6 +116,23 @@ footer{border-top:1px solid var(--line);color:var(--dim);font:12px var(--mono);p
     <li class="step" id="s4"><span class="n">4</span><div class="st">Guard blocks invented facts <small>every number and date must be in the documents</small></div><div class="sd" id="d4">If Grok mentions a number or date that is not in the documents, its note is blocked.</div></li>
     <li class="step" id="s5"><span class="n">5</span><div class="st">A human decides <small>the AI never decides</small></div><div class="sd" id="d5">The officer accepts or overrides, and every step is written to a tamper-evident log.</div></li>
   </ol>
+
+  <section class="why" id="why" aria-labelledby="why-h">
+    <div class="eyebrow">Why this matters</div>
+    <h2 id="why-h">Checking trade documents is slow, and first-time refusals are common.</h2>
+    <p class="sub">Four sourced facts about the problem, then what this demo measured and what we only <em>target</em> for a pilot.</p>
+    <div class="facts">
+      <div class="fact"><b>65–80%</b><span>of documents are refused on first presentation under documentary credits (ICC estimate, 2022).</span><a href="https://library.iccwbo.org/content/tfb/BRIEFINGS/20220627_TA_Briefing_No3_reducing_discrepancy_rates.pdf" target="_blank" rel="noopener">ICC Technical Advisory Briefing No. 3 ↗</a></div>
+      <div class="fact"><b>5 banking days</b><span>is the maximum a bank has to examine a presentation (UCP 600, Art. 14(b)).</span><a href="https://library.iccwbo.org/content/tfb/RULES/tfb-ucp600-rules.htm" target="_blank" rel="noopener">ICC UCP 600 text ↗</a></div>
+      <div class="fact"><b>US$80–100</b><span>per discrepant presentation in two published bank tariffs: DBS US$80, UBA UK US$100 (Aug 2025).</span><a href="https://www.dbs.com.sg/corporate/forms-and-guides/trade-finance-service-fees" target="_blank" rel="noopener">DBS ↗</a> <a href="https://www.ubauk.com/wp-content/uploads/sites/29/2025/08/Schedule-of-Fees-and-Charges-August-2025.pdf" target="_blank" rel="noopener">UBA UK ↗</a></div>
+      <div class="fact"><b>$2.5 trillion</b><span>global trade finance gap in 2022 (ADB). Banks list "poorly presented documentation" among reasons for rejected applications.</span><a href="https://www.adb.org/sites/default/files/publication/906596/adb-brief-256-2023-trade-finance-gaps-growth-jobs-survey.pdf" target="_blank" rel="noopener">ADB Brief 256 ↗</a></div>
+    </div>
+    <div class="mt">
+      <div class="meas"><h4>Measured on this demo</h4>Rules flag the mismatch in under 1 s. Grok's first words arrive in 3.7–5.8 s (6 live grok-4.7 runs on 5 Dec 2026, synthetic case).</div>
+      <div class="tgt"><h4>Pilot targets, not yet measured</h4><ul><li>First-pass checking: days to hours</li><li>Fewer bounced presentations</li><li>Fewer discrepancy fees and payment delays</li></ul></div>
+    </div>
+    <p class="fine">Stronghold42 is a TRL 4 demo on synthetic data. The ICC figure is an estimate and other surveys differ. Cited figures are not Stronghold42 results, and the targets are goals, not promises.</p>
+  </section>
 
   <details id="tech"><summary>Show technical details (banking codes, rule IDs, ledger, other cases)</summary><div class="tech">
     <h4>Other synthetic cases</h4><div class="cases" id="cases"></div>

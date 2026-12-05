@@ -26,6 +26,19 @@
 
 No install, no key. Banking details (letter-of-credit field 44E, bill of lading, MT707 amendments) are behind "Show technical details" on the page and in the sections below.
 
+### Why this matters (sourced)
+
+The live page has a "Why this matters" panel. Every figure links to its source, and measured results are kept apart from pilot targets.
+
+| Figure | Source |
+| --- | --- |
+| 65-80% of documents refused on first presentation under documentary credits (ICC estimate, 2022) | [ICC Technical Advisory Briefing No. 3](https://library.iccwbo.org/content/tfb/BRIEFINGS/20220627_TA_Briefing_No3_reducing_discrepancy_rates.pdf) |
+| Banks have a maximum of five banking days to examine a presentation | [UCP 600, Art. 14(b)](https://library.iccwbo.org/content/tfb/RULES/tfb-ucp600-rules.htm) |
+| Discrepancy fee US$80 (DBS) to US$100 (UBA UK, Aug 2025) per discrepant presentation | [DBS](https://www.dbs.com.sg/corporate/forms-and-guides/trade-finance-service-fees), [UBA UK](https://www.ubauk.com/wp-content/uploads/sites/29/2025/08/Schedule-of-Fees-and-Charges-August-2025.pdf) |
+| Global trade finance gap of $2.5 trillion in 2022 | [ADB Brief 256](https://www.adb.org/sites/default/files/publication/906596/adb-brief-256-2023-trade-finance-gaps-growth-jobs-survey.pdf) |
+
+*Measured here:* rules flag the mismatch in under 1 s and Grok's first words arrive in 3.7-5.8 s (6 live runs, 5 Dec 2026, synthetic case). *Pilot targets, not measured:* first-pass checking from days to hours, fewer bounced presentations, fewer discrepancy fees and payment delays.
+
 ![Live run of case TC-SYN-44E with grok-4.7](docs/demo.gif)
 
 <sub>Real recording of `python3 -m s42demo run TC-SYN-44E --explain grok` against the xAI Responses API (`grok-4.7`). Typing and line reveal are animated and long waits are capped at 2.2 s; the Grok call in this take took 5.5 s. Longer take with a second case and a ledger tamper check: [`docs/tour.mp4`](docs/tour.mp4). Re-create with `tools/record_demo.py`.</sub>

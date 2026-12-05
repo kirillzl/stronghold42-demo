@@ -238,3 +238,12 @@ class SimpleCaseTests(unittest.TestCase):
         self.assertFalse(g["ok"])
         self.assertEqual(g["blocked"], ["EUR 987,654", "24 Dec 2026"])
         self.assertNotIn("44E", g["shown_text"])
+
+
+class WhyPanelTests(unittest.TestCase):
+    def test_panel_has_sources_and_labels(self):
+        html = (Path(__file__).resolve().parent.parent / "web" / "index.html").read_text()
+        for needle in ("id=\"why\"", "library.iccwbo.org/content/tfb/BRIEFINGS/20220627_TA_Briefing_No3",
+                       "library.iccwbo.org/content/tfb/RULES/tfb-ucp600-rules.htm", "adb-brief-256",
+                       "Measured on this demo", "Pilot targets, not yet measured"):
+            self.assertIn(needle, html)
