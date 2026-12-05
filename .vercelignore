@@ -1,0 +1,5 @@
+runs/
+docs/*.mp4
+docs/*.gif
+.env
+.env.*

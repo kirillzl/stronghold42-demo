@@ -122,6 +122,62 @@ def grok_explanation(facts: dict, api_key: str, model: str | None = None, base_u
     return text, {"model": data.get("model", model), "response_id": data.get("id")}
 
 
+def _request_body(facts: dict, model: str, max_output_tokens: int, stream: bool) -> dict:
+    body = {"model": model, "instructions": INSTRUCTIONS, "input": json.dumps(facts, separators=(",", ":")),
+            "temperature": 0, "max_output_tokens": max_output_tokens, "store": False}
+    if stream:
+        body["stream"] = True
+    effort = os.environ.get("XAI_REASONING_EFFORT", DEFAULT_EFFORT)
+    if effort and effort != "none":
+        body["reasoning"] = {"effort": effort}
+    return body
+
+
+def grok_stream(facts: dict, api_key: str, model: str | None = None, base_url: str | None = None,
+                timeout: float = 60.0, max_output_tokens: int = 300):
+    """Stream an explanation from the xAI Responses API (server-sent events).
+
+    Yields ("delta", str) for each text chunk, then exactly one ("meta", {"model", "response_id"}).
+    Raises GrokError on HTTP/network failure or empty output.
+    """
+    model = model or os.environ.get("XAI_MODEL", DEFAULT_MODEL)
+    base = (base_url or os.environ.get("XAI_BASE_URL", DEFAULT_BASE_URL)).rstrip("/")
+    body = _request_body(facts, model, max_output_tokens, stream=True)
+    req = urllib.request.Request(base + "/responses", data=json.dumps(body).encode(), method="POST",
+                                 headers={"Content-Type": "application/json", "Accept": "text/event-stream",
+                                          "Authorization": f"Bearer {api_key}"})
+    got_text, meta = False, {"model": model, "response_id": None}
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            for raw in r:
+                line = raw.decode("utf-8", errors="replace").strip()
+                if not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if not data or data == "[DONE]":
+                    continue
+                try:
+                    ev = json.loads(data)
+                except ValueError:
+                    continue
+                t = ev.get("type", "")
+                if t == "response.output_text.delta" and ev.get("delta"):
+                    got_text = True
+                    yield "delta", ev["delta"]
+                elif t in ("response.created", "response.completed") and isinstance(ev.get("response"), dict):
+                    meta["model"] = ev["response"].get("model") or meta["model"]
+                    meta["response_id"] = ev["response"].get("id") or meta["response_id"]
+                elif t in ("error", "response.failed"):
+                    raise GrokError(f"xAI API stream error: {str(ev)[:200]}")
+    except urllib.error.HTTPError as e:
+        raise GrokError(f"xAI API HTTP {e.code}") from None
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        raise GrokError(f"xAI API unreachable: {type(e).__name__}") from None
+    if not got_text:
+        raise GrokError("xAI API returned no text")
+    yield "meta", meta
+
+
 _REC = re.compile(r"\b(recommend\w*|should (?:approve|accept|reject|clear|pay)|i suggest|we suggest|approve this)\b", re.I)
 
 

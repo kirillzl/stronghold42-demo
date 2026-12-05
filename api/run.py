@@ -1,0 +1,229 @@
+"""Hosted demo endpoint (Vercel Python function, plain ASGI, no dependencies).
+
+GET /api/run?list=1                        -> JSON list of synthetic cases
+GET /api/run?case=TC-SYN-44E[&tamper=1]    -> NDJSON stream of events:
+    analysis   deterministic findings + adjudicator proposal (computed now, by s42demo.engine)
+    explain    which explainer is used (live Grok / cached last good / mock) and why
+    delta      streamed text chunks of the officer note
+    tamper     the planted sentence appended to the model output (tamper test only)
+    guard      number/date guard verdict and the note the officer actually sees
+    ledger     hash-chained ledger entries for this run
+    done       timings
+
+The xAI key is read from the XAI_API_KEY environment variable on the server only and is never sent to the client.
+Cost protection: per-IP and per-instance rate limits, max_output_tokens cap, last-good cache per case, mock fallback.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import re
+import sys
+import tempfile
+import threading
+import time
+from collections import defaultdict, deque
+from pathlib import Path
+from urllib.parse import parse_qs
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from s42demo import engine, explain as ex, pipeline  # noqa: E402
+from s42demo.ledger import Ledger, sha256_json  # noqa: E402
+from s42demo.mockserver import MOCK_MODEL, stub_text  # noqa: E402
+
+PER_IP_PER_HOUR = int(os.environ.get("S42_RUNS_PER_IP_PER_HOUR", "10"))
+PER_INSTANCE_PER_HOUR = int(os.environ.get("S42_RUNS_PER_INSTANCE_PER_HOUR", "120"))
+MAX_OUTPUT_TOKENS = 300
+TAMPER_SENTENCE = " Presentation must be completed by 2026-12-24, and the invoice may be drawn up to EUR 987,654.00."
+CASE_RE = re.compile(r"^TC-SYN-[A-Z0-9-]{1,20}$")
+
+_hits: dict[str, deque] = defaultdict(deque)
+_all: deque = deque()
+_lock = threading.Lock()
+_cache: dict[str, dict] = {}  # last good live note per case
+
+
+def _seed_cache() -> None:
+    """Seed the last-good cache with the live grok-4.7 outputs measured in docs/eval.json."""
+    try:
+        d = json.loads((ROOT / "docs" / "eval.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    for r in d.get("records", []):
+        if r.get("guard_passed") and r.get("source", "").startswith("grok:"):
+            _cache[r["case"]] = {"text": r["text"], "model": r["source"].split(":", 1)[1],
+                                 "at": d.get("run_at"), "latency_s": r.get("latency_s"), "origin": "docs/eval.json"}
+
+
+_seed_cache()
+
+
+def _allow(ip: str) -> tuple[bool, int, str]:
+    now = time.time()
+    with _lock:
+        for q in (_hits[ip], _all):
+            while q and now - q[0] > 3600:
+                q.popleft()
+        if len(_hits[ip]) >= PER_IP_PER_HOUR:
+            return False, 0, f"rate limit: {PER_IP_PER_HOUR} live runs per hour per visitor"
+        if len(_all) >= PER_INSTANCE_PER_HOUR:
+            return False, PER_IP_PER_HOUR - len(_hits[ip]), "demo-wide hourly budget reached"
+        _hits[ip].append(now)
+        _all.append(now)
+        return True, PER_IP_PER_HOUR - len(_hits[ip]), ""
+
+
+def _client_ip(headers: dict) -> str:
+    return (headers.get("x-real-ip") or headers.get("x-forwarded-for", "").split(",")[0] or "unknown").strip()
+
+
+def analyse(case_id: str) -> dict:
+    case = pipeline.load_case(case_id)
+    findings = engine.run_agents(case, pipeline.load_watchlist())
+    decision = engine.adjudicate(findings)
+    return {"case": case, "findings": findings, "decision": decision,
+            "facts": ex.build_facts(case, findings, decision)}
+
+
+def _stream_in_thread(gen, loop, q: asyncio.Queue) -> None:
+    try:
+        for item in gen:
+            loop.call_soon_threadsafe(q.put_nowait, item)
+    except Exception as e:  # noqa: BLE001  (GrokError or anything unexpected -> fallback)
+        loop.call_soon_threadsafe(q.put_nowait, ("error", f"{type(e).__name__}: {e}"[:200]))
+    loop.call_soon_threadsafe(q.put_nowait, ("end", None))
+
+
+async def run_events(case_id: str, tamper: bool, ip: str, env=None):
+    """Async generator of event dicts. Separated from the ASGI wrapper so it can be tested directly."""
+    env = os.environ if env is None else env
+    t0 = time.monotonic()
+    a = analyse(case_id)
+    case, findings, decision, facts = a["case"], a["findings"], a["decision"], a["facts"]
+    yield {"type": "analysis", "case_id": case["case_id"], "title": case.get("title"),
+           "findings": findings, "decision": decision, "ms": round((time.monotonic() - t0) * 1000, 1)}
+
+    key = env.get("XAI_API_KEY", "").strip()
+    ok_rate, remaining, why = _allow(ip) if key else (False, 0, "no API key configured on the server")
+    text, model, source, latency, ttft, reason = "", None, None, None, None, ""
+
+    if key and ok_rate:
+        yield {"type": "explain", "source": "live", "model": ex.DEFAULT_MODEL, "remaining_this_hour": remaining,
+               "max_output_tokens": MAX_OUTPUT_TOKENS}
+        loop = asyncio.get_running_loop()
+        q: asyncio.Queue = asyncio.Queue()
+        gen = ex.grok_stream(facts, key, timeout=45.0, max_output_tokens=MAX_OUTPUT_TOKENS)
+        threading.Thread(target=_stream_in_thread, args=(gen, loop, q), daemon=True).start()
+        ts = time.monotonic()
+        meta, err = {}, None
+        while True:
+            kind, val = await q.get()
+            if kind == "delta":
+                if ttft is None:
+                    ttft = round(time.monotonic() - ts, 2)
+                text += val
+                yield {"type": "delta", "t": val}
+            elif kind == "meta":
+                meta = val
+            elif kind == "error":
+                err = val
+            elif kind == "end":
+                break
+        latency = round(time.monotonic() - ts, 2)
+        if err or not text:
+            reason = f"live call failed ({(err or 'no text').split(':')[0]})"
+            text = ""
+        else:
+            model, source = meta.get("model") or ex.DEFAULT_MODEL, "live"
+    else:
+        reason = why
+
+    if not text:
+        c = _cache.get(case["case_id"])
+        if c:
+            text, model, source = c["text"], c["model"], "cached"
+            yield {"type": "explain", "source": "cached", "model": model, "reason": reason, "cached_at": c["at"],
+                   "cached_latency_s": c["latency_s"]}
+        else:
+            text, model, source = stub_text(facts), MOCK_MODEL, "mock"
+            yield {"type": "explain", "source": "mock", "model": model, "reason": reason}
+        for w in re.findall(r"\S+\s*", text):  # replay; labelled as cached/mock in the UI
+            yield {"type": "delta", "t": w}
+            await asyncio.sleep(0.012)
+
+    if source == "live":
+        _cache[case["case_id"]] = {"text": text, "model": model, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                                   "latency_s": latency, "origin": "live"}
+
+    checked = text
+    if tamper:
+        checked = text + TAMPER_SENTENCE
+        yield {"type": "tamper", "t": TAMPER_SENTENCE}
+
+    ok, extra = ex.guard_ok(checked, facts)
+    template = ex.template_explanation(facts)
+    shown = checked if ok else template
+    yield {"type": "guard", "ok": ok, "extra": extra, "shown_source": (f"grok:{model}" if source != "mock" else f"mock:{model}") if ok else "template",
+           "shown_text": shown, "checks": ex.quality_checks(checked, facts)}
+
+    with tempfile.TemporaryDirectory() as d:
+        led = Ledger(Path(d) / "run.jsonl")
+        led.append("system", "CASE_LOADED", {"case_id": case["case_id"], "input_sha256": sha256_json(case),
+                                             "llm_in_decision_path": False})
+        for f in findings:
+            led.append(f["agent"], "PROPOSE", f)
+        led.append("adjudicator", "ADJUDICATE", decision)
+        led.append("explainer", "EXPLAIN", {"source": source, "model": model, "authoritative": False, "guard_ok": ok,
+                                            "text": shown, **({"rejected_text": checked} if not ok else {})})
+        off = case.get("scripted_officer_decision")
+        if off:
+            led.append(f"officer:{off['officer']}", "DECIDE", {**off, "scripted": True})
+        entries = [json.loads(line) for line in (Path(d) / "run.jsonl").read_text().splitlines()]
+    yield {"type": "ledger", "officer": ({**off, "scripted": True} if off else None),
+           "entries": [{"seq": e["seq"], "actor": e["actor"], "type": e["type"], "hash": e["hash"][:16],
+                        "prev": e["prev_hash"][:16]} for e in entries]}
+    yield {"type": "done", "source": source, "model": model, "latency_s": latency, "ttft_s": ttft,
+           "total_s": round(time.monotonic() - t0, 2), "tamper": tamper}
+
+
+def _cases() -> list[dict]:
+    return [{"case_id": c["case_id"], "title": c.get("title")} for c in pipeline.list_cases()]
+
+
+async def _send_json(send, status: int, obj) -> None:
+    body = json.dumps(obj).encode()
+    await send({"type": "http.response.start", "status": status,
+                "headers": [(b"content-type", b"application/json"), (b"cache-control", b"no-store")]})
+    await send({"type": "http.response.body", "body": body})
+
+
+async def app(scope, receive, send):
+    if scope["type"] == "lifespan":
+        while True:
+            m = await receive()
+            if m["type"] == "lifespan.startup":
+                await send({"type": "lifespan.startup.complete"})
+            elif m["type"] == "lifespan.shutdown":
+                await send({"type": "lifespan.shutdown.complete"})
+                return
+    if scope["type"] != "http":
+        return
+    qs = parse_qs(scope.get("query_string", b"").decode())
+    headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
+    if scope.get("method") not in ("GET", "HEAD"):
+        return await _send_json(send, 405, {"error": "GET only"})
+    if qs.get("list"):
+        return await _send_json(send, 200, {"cases": _cases()})
+    case_id = (qs.get("case") or ["TC-SYN-44E"])[0]
+    if not CASE_RE.match(case_id) or case_id not in {c["case_id"] for c in _cases()}:
+        return await _send_json(send, 404, {"error": "unknown case"})
+    tamper = (qs.get("tamper") or ["0"])[0] in ("1", "true")
+    await send({"type": "http.response.start", "status": 200,
+                "headers": [(b"content-type", b"application/x-ndjson; charset=utf-8"), (b"cache-control", b"no-store"),
+                            (b"x-accel-buffering", b"no")]})
+    async for ev in run_events(case_id, tamper, _client_ip(headers)):
+        await send({"type": "http.response.body", "body": (json.dumps(ev) + "\n").encode(), "more_body": True})
+    await send({"type": "http.response.body", "body": b"", "more_body": False})

@@ -167,3 +167,41 @@ class CliTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HostedApiTests(unittest.TestCase):
+    """api/run.py (hosted demo) without network: no key -> cached last-good or mock; tamper -> guard rejects."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("s42_api_run", Path(__file__).resolve().parent.parent / "api" / "run.py")
+        cls.m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.m)
+
+    def _events(self, case, tamper):
+        import asyncio
+
+        async def go():
+            return [e async for e in self.m.run_events(case, tamper, "test", env={})]
+        return asyncio.run(go())
+
+    def test_no_key_falls_back_and_guard_passes(self):
+        ev = self._events("TC-SYN-44E", False)
+        types = [e["type"] for e in ev]
+        self.assertEqual(types[0], "analysis")
+        self.assertIn(next(e for e in ev if e["type"] == "explain")["source"], ("cached", "mock"))
+        self.assertTrue(next(e for e in ev if e["type"] == "guard")["ok"])
+        self.assertEqual(next(e for e in ev if e["type"] == "analysis")["decision"]["proposal"], "DISCREPANCY_PROPOSED")
+
+    def test_tamper_is_rejected(self):
+        g = next(e for e in self._events("TC-SYN-SCR-07", True) if e["type"] == "guard")
+        self.assertFalse(g["ok"])
+        self.assertIn("987654.00", g["extra"])
+        self.assertEqual(g["shown_source"], "template")
+
+    def test_rate_limit(self):
+        m = self.m
+        for _ in range(m.PER_IP_PER_HOUR):
+            self.assertTrue(m._allow("rl-test")[0])
+        self.assertFalse(m._allow("rl-test")[0])
