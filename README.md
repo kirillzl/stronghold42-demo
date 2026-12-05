@@ -6,6 +6,9 @@
 ![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![data: synthetic](https://img.shields.io/badge/data-100%25%20synthetic-lightgrey)
 
+### ▶ [Try it live: stronghold42-demo.vercel.app](https://stronghold42-demo.vercel.app)
+Click **Run** to stream a live `grok-4.7` officer note for a synthetic case, or **Tamper test** to watch the guard reject a planted date and amount. No install, no key.
+
 **Trade-finance compliance agents that propose, a human officer who decides, and Grok 4.7 that explains the result in plain language, behind a guard that refuses invented numbers and dates.**
 
 ![Live run of case TC-SYN-44E with grok-4.7](docs/demo.gif)
@@ -135,6 +138,19 @@ whole entry including the previous hash, so changing any entry breaks `python3 -
 
 Released under the MIT License (see `LICENSE`).
 
+## Hosted demo (`web/`, `api/run.py`)
+
+The page at <https://stronghold42-demo.vercel.app> is `web/index.html` plus one Vercel Python function, `api/run.py`
+(plain ASGI, no dependencies). It reuses the same `s42demo` engine and guard and streams NDJSON events: deterministic
+findings and proposal, the Grok note token by token (`stream: true` on the Responses API), the guard verdict, and a
+hash-chained ledger for the run. The xAI key is a Vercel sensitive environment variable, used server-side only.
+
+Cost protection: 10 live runs per visitor per hour and 120 per function instance per hour (in memory, so best effort
+across instances), `max_output_tokens: 300`, and a 45 s upstream timeout. When the limit is hit, the key is absent, or the
+call fails, the page replays the last good live Grok note for that case (seeded from `docs/eval.json`, labelled as cached),
+or the local mock if there is none. The tamper test appends a planted sentence with a fake date and amount to the model's
+output before the guard runs, so the rejection you see is the real guard code.
+
 ## Layout
 
 ```
@@ -145,7 +161,9 @@ s42demo/pipeline.py   wiring, officer step
 s42demo/cli.py        command line (run, verify, list, eval)
 s42demo/mockserver.py local stub of the Responses API for --explain mock
 data/cases/           synthetic cases   data/synthetic_watchlist.json   fictional list
-tests/test_demo.py    unit tests (incl. mock xAI server)
+api/run.py            hosted demo endpoint (Vercel Python function, streaming)
+web/index.html        hosted demo page
+tests/test_demo.py    unit tests (incl. mock xAI server, hosted endpoint)
 tools/record_demo.py  terminal recorder (pty -> GIF/MP4); tools/tour.sh is the longer take
 docs/                 demo.gif, demo.mp4, tour.mp4, eval.json
 ```
