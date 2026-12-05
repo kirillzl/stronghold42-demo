@@ -1,20 +1,45 @@
-# Stronghold42 synthetic demo
+# Stronghold42 × Grok
+
+[![tests](https://github.com/kirillzl/stronghold42-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/kirillzl/stronghold42-demo/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
+![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
+![data: synthetic](https://img.shields.io/badge/data-100%25%20synthetic-lightgrey)
+
+**Trade-finance compliance agents that propose, a human officer who decides, and Grok 4.7 that explains the result in plain language, behind a guard that refuses invented numbers and dates.**
+
+![Live run of case TC-SYN-44E with grok-4.7](docs/demo.gif)
+
+<sub>Real recording of `python3 -m s42demo run TC-SYN-44E --explain grok` against the xAI Responses API (`grok-4.7`). Typing and line reveal are animated and long waits are capped at 2.2 s; the Grok call in this take took 5.5 s. Longer take with a second case and a ledger tamper check: [`docs/tour.mp4`](docs/tour.mp4). Re-create with `tools/record_demo.py`.</sub>
 
 > **All data in this repository is synthetic.** Every case, party, vessel, amount and "watchlist" entry is fictional.
 > Nothing here is a customer case, nothing here uses bank data, and the watchlist is **not** a sanctions list.
 > This is a small demonstration, not a compliance product and not legal advice.
 
-**Stronghold42** is multi-agent decision support for trade-finance compliance: agents *propose* findings with their
-evidence, a human officer *decides*, and everything is recorded in an auditable ledger. The system does not decide.
-Product site: <https://stronghold42.com> (status stated there: TRL 4, validated on synthetic documentary-credit cases).
+## Quickstart (3 commands, Python 3.10+, no dependencies)
 
-This repo is a runnable, dependency-free (Python 3.10+ standard library) slice of that idea:
+```bash
+git clone https://github.com/kirillzl/stronghold42-demo && cd stronghold42-demo
+python3 -m s42demo run TC-SYN-44E --explain mock                       # no key needed
+XAI_API_KEY=... python3 -m s42demo run TC-SYN-44E --explain grok       # live Grok
+```
 
-- **Deterministic agents** check a synthetic documentary-credit presentation (port of loading vs credit field 44E,
-  latest shipment date, presentation period, invoice amount, screening against a fictional watchlist).
-- A **deterministic adjudicator** turns findings into a *proposal* with a fixed precedence (HOLD > DISCREPANCY > COMPLYING).
-- A **hash-chained ledger** records every proposal, the explanation, and the officer's decision.
-- **Grok (xAI API)** writes the plain-language explanation of the result for the officer. It is *not* in the decision path.
+`--explain mock` runs the **real** HTTP client and guard against a tiny local stub of the Responses API, so anyone can exercise
+the full Grok code path without a key. The stub is not a model and its text is canned; the output labels it `mock-local-stub`.
+Other modes: `template` (fully offline), `auto` (Grok if a key is set, otherwise template, and it says so).
+More: `python3 -m s42demo list`, `run all`, `verify <ledger>`, `eval`, `python3 -m unittest discover -s tests -v`.
+
+## What it is
+
+[Stronghold42](https://stronghold42.com) is multi-agent decision support for trade-finance compliance (documentary credits).
+Status as stated on the site: TRL 4, validated on synthetic cases. This repo is a runnable slice of the idea:
+
+- **Deterministic agents** check a synthetic presentation: port of loading vs credit field 44E, latest shipment date,
+  presentation period, invoice amount, and fuzzy screening against a fictional watchlist. An amendment agent *surfaces*
+  an amendment on file and never applies it.
+- A **deterministic adjudicator** turns findings into a *proposal* with fixed precedence (HOLD > DISCREPANCY > COMPLYING).
+- A **hash-chained ledger** records every proposal, the explanation and the officer's decision. Edit one byte and `verify` fails.
+- **Grok** writes the officer-facing explanation. It is **not** in the decision path.
 
 ## Architecture
 
@@ -22,57 +47,63 @@ This repo is a runnable, dependency-free (Python 3.10+ standard library) slice o
 flowchart LR
     C[Synthetic case<br/>credit + B/L + invoice + amendments] --> D[doc-check agent<br/>R01-R04, deterministic]
     C --> S[screening agent<br/>fuzzy match vs synthetic list]
-    D --> A[amendment agent<br/>surfaces amendments, never applies them]
+    D --> A[amendment agent<br/>surfaces, never applies]
     A --> J
     D --> J[Adjudicator<br/>fixed precedence, no model]
     S --> J
-    J -->|proposal + findings + evidence| X[Explainer<br/>Grok via xAI API, or template]
-    J --> L[(Hash-chained ledger)]
-    X -->|labelled, non-authoritative| L
-    X --> O[Officer<br/>ACCEPT / AMEND / REJECT + reason]
-    J --> O
+    J -->|proposal + findings + evidence| X[Explainer: Grok 4.7<br/>xAI Responses API]
+    X --> G{Number / date guard}
+    G -->|pass| L
+    G -->|"invented value: reject,<br/>use template"| L[(Hash-chained ledger)]
+    J --> O[Officer<br/>ACCEPT / AMEND / REJECT + reason]
+    X -.->|non-authoritative note| O
     O -->|decision + reason| L
 ```
 
-## Where Grok is used (and where it is not)
+## Where Grok is used, and why
 
-| Step | Uses Grok? |
+| Step | Grok? |
 | --- | --- |
-| Rules R01-R04, screening, adjudication, proposal | **No.** Deterministic Python; same input gives the same output. |
-| Explanation of the result for the officer (`s42demo/explain.py`) | **Yes**, via the xAI Responses API (`POST /v1/responses`). |
-| Officer decision | **No.** Human (scripted in the demo cases, clearly marked, or interactive with `--officer prompt`). |
+| Rules R01-R04, screening, adjudication, proposal | **No.** Deterministic Python; same input, same output. |
+| Plain-language explanation for the officer (`s42demo/explain.py`) | **Yes:** `grok-4.7` via `POST /v1/responses`. |
+| Officer decision | **No.** A human (scripted and marked as such in the demo; `--officer prompt` for interactive). |
 
-What the Grok layer does and the safeguards around it:
+**Why Grok here:** an officer needs a short, readable note saying what the system proposes and which evidence matters, including
+that an amendment on file may explain the discrepancy. Templates read stiffly and break on new finding types; a model reads the
+structured findings and writes it. A compliance tool must not let that model *decide* or *invent facts*, so the model sits
+behind the adjudicator and in front of a guard.
 
-- It receives only the structured findings and evidence, with instructions to add no facts and make or recommend no decision.
-- Output is stored in the ledger as a separate `EXPLAIN` entry with `"authoritative": false`, tagged with the model that wrote it.
-- **Guard:** if Grok's text contains a number or date that is not in the facts it was given, the text is rejected and the
-  deterministic template explanation is used instead (the rejected text is kept in the ledger entry for inspection).
-- Without `XAI_API_KEY` (or if the call fails) the demo **degrades gracefully** to the template explanation and says so in the output.
-  `--explain grok` makes a missing key an error instead.
-- Request uses `store: false` and `temperature: 0`. Default model is `grok-4.7` (override with `XAI_MODEL`).
+**Safeguards**
 
-**Honest status of the Grok integration:** the request/response handling is unit-tested against a local mock server that
-mimics the Responses API shape (`tests/test_demo.py`). A live run against the xAI Responses API was completed on
-5 December 2026 (Europe/Berlin) for case `TC-SYN-44E` with `--explain grok`: the API returned model `grok-4.7`, and the
-number/date guard passed. The HTTP client timeout is 120 seconds (a 30-second timeout was too short for one live call).
-No Grok output is shipped in this repo; live ledgers stay in git-ignored `runs/`.
+- Grok receives only structured findings and evidence, with instructions to add no facts and make or recommend no decision.
+- **Guard:** if the text contains a number or date that is not in the facts it was given, it is rejected, the deterministic
+  template is used instead, and the rejected text is kept in the ledger entry for inspection.
+- The note is stored as an `EXPLAIN` ledger entry with `"authoritative": false`, tagged with the model and measured latency.
+- No key, or a failed call: graceful fallback to the template, stated in the output (`--explain grok` makes it an error instead).
+- `store: false`, `temperature: 0`, `reasoning.effort: low` (default; override with `XAI_REASONING_EFFORT`, `none` omits it), model `grok-4.7` (override with `XAI_MODEL`).
+  Early live calls on `TC-SYN-44E` (default effort, longer prompt) took 15 to 54 s; with `low` and a tighter prompt the 12 calls below took 6 to 17 s.
 
-## Run it
+## Measured results (live, `grok-4.7`)
 
-```bash
-python3 -m s42demo list
-python3 -m s42demo run TC-SYN-44E            # the walkthrough case
-python3 -m s42demo run all --explain template  # fully offline
-python3 -m s42demo verify runs/TC-SYN-44E.ledger.jsonl
-python3 -m unittest discover -s tests -v
+`python3 -m s42demo eval --explain grok --repeats 3` on 5 December 2026: 4 synthetic cases x 3 repeats = 12 live calls.
+Raw output, including every generated text, is in [`docs/eval.json`](docs/eval.json).
 
-# with Grok
-export XAI_API_KEY=...      # never commit this
-python3 -m s42demo run TC-SYN-44E --explain grok
-```
+| Check | Result |
+| --- | --- |
+| Number/date guard passed (no invented values) | **12 / 12** |
+| Fell back to the template | 0 / 12 |
+| Flagged findings whose evidence value appears in the note | 12 / 12 |
+| Notes with no decision-recommending wording | 12 / 12 |
+| Deterministic proposal identical to the template-only run | 12 / 12 |
+| Latency, min / median / max | 6.0 s / 9.3 s / 17.0 s |
+| Mean length | 59.8 words |
 
-Output is written to `runs/` (git-ignored). A captured sample (template mode) is in `examples/TC-SYN-44E.sample-output.txt`.
+**Read these numbers for what they are.** n = 12, one run, four hand-written cases. The guard only checks digit tokens, so a
+number written as a word ("six names") is not caught. "Evidence in the note" means the value string appears, not that the sentence is
+well judged. "No decision wording" is a keyword check. Texts are sometimes slightly clumsy; read them in `docs/eval.json`.
+This shows the integration behaves on these cases. It is not a benchmark and not evidence of accuracy in production.
+
+A captured template-mode sample is in `examples/TC-SYN-44E.sample-output.txt`.
 
 ## The TC-SYN-44E walkthrough
 
@@ -111,7 +142,10 @@ s42demo/engine.py     agents + adjudicator (deterministic)
 s42demo/explain.py    Grok explanation layer, template fallback, number guard
 s42demo/ledger.py     hash-chained ledger + verifier
 s42demo/pipeline.py   wiring, officer step
-s42demo/cli.py        command line
+s42demo/cli.py        command line (run, verify, list, eval)
+s42demo/mockserver.py local stub of the Responses API for --explain mock
 data/cases/           synthetic cases   data/synthetic_watchlist.json   fictional list
 tests/test_demo.py    unit tests (incl. mock xAI server)
+tools/record_demo.py  terminal recorder (pty -> GIF/MP4); tools/tour.sh is the longer take
+docs/                 demo.gif, demo.mp4, tour.mp4, eval.json
 ```

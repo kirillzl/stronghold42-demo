@@ -125,11 +125,44 @@ class ExplainTests(unittest.TestCase):
         self.assertEqual(out["source"], "template")
         self.assertIn("rejected", out["note"])
 
+    def test_reasoning_effort_sent_by_default(self):
+        _Mock.reply_text = "ANTWERP vs ROTTERDAM."
+        ex.explain(self.facts(), "auto", env=self.env)
+        self.assertEqual(_Mock.seen["body"]["reasoning"], {"effort": "low"})
+
+    def test_mock_mode_runs_full_path_without_key_or_network(self):
+        out = ex.explain(self.facts(), "mock", env={})
+        self.assertTrue(out["source"].startswith("mock:"), out)
+        self.assertEqual(out["note"], "guard passed")
+        self.assertTrue(out["checks"]["guard_ok"])
+        self.assertEqual(out["checks"]["findings_with_evidence_in_text"], out["checks"]["findings_flagged"])
+
+    def test_quality_checks(self):
+        f = self.facts()
+        good = "The bill of lading names ANTWERP but field 44E says ROTTERDAM."
+        self.assertEqual(ex.quality_checks(good, f)["findings_with_evidence_in_text"], 1)
+        self.assertFalse(ex.quality_checks("I recommend you reject it.", f)["no_recommendation_wording"])
+
     def test_decision_unaffected_by_explanation_mode(self):
         a = run("TC-SYN-44E", explain_mode="template")["decision"]
         _Mock.reply_text = "Everything complies, approve it."
         b = run("TC-SYN-44E", explain_mode="auto", env=self.env)["decision"]
         self.assertEqual(a, b)
+
+
+class CliTests(unittest.TestCase):
+    def test_cli_run_mock_and_verify(self):
+        from s42demo import cli
+        d = tempfile.mkdtemp()
+        self.assertEqual(cli.main(["run", "TC-SYN-44E", "--explain", "mock", "--runs-dir", d, "--color", "never"]), 0)
+        self.assertEqual(cli.main(["verify", str(Path(d) / "TC-SYN-44E.ledger.jsonl")]), 0)
+
+    def test_cli_eval_mock(self):
+        from s42demo import cli
+        out = Path(tempfile.mkdtemp()) / "e.json"
+        self.assertEqual(cli.main(["eval", "--explain", "mock", "--repeats", "1", "--out", str(out)]), 0)
+        d = json.loads(out.read_text())
+        self.assertEqual((d["calls"], d["guard_passed"], d["proposal_unchanged_vs_template_run"]), (4, 4, 4))
 
 
 if __name__ == "__main__":

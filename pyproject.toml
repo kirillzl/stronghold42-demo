@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stronghold42-demo"
+version = "0.2.0"
+description = "Synthetic trade-finance compliance demo: deterministic agents propose, an officer decides, Grok explains."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+s42demo = "s42demo.cli:main"
+
+[tool.setuptools]
+packages = ["s42demo"]

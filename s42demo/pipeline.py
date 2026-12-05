@@ -26,7 +26,8 @@ def load_watchlist() -> dict:
     return json.loads((DATA / "synthetic_watchlist.json").read_text(encoding="utf-8"))
 
 
-def run_case(case: dict, ledger_path, explain_mode="auto", officer="scripted", env=None, clock=None, ask=input) -> dict:
+def run_case(case: dict, ledger_path, explain_mode="auto", officer="scripted", env=None, clock=None, ask=input, on=None) -> dict:
+    emit = on or (lambda *_: None)
     wl = load_watchlist()
     led = Ledger(ledger_path, clock=clock)
     led.append("system", "CASE_LOADED", {"case_id": case["case_id"], "input_sha256": sha256_json(case),
@@ -36,10 +37,14 @@ def run_case(case: dict, ledger_path, explain_mode="auto", officer="scripted", e
         led.append(f["agent"], "PROPOSE", f)
     decision = engine.adjudicate(findings)
     led.append("adjudicator", "ADJUDICATE", decision)
+    emit("adjudicated", {"case": case, "findings": findings, "decision": decision})
 
     facts = ex.build_facts(case, findings, decision)
+    emit("explaining", {"mode": explain_mode})
     expl = ex.explain(facts, explain_mode, env=env)
+    emit("explained", expl)
     led.append("explainer", "EXPLAIN", {"source": expl["source"], "note": expl["note"], "authoritative": False,
+                                        "latency_s": expl.get("latency_s"), "checks": expl.get("checks"),
                                         "text": expl["text"], **({"rejected_grok_text": expl["rejected_grok_text"]}
                                                                  if "rejected_grok_text" in expl else {})})
     officer_rec = None
@@ -55,5 +60,6 @@ def run_case(case: dict, ledger_path, explain_mode="auto", officer="scripted", e
         if officer_rec["decision"] not in DECISIONS or not officer_rec.get("reason"):
             raise SystemExit("officer decision must be ACCEPT, AMEND or REJECT, with a reason")
         led.append(f"officer:{officer_rec['officer']}", "DECIDE", officer_rec)
+        emit("decided", officer_rec)
     return {"case": case, "findings": findings, "decision": decision, "explanation": expl, "officer": officer_rec,
             "ledger": str(ledger_path)}

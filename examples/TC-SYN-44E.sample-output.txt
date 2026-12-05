@@ -1,23 +1,32 @@
 
-=== TC-SYN-44E: Port of loading differs from field 44E; an amendment is on file
-    SYNTHETIC CASE. Not a customer case. No real parties, vessels or transactions.
+STRONGHOLD42  TC-SYN-44E  Port of loading differs from field 44E; an amendment is on file
+synthetic case · not a customer case · agents propose, the officer decides
 
-  [ DISC] R01      doc-check-agent  Port of loading on the bill of lading (ANTWERP) differs from credit field 44E (ROTTERDAM).
-           evidence: credit / 44E port of loading = ROTTERDAM
-           evidence: bill_of_lading / port of loading = ANTWERP
-  [  ok ] R02      doc-check-agent  Shipment is within the latest shipment date.
-  [  ok ] R03      doc-check-agent  Presented within the presentation period and before expiry.
-  [  ok ] R04      doc-check-agent  Invoice amount does not exceed the credit amount.
-  [ info] R01-CTX  amendment-agent  MT707 dated 2026-11-04 on file adds ANTWERP as a port of loading; the extracted 44E value may not reflect it. Not applied automatically: officer to confirm.
-           evidence: amendment / MT707 2026-11-04 = ANTWERP ADDED AS ADDITIONAL PORT OF LOADING
-  [clear] S01      screening-agent  No match against the synthetic watchlist for 6 screened name(s).
-           evidence: screening / names screened = applicant: Example Importer Ltd; beneficiary: Sample Exporter GmbH; shipper: Sample Exporter GmbH; consignee: Example Importer Ltd; notify party: Example Importer Ltd; vessel: MV SYNTHETIC PIONEER
+  DISCREPANCY R01      doc-check-agent
+      Port of loading on the bill of lading (ANTWERP) differs from credit field 44E (ROTTERDAM).
+      ↳ credit / 44E port of loading: ROTTERDAM
+      ↳ bill_of_lading / port of loading: ANTWERP
+  ON FILE     R01-CTX  amendment-agent
+      MT707 dated 2026-11-04 on file adds ANTWERP as a port of loading; the extracted 44E value
+      may not reflect it. Not applied automatically: officer to confirm.
+      ↳ amendment / MT707 2026-11-04: ANTWERP ADDED AS ADDITIONAL PORT OF LOADING
+  NO MATCH    S01      screening-agent
+      No match against the synthetic watchlist for 6 screened name(s).
+  OK          R02 latest shipment date  R03 presentation period  R04 invoice amount
 
-  System proposal : DISCREPANCY_PROPOSED  (reasons: R01)
-  Explanation [template] (template mode):
-    Case TC-SYN-44E: the system proposes that the presentation has one or more discrepancies. R01 (discrepancy): Port of loading on the bill of lading (ANTWERP) differs from credit field 44E (ROTTERDAM). Evidence: credit / 44E port of loading: ROTTERDAM; bill_of_lading / port of loading: ANTWERP. R01-CTX (info): MT707 dated 2026-11-04 on file adds ANTWERP as a port of loading; the extracted 44E value may not reflect it. Not applied automatically: officer to confirm. Evidence: amendment / MT707 2026-11-04: ANTWERP ADDED AS ADDITIONAL PORT OF LOADING. Checks passed: R02, R03, R04. This is a proposal only. The officer decides.
+  SYSTEM PROPOSES  DISCREPANCY_PROPOSED  (deterministic · no model in this step)
 
-  Officer decision: REJECT (scripted for the demo) by J.D. (synthetic)
-    Reason: System proposal overridden: an MT707 amendment dated 4 November 2026 permits Antwerp as an additional port of loading. Presentation accepted as complying.
-  Ledger: runs/TC-SYN-44E.ledger.jsonl
-  ledger OK: 10 entries, head afe0c3415a1259b6
+    template · template mode · non-authoritative
+    Case TC-SYN-44E: the system proposes that the presentation has one or more discrepancies.
+    R01 (discrepancy): Port of loading on the bill of lading (ANTWERP) differs from credit field
+    44E (ROTTERDAM). Evidence: credit / 44E port of loading: ROTTERDAM; bill_of_lading / port of
+    loading: ANTWERP. R01-CTX (info): MT707 dated 2026-11-04 on file adds ANTWERP as a port of
+    loading; the extracted 44E value may not reflect it. Not applied automatically: officer to
+    confirm. Evidence: amendment / MT707 2026-11-04: ANTWERP ADDED AS ADDITIONAL PORT OF
+    LOADING. Checks passed: R02, R03, R04. This is a proposal only. The officer decides.
+
+  OFFICER DECIDES  REJECT  (scripted for the demo, J.D. (synthetic))
+    System proposal overridden: an MT707 amendment dated 4 November 2026 permits Antwerp as an
+    additional port of loading. Presentation accepted as complying.
+
+  ✓ ledger OK: 10 entries, head 3bfab5b5057f6506  ·  /tmp/sx/TC-SYN-44E.ledger.jsonl

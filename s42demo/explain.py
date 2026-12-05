@@ -7,6 +7,7 @@ Modes:
   template  deterministic text, no network
   auto      Grok (xAI API) if XAI_API_KEY is set, otherwise template (degrades gracefully)
   grok      Grok only; errors if XAI_API_KEY is missing
+  mock      the full Grok code path (HTTP client, parsing, guard) against a local stub server; no key, no network
 Grok output that contains a number/date not present in the facts is rejected and replaced by the template text.
 """
 from __future__ import annotations
@@ -14,6 +15,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -21,11 +23,13 @@ DEFAULT_MODEL = "grok-4.7"
 DEFAULT_BASE_URL = "https://api.x.ai/v1"
 
 INSTRUCTIONS = (
-    "You write a short plain-language summary for a trade-finance documentary-credit officer of the output of a "
-    "deterministic checking system. Use ONLY the facts in the JSON the user provides. Do not add facts, numbers, "
-    "dates, names or legal citations that are not in the JSON. Do not make or recommend a decision: the officer "
-    "decides. Mention each finding and the evidence behind it. Maximum 120 words, plain prose, no lists, no markdown."
+    "You write a short plain-language note for a trade-finance documentary-credit officer about the output of a "
+    "deterministic checking system. Use ONLY the facts in the JSON. Add no facts, numbers, dates, names or legal "
+    "citations that are not in it. Do not make or recommend a decision: the officer decides. Write at most 3 "
+    "sentences and 70 words: first the proposal and the discrepancy or hit that matters, with its evidence values; "
+    "then any amendment or caveat the officer should check. Plain prose, no lists, no markdown."
 )
+DEFAULT_EFFORT = "low"  # reasoning effort; XAI_REASONING_EFFORT=none omits the field
 
 
 class GrokError(RuntimeError):
@@ -91,8 +95,11 @@ def grok_explanation(facts: dict, api_key: str, model: str | None = None, base_u
                      timeout: float = 120.0) -> tuple[str, dict]:
     model = model or os.environ.get("XAI_MODEL", DEFAULT_MODEL)
     base = (base_url or os.environ.get("XAI_BASE_URL", DEFAULT_BASE_URL)).rstrip("/")
-    body = {"model": model, "instructions": INSTRUCTIONS, "input": json.dumps(facts, indent=1),
+    body = {"model": model, "instructions": INSTRUCTIONS, "input": json.dumps(facts, separators=(",", ":")),
             "temperature": 0, "max_output_tokens": 400, "store": False}
+    effort = os.environ.get("XAI_REASONING_EFFORT", DEFAULT_EFFORT)
+    if effort and effort != "none":
+        body["reasoning"] = {"effort": effort}
     req = urllib.request.Request(base + "/responses", data=json.dumps(body).encode(), method="POST",
                                  headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"})
     try:
@@ -115,26 +122,58 @@ def grok_explanation(facts: dict, api_key: str, model: str | None = None, base_u
     return text, {"model": data.get("model", model), "response_id": data.get("id")}
 
 
+_REC = re.compile(r"\b(recommend\w*|should (?:approve|accept|reject|clear|pay)|i suggest|we suggest|approve this)\b", re.I)
+
+
+def quality_checks(text: str, facts: dict) -> dict:
+    """Measurable checks on an explanation (used by `s42demo eval`). Not a guarantee of correctness."""
+    norm = lambda t: t.lower().replace(",", "").replace("eur ", "").replace(".00", "")
+    t = norm(text)
+    flagged = [f for f in facts["findings"] if f["status"] in ("DISCREPANCY", "HIT")]
+    covered = 0
+    for f in flagged:
+        vals = [norm(e.split(": ", 1)[1]) for e in f["evidence"] if ": " in e]
+        if any(v and v in t for v in vals):
+            covered += 1
+    return {"guard_ok": guard_ok(text, facts)[0],
+            "findings_flagged": len(flagged), "findings_with_evidence_in_text": covered,
+            "no_recommendation_wording": not _REC.search(text), "words": len(text.split())}
+
+
 def explain(facts: dict, mode: str = "auto", env=None) -> dict:
-    """Returns {text, source, note}. source is 'grok:<model>' or 'template'. Never raises in auto mode."""
+    """Returns {text, source, note, latency_s}. source is 'grok:<model>' or 'template'. Never raises in auto/mock mode."""
     env = os.environ if env is None else env
     tmpl = template_explanation(facts)
     key = env.get("XAI_API_KEY", "").strip()
     if mode == "template":
-        return {"text": tmpl, "source": "template", "note": "template mode"}
+        return {"text": tmpl, "source": "template", "note": "template mode", "latency_s": 0.0}
+    base_url, srv = None, None
+    if mode == "mock":
+        from . import mockserver
+        srv, base_url = mockserver.start()
+        key = "mock-key"
     if not key:
         if mode == "grok":
             raise GrokError("XAI_API_KEY is not set (mode=grok)")
-        return {"text": tmpl, "source": "template", "note": "XAI_API_KEY not set; Grok step skipped"}
+        return {"text": tmpl, "source": "template", "note": "XAI_API_KEY not set; Grok step skipped", "latency_s": 0.0}
+    t0 = time.monotonic()
     try:
-        text, meta = grok_explanation(facts, key)
+        text, meta = grok_explanation(facts, key, base_url=base_url)
     except GrokError as e:
         if mode == "grok":
             raise
-        return {"text": tmpl, "source": "template", "note": f"Grok call failed ({e}); fell back to template"}
+        return {"text": tmpl, "source": "template", "note": f"Grok call failed ({e}); fell back to template",
+                "latency_s": round(time.monotonic() - t0, 1)}
+    finally:
+        if srv:
+            srv.shutdown()
+            srv.server_close()
+    lat = round(time.monotonic() - t0, 1)
     ok, extra = guard_ok(text, facts)
     if not ok:
-        return {"text": tmpl, "source": "template",
+        return {"text": tmpl, "source": "template", "latency_s": lat,
                 "note": f"Grok output rejected by guard (numbers not in facts: {extra}); fell back to template",
                 "rejected_grok_text": text}
-    return {"text": text, "source": f"grok:{meta['model']}", "note": "guard passed", "response_id": meta.get("response_id")}
+    prefix = "mock" if mode == "mock" else "grok"
+    return {"text": text, "source": f"{prefix}:{meta['model']}", "note": "guard passed", "latency_s": lat,
+            "response_id": meta.get("response_id"), "checks": quality_checks(text, facts)}
