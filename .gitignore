@@ -1,6 +1,11 @@
 __pycache__/
 *.pyc
 runs/
+.venv/
+
+# secrets / key files
 .env
 .env.*
-.venv/
+*.pem
+*.key
+api_key

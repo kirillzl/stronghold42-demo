@@ -1,6 +1,6 @@
 # Stronghold42 synthetic demo
 
-> **Synthetic data only.** Every case, party, vessel, amount and "watchlist" entry in this repository is fictional.
+> **All data in this repository is synthetic.** Every case, party, vessel, amount and "watchlist" entry is fictional.
 > Nothing here is a customer case, nothing here uses bank data, and the watchlist is **not** a sanctions list.
 > This is a small demonstration, not a compliance product and not legal advice.
 
@@ -101,6 +101,8 @@ whole entry including the previous hash, so changing any entry breaks `python3 -
   the *hold-for-human* pattern, not a screening tool.
 - Hash-chaining makes edits detectable; it is not a trusted-timestamp or access-control system.
 - No customer, bank or partner data has been used.
+
+Released under the MIT License (see `LICENSE`).
 
 ## Layout
 
