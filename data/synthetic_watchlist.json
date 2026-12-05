@@ -1,0 +1,8 @@
+{
+  "_disclaimer": "SYNTHETIC. Entirely fictional names created for this demo. This is not a sanctions list and must not be used for real screening.",
+  "entries": [
+    {"id": "SYN-W-001", "type": "party",  "name": "Zephyrine Shipping Holdings"},
+    {"id": "SYN-W-002", "type": "party",  "name": "Quillfeather Trading Company"},
+    {"id": "SYN-W-003", "type": "vessel", "name": "MV Fictional Meridian"}
+  ]
+}

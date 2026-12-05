@@ -1,0 +1,46 @@
+{
+  "_disclaimer": "SYNTHETIC. Fictional parties, vessel and amounts. Not a customer case.",
+  "credit": {
+    "number": "LC-SYN-042",
+    "amount": {
+      "currency": "EUR",
+      "value": 250000.0
+    },
+    "expiry_date": "2027-01-15",
+    "latest_shipment_date": "2026-11-30",
+    "presentation_period_days": 21,
+    "port_of_loading_44E": "ROTTERDAM",
+    "applicant": "Example Importer Ltd",
+    "beneficiary": "Sample Exporter GmbH"
+  },
+  "amendments": [
+    {
+      "type": "MT707",
+      "date": "2026-11-04",
+      "text": "ANTWERP ADDED AS ADDITIONAL PORT OF LOADING",
+      "adds_port_of_loading": "ANTWERP"
+    }
+  ],
+  "bill_of_lading": {
+    "port_of_loading": "ANTWERP",
+    "on_board_date": "2026-11-12",
+    "vessel": "MV SYNTHETIC PIONEER",
+    "shipper": "Sample Exporter GmbH",
+    "consignee": "Example Importer Ltd",
+    "notify": "Example Importer Ltd"
+  },
+  "invoice": {
+    "amount": {
+      "currency": "EUR",
+      "value": 248500.0
+    }
+  },
+  "presentation_date": "2026-11-18",
+  "case_id": "TC-SYN-44E",
+  "title": "Port of loading differs from field 44E; an amendment is on file",
+  "scripted_officer_decision": {
+    "officer": "J.D. (synthetic)",
+    "decision": "REJECT",
+    "reason": "System proposal overridden: an MT707 amendment dated 4 November 2026 permits Antwerp as an additional port of loading. Presentation accepted as complying."
+  }
+}

@@ -1,0 +1,136 @@
+import json
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+from s42demo import engine, explain as ex, pipeline
+from s42demo.ledger import Ledger, verify
+
+
+def run(case_id, **kw):
+    d = tempfile.mkdtemp()
+    return pipeline.run_case(pipeline.load_case(case_id), Path(d) / "l.jsonl", **kw)
+
+
+class EngineTests(unittest.TestCase):
+    def test_44e_flags_discrepancy_with_evidence_and_surfaces_amendment(self):
+        r = run("TC-SYN-44E", explain_mode="template")
+        self.assertEqual(r["decision"]["proposal"], "DISCREPANCY_PROPOSED")
+        ids = {f["id"]: f for f in r["findings"]}
+        self.assertEqual(ids["R01"]["status"], "DISCREPANCY")
+        vals = {e["value"] for e in ids["R01"]["evidence"]}
+        self.assertEqual(vals, {"ROTTERDAM", "ANTWERP"})
+        self.assertEqual(ids["R01-CTX"]["status"], "INFO")      # amendment surfaced, never auto-applied
+        self.assertEqual(r["officer"]["decision"], "REJECT")    # officer override recorded
+
+    def test_clean_case(self):
+        self.assertEqual(run("TC-SYN-CLEAN-01", explain_mode="template")["decision"]["proposal"], "COMPLYING_PROPOSED")
+
+    def test_late_shipment_and_amount(self):
+        r = run("TC-SYN-AMT-12", explain_mode="template")
+        self.assertEqual(r["decision"]["reasons"], ["R02", "R04"])
+
+    def test_screening_hit_holds(self):
+        r = run("TC-SYN-SCR-07", explain_mode="template")
+        self.assertEqual(r["decision"]["proposal"], "HOLD_FOR_SCREENING_REVIEW")
+
+    def test_presentation_after_expiry_and_late(self):
+        c = pipeline.load_case("TC-SYN-CLEAN-01")
+        c["presentation_date"] = "2027-02-01"
+        f = {x["id"]: x for x in engine.doc_check_agent(c)}
+        self.assertEqual(f["R03"]["status"], "DISCREPANCY")
+
+    def test_deterministic(self):
+        a = run("TC-SYN-44E", explain_mode="template")["findings"]
+        b = run("TC-SYN-44E", explain_mode="template")["findings"]
+        self.assertEqual(a, b)
+
+
+class LedgerTests(unittest.TestCase):
+    def test_chain_and_tamper(self):
+        d = Path(tempfile.mkdtemp()) / "l.jsonl"
+        led = Ledger(d)
+        for i in range(3):
+            led.append("a", "T", {"i": i})
+        self.assertTrue(verify(d)[0])
+        lines = d.read_text().splitlines()
+        e = json.loads(lines[1]); e["payload"]["i"] = 99
+        lines[1] = json.dumps(e, sort_keys=True)
+        d.write_text("\n".join(lines) + "\n")
+        self.assertFalse(verify(d)[0])
+
+
+class _Mock(BaseHTTPRequestHandler):
+    reply_text = "Case TC-SYN-44E has a discrepancy: ANTWERP vs ROTTERDAM."
+    seen = {}
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        _Mock.seen = {"path": self.path, "auth": self.headers.get("Authorization"), "body": body}
+        out = json.dumps({"id": "resp_mock", "model": body["model"],
+                          "output": [{"type": "message", "content": [{"type": "output_text", "text": _Mock.reply_text}]}]})
+        self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
+        self.wfile.write(out.encode())
+
+    def log_message(self, *a):
+        pass
+
+
+class ExplainTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = HTTPServer(("127.0.0.1", 0), _Mock)
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.env = {"XAI_API_KEY": "test-key", "XAI_BASE_URL": f"http://127.0.0.1:{cls.srv.server_port}/v1"}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown()
+
+    def setUp(self):
+        import os
+        self._old = {k: os.environ.get(k) for k in self.env}
+        os.environ.update(self.env)
+
+    def tearDown(self):
+        import os
+        for k, v in self._old.items():
+            os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+
+    def facts(self):
+        r = run("TC-SYN-44E", explain_mode="template")
+        return ex.build_facts(r["case"], r["findings"], r["decision"])
+
+    def test_no_key_degrades_to_template(self):
+        out = ex.explain(self.facts(), "auto", env={})
+        self.assertEqual(out["source"], "template")
+        self.assertIn("not set", out["note"])
+        with self.assertRaises(ex.GrokError):
+            ex.explain(self.facts(), "grok", env={})
+
+    def test_grok_path_request_shape_and_guard_pass(self):
+        _Mock.reply_text = "The bill of lading names ANTWERP while field 44E says ROTTERDAM; an MT707 dated 2026-11-04 is on file. The officer decides."
+        out = ex.explain(self.facts(), "auto", env=self.env)
+        self.assertTrue(out["source"].startswith("grok:"), out)
+        self.assertEqual(_Mock.seen["path"], "/v1/responses")
+        self.assertEqual(_Mock.seen["auth"], "Bearer test-key")
+        self.assertFalse(_Mock.seen["body"]["store"])
+        self.assertIn("instructions", _Mock.seen["body"])
+
+    def test_guard_rejects_invented_number(self):
+        _Mock.reply_text = "Discrepancy on ANTWERP; invoice overstated by 12,500 and dated 2026-11-09."
+        out = ex.explain(self.facts(), "auto", env=self.env)
+        self.assertEqual(out["source"], "template")
+        self.assertIn("rejected", out["note"])
+
+    def test_decision_unaffected_by_explanation_mode(self):
+        a = run("TC-SYN-44E", explain_mode="template")["decision"]
+        _Mock.reply_text = "Everything complies, approve it."
+        b = run("TC-SYN-44E", explain_mode="auto", env=self.env)["decision"]
+        self.assertEqual(a, b)
+
+
+if __name__ == "__main__":
+    unittest.main()
