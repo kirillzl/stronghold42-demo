@@ -37,7 +37,7 @@ The live page has a "Why this matters" panel. Every figure links to its source, 
 | Discrepancy fee US$80 (DBS) to US$100 (UBA UK, Aug 2025) per discrepant presentation | [DBS](https://www.dbs.com.sg/corporate/forms-and-guides/trade-finance-service-fees), [UBA UK](https://www.ubauk.com/wp-content/uploads/sites/29/2025/08/Schedule-of-Fees-and-Charges-August-2025.pdf) |
 | Global trade finance gap of $2.5 trillion in 2022 | [ADB Brief 256](https://www.adb.org/sites/default/files/publication/906596/adb-brief-256-2023-trade-finance-gaps-growth-jobs-survey.pdf) |
 
-*Measured here:* rules flag the mismatch in under 1 s and Grok's first words arrive in 3.7-6.3 s (8 live runs, 5 Dec 2026, synthetic case); the guard passed 15 of 15 live notes in the eval below. *Pilot targets, not measured:* first-pass checking from days to hours, fewer bounced presentations, fewer discrepancy fees and payment delays.
+*Measured here:* rules flag the mismatch in under 1 s and Grok's first words arrived in 3.7-6.4 s, median 4.6 s (12 logged live runs of the hosted page, 5 Dec 2026, synthetic case); the guard passed 15 of 15 live notes in the eval below. *Pilot targets, not measured:* first-pass checking from days to hours, fewer bounced presentations, fewer discrepancy fees and payment delays.
 
 ![Live run of case TC-SYN-44E with grok-4.7](docs/demo.gif)
 
@@ -130,7 +130,7 @@ using the same plain-English instructions as the hosted page (`--plain`). Raw ou
 | Latency of the whole non-streaming call, min / median / max | 5.1 s / 8.4 s / 14.8 s |
 | Mean length | 23 words |
 
-Latency here is the complete call. On the hosted page the answer streams, and Grok's first words arrived after 3.7 to 6.3 s in 8 live runs.
+Latency here is the complete call. On the hosted page the answer streams, and Grok's first words arrived after 3.7 to 6.4 s (median 4.6 s) in 12 logged live runs.
 
 An earlier run with the longer officer-facing instructions on the first four cases (4 x 3 = 12 calls) also passed the guard 12 / 12
 (latency 6.0 / 9.3 / 17.0 s, mean 59.8 words); its raw output is kept in [`docs/eval-specialist-4cases.json`](docs/eval-specialist-4cases.json).
