@@ -145,8 +145,11 @@ The page at <https://stronghold42-demo.vercel.app> is `web/index.html` plus one 
 findings and proposal, the Grok note token by token (`stream: true` on the Responses API), the guard verdict, and a
 hash-chained ledger for the run. The xAI key is a Vercel sensitive environment variable, used server-side only.
 
-Cost protection: 10 live runs per visitor per hour and 120 per function instance per hour (in memory, so best effort
-across instances), `max_output_tokens: 300`, and a 45 s upstream timeout. When the limit is hit, the key is absent, or the
+Cost protection: `max_output_tokens: 300`, a 45 s upstream timeout, and rate limits of 10 live runs per visitor per hour
+and 120 per function instance per hour, enforced exactly per instance and additionally through Vercel Runtime Cache
+across instances (300 live runs per hour demo-wide). Runtime Cache is eventually consistent, so across instances the
+per-visitor limit is best effort; on Vercel the function installs `vercel-cache` (the `hosted` dependency group), and
+without it the per-instance limiter still applies. `GET /api/run?diag=1` reports which backend is active. When the limit is hit, the key is absent, or the
 call fails, the page replays the last good live Grok note for that case (seeded from `docs/eval.json`, labelled as cached),
 or the local mock if there is none. The tamper test appends a planted sentence with a fake date and amount to the model's
 output before the guard runs, so the rejection you see is the real guard code.

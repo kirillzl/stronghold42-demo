@@ -101,12 +101,17 @@ def _allow_shared(ip: str) -> tuple[bool, int, str]:
 
 
 async def _allow(ip: str) -> tuple[bool, int, str, str]:
+    """Both limiters apply: the per-instance one is exact, the shared one is best effort (eventually consistent)."""
+    ok_i, rem_i, why_i = _allow_instance(ip)
+    if not ok_i:
+        return ok_i, rem_i, why_i, "instance"
     if _rc is not None:
         try:
-            return (*(await asyncio.to_thread(_allow_shared, ip)), "shared")
-        except Exception:  # noqa: BLE001  (cache unavailable -> per-instance limiter)
+            ok_s, rem_s, why_s = await asyncio.to_thread(_allow_shared, ip)
+            return ok_s, min(rem_i, rem_s), why_s, "shared+instance"
+        except Exception:  # noqa: BLE001  (cache unavailable -> per-instance limiter only)
             pass
-    return (*_allow_instance(ip), "instance")
+    return ok_i, rem_i, why_i, "instance"
 
 
 def _cache_get(case_id: str):
