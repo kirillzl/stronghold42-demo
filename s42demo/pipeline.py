@@ -26,7 +26,7 @@ def load_watchlist() -> dict:
     return json.loads((DATA / "synthetic_watchlist.json").read_text(encoding="utf-8"))
 
 
-def run_case(case: dict, ledger_path, explain_mode="auto", officer="scripted", env=None, clock=None, ask=input, on=None) -> dict:
+def run_case(case: dict, ledger_path, explain_mode="auto", officer="scripted", env=None, clock=None, ask=input, on=None, instructions=None) -> dict:
     emit = on or (lambda *_: None)
     wl = load_watchlist()
     led = Ledger(ledger_path, clock=clock)
@@ -41,7 +41,7 @@ def run_case(case: dict, ledger_path, explain_mode="auto", officer="scripted", e
 
     facts = ex.build_facts(case, findings, decision)
     emit("explaining", {"mode": explain_mode})
-    expl = ex.explain(facts, explain_mode, env=env)
+    expl = ex.explain(facts, explain_mode, env=env, instructions=instructions)
     emit("explained", expl)
     led.append("explainer", "EXPLAIN", {"source": expl["source"], "note": expl["note"], "authoritative": False,
                                         "latency_s": expl.get("latency_s"), "checks": expl.get("checks"),

@@ -247,3 +247,12 @@ class WhyPanelTests(unittest.TestCase):
                        "library.iccwbo.org/content/tfb/RULES/tfb-ucp600-rules.htm", "adb-brief-256",
                        "Measured on this demo", "Pilot targets, not yet measured"):
             self.assertIn(needle, html)
+
+
+class PageA11yTests(unittest.TestCase):
+    def test_page_basics(self):
+        html = (Path(__file__).resolve().parent.parent / "web" / "index.html").read_text()
+        for needle in ('lang="en-GB"', 'aria-live="polite"', "<caption", 'id="sum"', ":focus-visible", "prefers-reduced-motion",
+                       'class="skip"', "Run it live", "Try to make Grok lie"):
+            self.assertIn(needle, html)
+        self.assertNotIn("max_output_tokens <b>", html)

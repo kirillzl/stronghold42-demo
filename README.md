@@ -3,10 +3,10 @@
 [![tests](https://github.com/kirillzl/stronghold42-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/kirillzl/stronghold42-demo/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
-![zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
+![CLI dependencies: 0](https://img.shields.io/badge/CLI%20dependencies-0-brightgreen)
 ![data: synthetic](https://img.shields.io/badge/data-100%25%20synthetic-lightgrey)
 
-**Banks check trade documents by hand. Stronghold42 lets AI agents find the problems, Grok explain them, and a human decide, with a guard so Grok can't invent a date or amount.**
+**AI agents find the problems. Grok explains them. A human decides.** Banks check trade documents by hand; Stronghold42 adds a guard so Grok can't invent a date or an amount.
 
 ### ▶ [Try it live: stronghold42-demo.vercel.app](https://stronghold42-demo.vercel.app)
 
@@ -24,7 +24,7 @@
 4. **Guard blocks invented facts**: press **Try to make Grok lie** and the demo plants "EUR 987,654 by 24 Dec 2026" in Grok's answer; the guard blocks it because neither value is in the documents.
 5. **A human decides**, and every step goes into a tamper-evident log.
 
-No install, no key. Banking details (letter-of-credit field 44E, bill of lading, MT707 amendments) are behind "Show technical details" on the page and in the sections below.
+No install, no key. Press **Run it live** to see Grok explain the mismatch, or **Try to make Grok lie** to watch the guard block a planted amount and date. Banking details (letter-of-credit field 44E, bill of lading, MT707 amendments) are behind "Show technical details" on the page and in the sections below.
 
 ### Why this matters (sourced)
 
@@ -37,11 +37,11 @@ The live page has a "Why this matters" panel. Every figure links to its source, 
 | Discrepancy fee US$80 (DBS) to US$100 (UBA UK, Aug 2025) per discrepant presentation | [DBS](https://www.dbs.com.sg/corporate/forms-and-guides/trade-finance-service-fees), [UBA UK](https://www.ubauk.com/wp-content/uploads/sites/29/2025/08/Schedule-of-Fees-and-Charges-August-2025.pdf) |
 | Global trade finance gap of $2.5 trillion in 2022 | [ADB Brief 256](https://www.adb.org/sites/default/files/publication/906596/adb-brief-256-2023-trade-finance-gaps-growth-jobs-survey.pdf) |
 
-*Measured here:* rules flag the mismatch in under 1 s and Grok's first words arrive in 3.7-6.3 s (8 live runs, 5 Dec 2026, synthetic case). *Pilot targets, not measured:* first-pass checking from days to hours, fewer bounced presentations, fewer discrepancy fees and payment delays.
+*Measured here:* rules flag the mismatch in under 1 s and Grok's first words arrive in 3.7-6.3 s (8 live runs, 5 Dec 2026, synthetic case); the guard passed 15 of 15 live notes in the eval below. *Pilot targets, not measured:* first-pass checking from days to hours, fewer bounced presentations, fewer discrepancy fees and payment delays.
 
 ![Live run of case TC-SYN-44E with grok-4.7](docs/demo.gif)
 
-<sub>Real recording of `python3 -m s42demo run TC-SYN-44E --explain grok` against the xAI Responses API (`grok-4.7`). Typing and line reveal are animated and long waits are capped at 2.2 s; the Grok call in this take took 5.5 s. Longer take with a second case and a ledger tamper check: [`docs/tour.mp4`](docs/tour.mp4). Re-create with `tools/record_demo.py`.</sub>
+<sub>Terminal recording of the technical case (the same engine as the live page, with banking terms). Real recording of `python3 -m s42demo run TC-SYN-44E --explain grok` against the xAI Responses API (`grok-4.7`). Typing and line reveal are animated and long waits are capped at 2.2 s; the Grok call in this take took 5.5 s. Longer take with a second case and a ledger tamper check: [`docs/tour.mp4`](docs/tour.mp4). Re-create with `tools/record_demo.py`.</sub>
 
 > **All data in this repository is synthetic.** Every case, party, vessel, amount and "watchlist" entry is fictional.
 > Nothing here is a customer case, nothing here uses bank data, and the watchlist is **not** a sanctions list.
@@ -112,24 +112,30 @@ behind the adjudicator and in front of a guard.
 - The note is stored as an `EXPLAIN` ledger entry with `"authoritative": false`, tagged with the model and measured latency.
 - No key, or a failed call: graceful fallback to the template, stated in the output (`--explain grok` makes it an error instead).
 - `store: false`, `temperature: 0`, `reasoning.effort: low` (default; override with `XAI_REASONING_EFFORT`, `none` omits it), model `grok-4.7` (override with `XAI_MODEL`).
-  Early live calls on `TC-SYN-44E` (default effort, longer prompt) took 15 to 54 s; with `low` and a tighter prompt the 12 calls below took 6 to 17 s.
+  Early live calls on `TC-SYN-44E` (default effort, longer prompt) took 15 to 54 s; with `low` and a tighter prompt the 15 calls below took 5 to 15 s.
 
 ## Measured results (live, `grok-4.7`)
 
-`python3 -m s42demo eval --explain grok --repeats 3` on 5 December 2026: 4 synthetic cases x 3 repeats = 12 live calls.
-Raw output, including every generated text, is in [`docs/eval.json`](docs/eval.json).
+`python3 -m s42demo eval --explain grok --plain --repeats 3` on 5 December 2026: 5 synthetic cases x 3 repeats = 15 live calls,
+using the same plain-English instructions as the hosted page (`--plain`). Raw output, including every generated text, is in
+[`docs/eval.json`](docs/eval.json).
 
 | Check | Result |
 | --- | --- |
-| Number/date guard passed (no invented values) | **12 / 12** |
-| Fell back to the template | 0 / 12 |
-| Flagged findings whose evidence value appears in the note | 12 / 12 |
-| Notes with no decision-recommending wording | 12 / 12 |
-| Deterministic proposal identical to the template-only run | 12 / 12 |
-| Latency, min / median / max | 6.0 s / 9.3 s / 17.0 s |
-| Mean length | 59.8 words |
+| Number/date guard passed (no invented values) | **15 / 15** |
+| Fell back to the template | 0 / 15 |
+| Flagged findings whose evidence value appears in the note | 15 / 15 |
+| Notes with no decision-recommending wording | 15 / 15 |
+| Deterministic proposal identical to the template-only run | 15 / 15 |
+| Latency of the whole non-streaming call, min / median / max | 5.1 s / 8.4 s / 14.8 s |
+| Mean length | 23 words |
 
-**Read these numbers for what they are.** n = 12, one run, four hand-written cases. The guard only checks digit tokens, so a
+Latency here is the complete call. On the hosted page the answer streams, and Grok's first words arrived after 3.7 to 6.3 s in 8 live runs.
+
+An earlier run with the longer officer-facing instructions on the first four cases (4 x 3 = 12 calls) also passed the guard 12 / 12
+(latency 6.0 / 9.3 / 17.0 s, mean 59.8 words); its raw output is kept in [`docs/eval-specialist-4cases.json`](docs/eval-specialist-4cases.json).
+
+**Read these numbers for what they are.** n = 15, one run, five hand-written cases. The guard only checks digit tokens, so a
 number written as a word ("six names") is not caught. "Evidence in the note" means the value string appears, not that the sentence is
 well judged. "No decision wording" is a keyword check. Texts are sometimes slightly clumsy; read them in `docs/eval.json`.
 This shows the integration behaves on these cases. It is not a benchmark and not evidence of accuracy in production.
@@ -147,6 +153,8 @@ Credit LC-SYN-042 gives **ROTTERDAM** in field 44E. The bill of lading says **AN
 
 This mirrors the worked example on <https://stronghold42.com>. The other cases cover a clean presentation, a late shipment
 with an over-amount invoice, and a screening hold (a consignee name similar to a fictional watchlist entry).
+
+`TC-SYN-PORT-01` is the simple default case on the hosted page: the same Rotterdam/Antwerp mismatch without an amendment on file, so the answer is easy to follow.
 
 ## Ledger
 
@@ -169,7 +177,7 @@ Released under the MIT License (see `LICENSE`).
 ## Hosted demo (`web/`, `api/run.py`)
 
 The page at <https://stronghold42-demo.vercel.app> is `web/index.html` plus one Vercel Python function, `api/run.py`
-(plain ASGI, no dependencies). It reuses the same `s42demo` engine and guard and streams NDJSON events: deterministic
+(plain ASGI, no web framework). It reuses the same `s42demo` engine and guard and streams NDJSON events: deterministic
 findings and proposal, the Grok note token by token (`stream: true` on the Responses API), the guard verdict, and a
 hash-chained ledger for the run. The xAI key is a Vercel sensitive environment variable, used server-side only.
 
@@ -196,5 +204,5 @@ api/run.py            hosted demo endpoint (Vercel Python function, streaming)
 web/index.html        hosted demo page
 tests/test_demo.py    unit tests (incl. mock xAI server, hosted endpoint)
 tools/record_demo.py  terminal recorder (pty -> GIF/MP4); tools/tour.sh is the longer take
-docs/                 demo.gif, demo.mp4, tour.mp4, eval.json
+docs/                 demo.gif, demo.mp4, tour.mp4, eval.json (5 cases), eval-specialist-4cases.json (earlier run)
 ```

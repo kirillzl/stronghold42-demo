@@ -12,6 +12,7 @@ from pathlib import Path
 
 from . import pipeline
 from .explain import GrokError, DEFAULT_MODEL, DEFAULT_EFFORT
+from . import explain as ex_mod
 from .ledger import verify
 
 W = 96  # output width
@@ -86,7 +87,8 @@ def _eval(args, st: Style) -> int:
     for rep in range(1, args.repeats + 1):
         for cid in ids:
             base = pipeline.run_case(pipeline.load_case(cid), tmp / "b.jsonl", "template", "none")
-            res = pipeline.run_case(pipeline.load_case(cid), tmp / "e.jsonl", args.explain, "none")
+            res = pipeline.run_case(pipeline.load_case(cid), tmp / "e.jsonl", args.explain, "none",
+                                    instructions=ex_mod.INSTRUCTIONS_PLAIN if args.plain else None)
             ex = res["explanation"]
             rec = {"case": cid, "repeat": rep, "source": ex["source"], "latency_s": ex.get("latency_s"),
                    "guard_passed": ex["source"] != "template" and "rejected_grok_text" not in ex,
@@ -101,7 +103,7 @@ def _eval(args, st: Style) -> int:
     cov = sum(r["checks"]["findings_with_evidence_in_text"] for r in live)
     out = {"run_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "mode": args.explain,
            "model": os.environ.get("XAI_MODEL", DEFAULT_MODEL), "reasoning_effort": os.environ.get("XAI_REASONING_EFFORT", DEFAULT_EFFORT),
-           "cases": ids, "repeats": args.repeats, "calls": len(records),
+           "instructions": "plain" if args.plain else "specialist", "cases": ids, "repeats": args.repeats, "calls": len(records),
            "guard_passed": sum(r["guard_passed"] for r in records), "fell_back_to_template": sum(r["fell_back_to_template"] for r in records),
            "latency_s": {"min": lats[0], "median": statistics.median(lats), "max": lats[-1]} if lats else None,
            "findings_flagged": flagged, "findings_with_evidence_in_text": cov,
@@ -131,6 +133,7 @@ def main(argv=None) -> int:
     e = sub.add_parser("eval", help="run every case N times and write measured metrics")
     e.add_argument("--explain", choices=["grok", "mock"], default="grok")
     e.add_argument("--repeats", type=int, default=3)
+    e.add_argument("--plain", action="store_true", help="use the plain-English instructions the hosted page uses")
     e.add_argument("--out", default="docs/eval.json")
     v = sub.add_parser("verify", help="verify a ledger's hash chain")
     v.add_argument("ledger")

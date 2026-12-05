@@ -100,10 +100,10 @@ def guard_ok(output: str, facts: dict) -> tuple[bool, list[str]]:
 
 # ---- Grok (xAI Responses API)
 def grok_explanation(facts: dict, api_key: str, model: str | None = None, base_url: str | None = None,
-                     timeout: float = 120.0) -> tuple[str, dict]:
+                     timeout: float = 120.0, instructions: str | None = None) -> tuple[str, dict]:
     model = model or os.environ.get("XAI_MODEL", DEFAULT_MODEL)
     base = (base_url or os.environ.get("XAI_BASE_URL", DEFAULT_BASE_URL)).rstrip("/")
-    body = {"model": model, "instructions": INSTRUCTIONS, "input": json.dumps(facts, separators=(",", ":")),
+    body = {"model": model, "instructions": instructions or INSTRUCTIONS, "input": json.dumps(facts, separators=(",", ":")),
             "temperature": 0, "max_output_tokens": 400, "store": False}
     effort = os.environ.get("XAI_REASONING_EFFORT", DEFAULT_EFFORT)
     if effort and effort != "none":
@@ -204,7 +204,7 @@ def quality_checks(text: str, facts: dict) -> dict:
             "no_recommendation_wording": not _REC.search(text), "words": len(text.split())}
 
 
-def explain(facts: dict, mode: str = "auto", env=None) -> dict:
+def explain(facts: dict, mode: str = "auto", env=None, instructions: str | None = None) -> dict:
     """Returns {text, source, note, latency_s}. source is 'grok:<model>' or 'template'. Never raises in auto/mock mode."""
     env = os.environ if env is None else env
     tmpl = template_explanation(facts)
@@ -222,7 +222,7 @@ def explain(facts: dict, mode: str = "auto", env=None) -> dict:
         return {"text": tmpl, "source": "template", "note": "XAI_API_KEY not set; Grok step skipped", "latency_s": 0.0}
     t0 = time.monotonic()
     try:
-        text, meta = grok_explanation(facts, key, base_url=base_url)
+        text, meta = grok_explanation(facts, key, base_url=base_url, instructions=instructions)
     except GrokError as e:
         if mode == "grok":
             raise

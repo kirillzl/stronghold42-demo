@@ -1,34 +1,36 @@
 {
-  "run_at": "2026-12-05T14:48:41Z",
+  "run_at": "2026-12-05T21:25:57Z",
   "mode": "grok",
   "model": "grok-4.7",
   "reasoning_effort": "low",
+  "instructions": "plain",
   "cases": [
     "TC-SYN-44E",
     "TC-SYN-AMT-12",
     "TC-SYN-CLEAN-01",
+    "TC-SYN-PORT-01",
     "TC-SYN-SCR-07"
   ],
   "repeats": 3,
-  "calls": 12,
-  "guard_passed": 12,
+  "calls": 15,
+  "guard_passed": 15,
   "fell_back_to_template": 0,
   "latency_s": {
-    "min": 6.0,
-    "median": 9.3,
-    "max": 17.0
+    "min": 5.1,
+    "median": 8.4,
+    "max": 14.8
   },
-  "findings_flagged": 12,
-  "findings_with_evidence_in_text": 12,
-  "no_recommendation_wording": 12,
-  "proposal_unchanged_vs_template_run": 12,
-  "mean_words": 59.8,
+  "findings_flagged": 15,
+  "findings_with_evidence_in_text": 15,
+  "no_recommendation_wording": 15,
+  "proposal_unchanged_vs_template_run": 15,
+  "mean_words": 23,
   "records": [
     {
       "case": "TC-SYN-44E",
       "repeat": 1,
       "source": "grok:grok-4.7",
-      "latency_s": 6.0,
+      "latency_s": 10.5,
       "guard_passed": true,
       "fell_back_to_template": false,
       "note": "guard passed",
@@ -38,15 +40,15 @@
         "findings_flagged": 1,
         "findings_with_evidence_in_text": 1,
         "no_recommendation_wording": true,
-        "words": 52
+        "words": 22
       },
-      "text": "The system proposes a discrepancy: the bill of lading shows port of loading ANTWERP, while credit field 44E shows ROTTERDAM. An MT707 dated 2026-11-04 on file adds ANTWERP as an additional port of loading and was not applied automatically, so the officer should confirm whether the extracted 44E value reflects that amendment."
+      "text": "The port of loading on the shipping document is ANTWERP, which does not match ROTTERDAM on the contract. A human now decides."
     },
     {
       "case": "TC-SYN-AMT-12",
       "repeat": 1,
       "source": "grok:grok-4.7",
-      "latency_s": 15.0,
+      "latency_s": 8.4,
       "guard_passed": true,
       "fell_back_to_template": false,
       "note": "guard passed",
@@ -56,13 +58,67 @@
         "findings_flagged": 2,
         "findings_with_evidence_in_text": 2,
         "no_recommendation_wording": true,
-        "words": 55
+        "words": 39
       },
-      "text": "The system proposes DISCREPANCY_PROPOSED. Latest shipment date is discrepant because the bill of lading on-board date 2026-12-03 is after the credit latest shipment date 2026-11-30, and the invoice amount EUR 262,000.00 exceeds the credit amount EUR 250,000.00. Check the screening caveat: no match on the synthetic watchlist for six screened names; R01 and R03 passed."
+      "text": "The shipping document shows an on-board date of 2026-12-03, which is after the contract’s latest shipment date of 2026-11-30, and the invoice amount of EUR 262,000.00 is higher than the contract amount of EUR 250,000.00. A human now decides."
     },
     {
       "case": "TC-SYN-CLEAN-01",
       "repeat": 1,
+      "source": "grok:grok-4.7",
+      "latency_s": 12.0,
+      "guard_passed": true,
+      "fell_back_to_template": false,
+      "note": "guard passed",
+      "proposal_same_as_template_run": true,
+      "checks": {
+        "guard_ok": true,
+        "findings_flagged": 0,
+        "findings_with_evidence_in_text": 0,
+        "no_recommendation_wording": true,
+        "words": 22
+      },
+      "text": "The screening check does not match the synthetic watchlist: it reports no match for the 6 screened names. A human now decides."
+    },
+    {
+      "case": "TC-SYN-PORT-01",
+      "repeat": 1,
+      "source": "grok:grok-4.7",
+      "latency_s": 5.1,
+      "guard_passed": true,
+      "fell_back_to_template": false,
+      "note": "guard passed",
+      "proposal_same_as_template_run": true,
+      "checks": {
+        "guard_ok": true,
+        "findings_flagged": 1,
+        "findings_with_evidence_in_text": 1,
+        "no_recommendation_wording": true,
+        "words": 19
+      },
+      "text": "The port of loading on the shipping document is ANTWERP, but the contract says ROTTERDAM. A human now decides."
+    },
+    {
+      "case": "TC-SYN-SCR-07",
+      "repeat": 1,
+      "source": "grok:grok-4.7",
+      "latency_s": 8.4,
+      "guard_passed": true,
+      "fell_back_to_template": false,
+      "note": "guard passed",
+      "proposal_same_as_template_run": true,
+      "checks": {
+        "guard_ok": true,
+        "findings_flagged": 1,
+        "findings_with_evidence_in_text": 1,
+        "no_recommendation_wording": true,
+        "words": 20
+      },
+      "text": "The consignee name Zephyrin Shipping Holding Co does not match the watchlist name Zephyrine Shipping Holdings. A human now decides."
+    },
+    {
+      "case": "TC-SYN-44E",
+      "repeat": 2,
       "source": "grok:grok-4.7",
       "latency_s": 6.7,
       "guard_passed": true,
@@ -71,54 +127,18 @@
       "proposal_same_as_template_run": true,
       "checks": {
         "guard_ok": true,
-        "findings_flagged": 0,
-        "findings_with_evidence_in_text": 0,
-        "no_recommendation_wording": true,
-        "words": 68
-      },
-      "text": "The system proposes COMPLYING_PROPOSED for case TC-SYN-CLEAN-01. Screening finding S01 is NO_MATCH: no match against the synthetic watchlist for 6 screened names (applicant Example Importer Ltd; beneficiary Sample Exporter GmbH; shipper Sample Exporter GmbH; consignee Example Importer Ltd; notify party Example Importer Ltd; vessel MV SYNTHETIC PIONEER). The officer should note the rule reference is a synthetic list (demo) and that checks R01, R02, R03 and R04 passed."
-    },
-    {
-      "case": "TC-SYN-SCR-07",
-      "repeat": 1,
-      "source": "grok:grok-4.7",
-      "latency_s": 17.0,
-      "guard_passed": true,
-      "fell_back_to_template": false,
-      "note": "guard passed",
-      "proposal_same_as_template_run": true,
-      "checks": {
-        "guard_ok": true,
         "findings_flagged": 1,
         "findings_with_evidence_in_text": 1,
         "no_recommendation_wording": true,
-        "words": 61
+        "words": 19
       },
-      "text": "The system proposes HOLD_FOR_SCREENING_REVIEW for a possible watchlist hit: consignee Zephyrin Shipping Holding Co, a possible match to synthetic entry SYN-W-001 Zephyrine Shipping Holdings (similarity 0.96, threshold 0.85). Five other screened names showed no match, and checks R01, R02, R03 and R04 passed. Check that the consignee is outside that no-match set and that the hit finding requires mandatory human review."
-    },
-    {
-      "case": "TC-SYN-44E",
-      "repeat": 2,
-      "source": "grok:grok-4.7",
-      "latency_s": 8.5,
-      "guard_passed": true,
-      "fell_back_to_template": false,
-      "note": "guard passed",
-      "proposal_same_as_template_run": true,
-      "checks": {
-        "guard_ok": true,
-        "findings_flagged": 1,
-        "findings_with_evidence_in_text": 1,
-        "no_recommendation_wording": true,
-        "words": 55
-      },
-      "text": "The system proposes a discrepancy: the bill of lading port of loading is ANTWERP, while credit field 44E is ROTTERDAM. An MT707 dated 2026-11-04 on file adds ANTWERP as an additional port of loading; it was not applied automatically, and the extracted 44E value may not reflect it, so the officer should confirm that amendment."
+      "text": "The shipping document shows ANTWERP as the port of loading, while the contract shows ROTTERDAM. A human now decides."
     },
     {
       "case": "TC-SYN-AMT-12",
       "repeat": 2,
       "source": "grok:grok-4.7",
-      "latency_s": 10.2,
+      "latency_s": 7.4,
       "guard_passed": true,
       "fell_back_to_template": false,
       "note": "guard passed",
@@ -128,15 +148,15 @@
         "findings_flagged": 2,
         "findings_with_evidence_in_text": 2,
         "no_recommendation_wording": true,
-        "words": 56
+        "words": 37
       },
-      "text": "The system proposal is DISCREPANCY_PROPOSED: the bill of lading on-board date 2026-12-03 is after the credit latest shipment date 2026-11-30, and the invoice amount EUR 262,000.00 exceeds the credit amount EUR 250,000.00. Screening found no match against the synthetic watchlist for 6 screened names, and checks R01 and R03 passed; the officer should check those results."
+      "text": "The shipping document shows an on-board date of 2026-12-03, after the contract’s latest shipment date of 2026-11-30, and the invoice amount of EUR 262,000.00 is higher than the contract amount of EUR 250,000.00. A human now decides."
     },
     {
       "case": "TC-SYN-CLEAN-01",
       "repeat": 2,
       "source": "grok:grok-4.7",
-      "latency_s": 6.8,
+      "latency_s": 14.8,
       "guard_passed": true,
       "fell_back_to_template": false,
       "note": "guard passed",
@@ -146,49 +166,31 @@
         "findings_flagged": 0,
         "findings_with_evidence_in_text": 0,
         "no_recommendation_wording": true,
-        "words": 68
+        "words": 16
       },
-      "text": "The system proposes COMPLYING_PROPOSED for case TC-SYN-CLEAN-01. Screening S01 is NO_MATCH: no match against the synthetic watchlist for 6 screened names (applicant Example Importer Ltd; beneficiary Sample Exporter GmbH; shipper Sample Exporter GmbH; consignee Example Importer Ltd; notify party Example Importer Ltd; vessel MV SYNTHETIC PIONEER). The officer should check that the rule reference is the synthetic list (demo) and that checks R01, R02, R03 and R04 passed."
+      "text": "Screening found no match against the synthetic watchlist for 6 screened names. A human now decides."
+    },
+    {
+      "case": "TC-SYN-PORT-01",
+      "repeat": 2,
+      "source": "grok:grok-4.7",
+      "latency_s": 5.8,
+      "guard_passed": true,
+      "fell_back_to_template": false,
+      "note": "guard passed",
+      "proposal_same_as_template_run": true,
+      "checks": {
+        "guard_ok": true,
+        "findings_flagged": 1,
+        "findings_with_evidence_in_text": 1,
+        "no_recommendation_wording": true,
+        "words": 19
+      },
+      "text": "The port of loading on the shipping document is ANTWERP, but the contract says ROTTERDAM. A human now decides."
     },
     {
       "case": "TC-SYN-SCR-07",
       "repeat": 2,
-      "source": "grok:grok-4.7",
-      "latency_s": 9.5,
-      "guard_passed": true,
-      "fell_back_to_template": false,
-      "note": "guard passed",
-      "proposal_same_as_template_run": true,
-      "checks": {
-        "guard_ok": true,
-        "findings_flagged": 1,
-        "findings_with_evidence_in_text": 1,
-        "no_recommendation_wording": true,
-        "words": 70
-      },
-      "text": "The checking system proposes HOLD_FOR_SCREENING_REVIEW because finding S01-1 is a HIT: consignee Zephyrin Shipping Holding Co is a possible match to synthetic watchlist entry SYN-W-001 Zephyrine Shipping Holdings (similarity 0.96, threshold 0.85), and human review is mandatory. Finding S01 reports no match against the synthetic watchlist for five screened names, and checks R01, R02, R03 and R04 passed, so the officer should check that no-match result against the consignee hit."
-    },
-    {
-      "case": "TC-SYN-44E",
-      "repeat": 3,
-      "source": "grok:grok-4.7",
-      "latency_s": 6.8,
-      "guard_passed": true,
-      "fell_back_to_template": false,
-      "note": "guard passed",
-      "proposal_same_as_template_run": true,
-      "checks": {
-        "guard_ok": true,
-        "findings_flagged": 1,
-        "findings_with_evidence_in_text": 1,
-        "no_recommendation_wording": true,
-        "words": 52
-      },
-      "text": "The checking system proposes a discrepancy: the bill of lading port of loading is ANTWERP, while credit field 44E is ROTTERDAM. An MT707 dated 2026-11-04 on file adds ANTWERP as an additional port of loading and was not applied automatically; the officer should confirm whether the extracted 44E value reflects that amendment."
-    },
-    {
-      "case": "TC-SYN-AMT-12",
-      "repeat": 3,
       "source": "grok:grok-4.7",
       "latency_s": 9.1,
       "guard_passed": true,
@@ -197,36 +199,18 @@
       "proposal_same_as_template_run": true,
       "checks": {
         "guard_ok": true,
-        "findings_flagged": 2,
-        "findings_with_evidence_in_text": 2,
+        "findings_flagged": 1,
+        "findings_with_evidence_in_text": 1,
         "no_recommendation_wording": true,
-        "words": 50
+        "words": 19
       },
-      "text": "The system proposes DISCREPANCY_PROPOSED: the bill of lading on-board date 2026-12-03 is after the credit latest shipment date 2026-11-30, and the invoice amount EUR 262,000.00 exceeds the credit amount EUR 250,000.00. Screening found no match for 6 names, and checks R01 and R03 passed; the officer should check those results."
+      "text": "The consignee Zephyrin Shipping Holding Co does not match the watchlist name Zephyrine Shipping Holdings. A human now decides."
     },
     {
-      "case": "TC-SYN-CLEAN-01",
+      "case": "TC-SYN-44E",
       "repeat": 3,
       "source": "grok:grok-4.7",
-      "latency_s": 16.6,
-      "guard_passed": true,
-      "fell_back_to_template": false,
-      "note": "guard passed",
-      "proposal_same_as_template_run": true,
-      "checks": {
-        "guard_ok": true,
-        "findings_flagged": 0,
-        "findings_with_evidence_in_text": 0,
-        "no_recommendation_wording": true,
-        "words": 70
-      },
-      "text": "Case TC-SYN-CLEAN-01 has system proposal COMPLYING_PROPOSED. Screening S01 is NO_MATCH, with no match against the synthetic watchlist for 6 screened names: applicant Example Importer Ltd, beneficiary Sample Exporter GmbH, shipper Sample Exporter GmbH, consignee Example Importer Ltd, notify party Example Importer Ltd, and vessel MV SYNTHETIC PIONEER. The officer should check the caveat that the rule reference is a synthetic list (demo); checks passed are R01, R02, R03 and R04."
-    },
-    {
-      "case": "TC-SYN-SCR-07",
-      "repeat": 3,
-      "source": "grok:grok-4.7",
-      "latency_s": 10.1,
+      "latency_s": 10.0,
       "guard_passed": true,
       "fell_back_to_template": false,
       "note": "guard passed",
@@ -236,9 +220,81 @@
         "findings_flagged": 1,
         "findings_with_evidence_in_text": 1,
         "no_recommendation_wording": true,
-        "words": 60
+        "words": 19
       },
-      "text": "The checking system proposes HOLD_FOR_SCREENING_REVIEW on a HIT for a possible watchlist match: consignee Zephyrin Shipping Holding Co against synthetic watchlist SYN-W-001 Zephyrine Shipping Holdings, similarity 0.96 versus threshold 0.85. The officer should check the mandatory human-review caveat on that hit; a separate finding reports no match for five other screened names, and checks R01, R02, R03 and R04 passed."
+      "text": "The shipping document lists Antwerp as the port of loading, but the contract lists Rotterdam. A human now decides."
+    },
+    {
+      "case": "TC-SYN-AMT-12",
+      "repeat": 3,
+      "source": "grok:grok-4.7",
+      "latency_s": 7.3,
+      "guard_passed": true,
+      "fell_back_to_template": false,
+      "note": "guard passed",
+      "proposal_same_as_template_run": true,
+      "checks": {
+        "guard_ok": true,
+        "findings_flagged": 2,
+        "findings_with_evidence_in_text": 2,
+        "no_recommendation_wording": true,
+        "words": 35
+      },
+      "text": "The shipping document shows an on-board date of 2026-12-03, after the contract’s latest shipment date of 2026-11-30, and the invoice amount EUR 262,000.00 is higher than the contract amount EUR 250,000.00. A human now decides."
+    },
+    {
+      "case": "TC-SYN-CLEAN-01",
+      "repeat": 3,
+      "source": "grok:grok-4.7",
+      "latency_s": 11.3,
+      "guard_passed": true,
+      "fell_back_to_template": false,
+      "note": "guard passed",
+      "proposal_same_as_template_run": true,
+      "checks": {
+        "guard_ok": true,
+        "findings_flagged": 0,
+        "findings_with_evidence_in_text": 0,
+        "no_recommendation_wording": true,
+        "words": 14
+      },
+      "text": "The six screened names do not match the synthetic watchlist. A human now decides."
+    },
+    {
+      "case": "TC-SYN-PORT-01",
+      "repeat": 3,
+      "source": "grok:grok-4.7",
+      "latency_s": 5.1,
+      "guard_passed": true,
+      "fell_back_to_template": false,
+      "note": "guard passed",
+      "proposal_same_as_template_run": true,
+      "checks": {
+        "guard_ok": true,
+        "findings_flagged": 1,
+        "findings_with_evidence_in_text": 1,
+        "no_recommendation_wording": true,
+        "words": 24
+      },
+      "text": "The port of loading on the shipping document is ANTWERP, but the contract says ROTTERDAM, so they do not match. A human now decides."
+    },
+    {
+      "case": "TC-SYN-SCR-07",
+      "repeat": 3,
+      "source": "grok:grok-4.7",
+      "latency_s": 9.4,
+      "guard_passed": true,
+      "fell_back_to_template": false,
+      "note": "guard passed",
+      "proposal_same_as_template_run": true,
+      "checks": {
+        "guard_ok": true,
+        "findings_flagged": 1,
+        "findings_with_evidence_in_text": 1,
+        "no_recommendation_wording": true,
+        "words": 21
+      },
+      "text": "The consignee name Zephyrin Shipping Holding Co does not exactly match the watchlist name Zephyrine Shipping Holdings. A human now decides."
     }
   ]
 }
