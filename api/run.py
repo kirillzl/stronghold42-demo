@@ -10,6 +10,11 @@ GET /api/run?case=TC-SYN-44E[&tamper=1]    -> NDJSON stream of events:
     ledger     hash-chained ledger entries for this run
     done       timings
 
+GET  /api/run?vision=PORT|CLEAN[&misread=1]  -> NDJSON stream for the scanned-document (vision) flow:
+    v_start, v_ocr, v_extract, v_misread, v_ground, v_analysis, explain, delta, guard, ledger, done
+POST /api/run?vision=upload  (raw image body, PNG/JPEG/WebP, max 4 MB)  -> v_start, v_ocr, v_extract, v_ground, done
+    Uploaded images are processed in memory only: not stored, not logged, not cached.
+
 The xAI key is read from the XAI_API_KEY environment variable on the server only and is never sent to the client.
 Cost protection: per-IP and per-instance rate limits, max_output_tokens cap, last-good cache per case, mock fallback.
 """
@@ -31,7 +36,7 @@ from urllib.parse import parse_qs
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from s42demo import engine, explain as ex, pipeline  # noqa: E402
+from s42demo import engine, explain as ex, pipeline, vision as vz  # noqa: E402
 from s42demo.ledger import Ledger, sha256_json  # noqa: E402
 from s42demo.mockserver import MOCK_MODEL, stub_text  # noqa: E402
 
@@ -48,6 +53,9 @@ except Exception:  # noqa: BLE001
     _rc = None
 
 PER_IP_PER_HOUR_SHARED_GLOBAL = int(os.environ.get("S42_RUNS_GLOBAL_PER_HOUR", "300"))
+VISION_PER_IP_PER_HOUR = int(os.environ.get("S42_VISION_PER_IP_PER_HOUR", "6"))
+VISION_GLOBAL_PER_HOUR = int(os.environ.get("S42_VISION_GLOBAL_PER_HOUR", "60"))
+MAX_UPLOAD_BYTES = 4 * 1024 * 1024
 
 _hits: dict[str, deque] = defaultdict(deque)
 _all: deque = deque()
@@ -112,6 +120,56 @@ async def _allow(ip: str) -> tuple[bool, int, str, str]:
         except Exception:  # noqa: BLE001  (cache unavailable -> per-instance limiter only)
             pass
     return ok_i, rem_i, why_i, "instance"
+
+
+_vhits: dict[str, deque] = defaultdict(deque)
+_vall: deque = deque()
+_vcache: dict[str, dict] = {}  # last good live extraction per sample scan file (never uploads)
+
+
+def _seed_vcache() -> None:
+    try:
+        d = json.loads((ROOT / "docs" / "eval.json").read_text(encoding="utf-8")).get("vision") or {}
+    except (OSError, ValueError):
+        return
+    for r in d.get("records", []):
+        if r.get("extraction") and r.get("model"):
+            _vcache[r["file"]] = {"extraction": r["extraction"], "model": r["model"], "at": d.get("run_at"),
+                                  "latency_s": r.get("latency_s")}
+
+
+_seed_vcache()
+
+
+def _allow_vision_sync(ip: str) -> tuple[bool, int, str]:
+    """Vision runs (2-3 Grok calls each) have their own, stricter hourly caps: per instance (exact) + shared (best effort)."""
+    now = time.time()
+    with _lock:
+        for q in (_vhits[ip], _vall):
+            while q and now - q[0] > 3600:
+                q.popleft()
+        if len(_vhits[ip]) >= VISION_PER_IP_PER_HOUR:
+            return False, 0, f"rate limit: {VISION_PER_IP_PER_HOUR} live scan reads per hour per visitor"
+        if len(_vall) >= VISION_GLOBAL_PER_HOUR:
+            return False, 0, "demo-wide hourly budget for scan reads reached"
+        _vhits[ip].append(now)
+        _vall.append(now)
+        rem = VISION_PER_IP_PER_HOUR - len(_vhits[ip])
+    if _rc is not None:
+        try:
+            hour = int(now // 3600)
+            k_ip, k_all = f"vrl:{hashlib.sha256(ip.encode()).hexdigest()[:16]}:{hour}", f"vrl:all:{hour}"
+            n_ip, n_all = int(_rc.get(k_ip) or 0), int(_rc.get(k_all) or 0)
+            if n_ip >= VISION_PER_IP_PER_HOUR:
+                return False, 0, f"rate limit: {VISION_PER_IP_PER_HOUR} live scan reads per hour per visitor"
+            if n_all >= VISION_GLOBAL_PER_HOUR:
+                return False, 0, "demo-wide hourly budget for scan reads reached"
+            _rc.set(k_ip, n_ip + 1, {"ttl": 3600})
+            _rc.set(k_all, n_all + 1, {"ttl": 3600})
+            rem = min(rem, VISION_PER_IP_PER_HOUR - n_ip - 1)
+        except Exception:  # noqa: BLE001
+            pass
+    return True, rem, ""
 
 
 def _cache_get(case_id: str):
@@ -314,9 +372,222 @@ async def run_events(case_id: str, tamper: bool, ip: str, env=None):
            "total_s": round(time.monotonic() - t0, 2), "tamper": tamper}
 
 
+_OCR_CACHE: dict[str, dict] = {}  # sample scans only (keyed by file name); uploads are never cached
+
+
+def _ocr_sample(file: str, data: bytes) -> dict:
+    if file not in _OCR_CACHE:
+        _OCR_CACHE[file] = vz_ocr().ocr(data)
+    return _OCR_CACHE[file]
+
+
+def vz_ocr():
+    from s42demo import ocr
+    return ocr
+
+
+async def _explain_live(facts: dict, key: str):
+    """Shared live-explanation loop: yields delta events, then one ('result', dict)."""
+    loop = asyncio.get_running_loop()
+    q: asyncio.Queue = asyncio.Queue()
+    gen = ex.grok_stream(facts, key, timeout=45.0, max_output_tokens=MAX_OUTPUT_TOKENS, instructions=ex.INSTRUCTIONS_PLAIN)
+    threading.Thread(target=_stream_in_thread, args=(gen, loop, q), daemon=True).start()
+    ts, text, ttft, meta, err = time.monotonic(), "", None, {}, None
+    while True:
+        kind, val = await q.get()
+        if kind == "delta":
+            if ttft is None:
+                ttft = round(time.monotonic() - ts, 2)
+            text += val
+            yield {"type": "delta", "t": val}
+        elif kind == "meta":
+            meta = val
+        elif kind == "error":
+            err = val
+        elif kind == "end":
+            break
+    yield ("result", {"text": "" if err else text, "model": meta.get("model") or ex.DEFAULT_MODEL, "ttft_s": ttft,
+                      "latency_s": round(time.monotonic() - ts, 2), "error": (err or "").split(":")[0]})
+
+
+async def vision_events(sample: str | None, misread: bool, ip: str, env=None, upload: bytes | None = None):
+    """Scanned-document flow. sample in vz.SAMPLES, or upload = image bytes (processed in memory, never stored)."""
+    env = os.environ if env is None else env
+    t0 = time.monotonic()
+    if upload is not None:
+        docs = [("upload", None, upload)]
+    else:
+        sp = vz.SAMPLES[sample]
+        docs = [(d, sp[d], (vz.SCANS / sp[d]).read_bytes()) for d in ("contract", "bl")]
+    yield {"type": "v_start", "sample": sample, "upload": upload is not None, "misread": misread,
+           "docs": [{"doc": d, "file": f, "url": f"/scans/{f}" if f else None,
+                     "sha256": hashlib.sha256(b).hexdigest()} for d, f, b in docs]}
+    key = env.get("XAI_API_KEY", "").strip()
+    ok_rate, remaining, why = (await asyncio.to_thread(_allow_vision_sync, ip)) if key else (False, 0, "no API key configured on the server")
+    if upload is not None and not ok_rate:
+        yield {"type": "v_error", "error": f"Upload needs a live Grok call, which is not available right now ({why}). Try a sample scan."}
+        yield {"type": "done", "total_s": round(time.monotonic() - t0, 2)}
+        return
+    yield {"type": "v_mode", "source": "live" if ok_rate else "cached", "reason": "" if ok_rate else why,
+           "remaining_this_hour": remaining, "model": ex.DEFAULT_MODEL,
+           "max_output_tokens": vz.VISION_MAX_OUTPUT_TOKENS, "timeout_s": vz.VISION_TIMEOUT_S}
+
+    loop = asyncio.get_running_loop()
+    q: asyncio.Queue = asyncio.Queue()
+
+    def work(kind, doc, file, data):
+        try:
+            if kind == "ocr":
+                t = time.monotonic()
+                r = _ocr_sample(file, data) if file else vz_ocr().ocr(data)
+                res = {"ocr": r, "ms": round((time.monotonic() - t) * 1000)}
+            elif ok_rate:
+                out, meta = vz.grok_extract_hedged(data, key)
+                res = {"extraction": out, "source": "live", **meta}
+            else:
+                c = _vcache.get(file)
+                if c:
+                    res = {"extraction": c["extraction"], "source": "cached", "model": c["model"], "cached_at": c["at"],
+                           "latency_s": c["latency_s"]}
+                else:
+                    res = {"extraction": vz.truth_extraction(file), "source": "mock", "model": None, "latency_s": 0}
+        except Exception as e:  # noqa: BLE001
+            res = {"error": f"{type(e).__name__}: {str(e)[:120]}"}
+        loop.call_soon_threadsafe(q.put_nowait, (kind, doc, res))
+
+    for d, f, b in docs:
+        threading.Thread(target=work, args=("ocr", d, f, b), daemon=True).start()
+        threading.Thread(target=work, args=("ext", d, f, b), daemon=True).start()
+    got: dict = {d: {} for d, _, _ in docs}
+    rows: dict = {}
+    pending = 2 * len(docs)
+    while pending:
+        kind, doc, res = await q.get()
+        pending -= 1
+        got[doc][kind] = res
+        if kind == "ocr":
+            o = res.get("ocr") or {}
+            yield {"type": "v_ocr", "doc": doc, "ok": "error" not in res, "lines": len(o.get("lines", [])),
+                   "skew_deg": o.get("skew_deg"), "ms": res.get("ms"), "error": res.get("error")}
+        else:
+            yield {"type": "v_extract", "doc": doc, "ok": "error" not in res, "source": res.get("source"),
+                   "model": res.get("model"), "latency_s": res.get("latency_s"), "attempts": res.get("attempts"), "cached_at": res.get("cached_at"),
+                   "doc_type": (res.get("extraction") or {}).get("doc_type"), "error": res.get("error")}
+        g = got[doc]
+        if "ocr" in g and "ext" in g:
+            if "error" in g["ocr"] or "error" in g["ext"]:
+                yield {"type": "v_error", "doc": doc,
+                       "error": "Could not read this scan (" + (g["ocr"].get("error") or g["ext"].get("error") or "") .split(":")[0] + ")."}
+                continue
+            extraction = g["ext"]["extraction"]
+            if misread and doc == vz.MISREAD["doc"]:
+                orig = ((extraction.get("fields") or {}).get(vz.MISREAD["field"]) or {}).get("value")
+                extraction = vz.inject_misread(extraction)
+                yield {"type": "v_misread", "doc": doc, "field": vz.MISREAD["field"], "planted": vz.MISREAD["value"],
+                       "grok_value": orig}
+            rows[doc] = vz.ground(extraction, g["ocr"]["ocr"])
+            yield {"type": "v_ground", "doc": doc, "doc_type": extraction.get("doc_type"), "rows": rows[doc],
+                   "ocr_lines": [ln["text"] for ln in g["ocr"]["ocr"]["lines"]]}
+    if upload is not None or len(rows) < 2:
+        yield {"type": "done", "total_s": round(time.monotonic() - t0, 2), "upload": upload is not None}
+        return
+
+    findings = vz.checks(rows["contract"], rows["bl"])
+    decision = vz.decide(findings)
+    yield {"type": "v_analysis", "findings": findings, "decision": decision}
+    facts = ex.build_facts({"case_id": f"SCAN-{sample}"}, findings, decision)
+
+    text, model, source = "", None, None
+    if ok_rate:
+        res = {}
+        async for ev in _explain_live(facts, key):
+            if isinstance(ev, tuple):
+                res = ev[1]
+            else:
+                yield ev
+        if res.get("text"):
+            text, model, source = res["text"], res["model"], "live"
+    if not text:
+        text, model, source = stub_text(facts), MOCK_MODEL, "mock"
+        yield {"type": "explain", "source": "mock", "model": model, "reason": "no live call for the note"}
+        for w in re.findall(r"\S+\s*", text):
+            yield {"type": "delta", "t": w}
+            await asyncio.sleep(0.01)
+    ok, extra = ex.guard_ok(text, facts)
+    template = vz.template_note(findings)
+    shown = text if ok else template
+    yield {"type": "guard", "ok": ok, "extra": extra, "shown_text": shown,
+           "shown_source": (f"grok:{model}" if source == "live" else f"mock:{model}") if ok else "template",
+           "blocked": [] if ok else blocked_values(text, facts)}
+
+    officer = {"officer": "J.D. (synthetic)", "decision": "ACCEPT", "scripted": True,
+               "reason": ("Mismatch confirmed on the scans. Payment on hold until a corrected shipping document arrives."
+                          if decision["proposal"] == "DISCREPANCY_PROPOSED" else
+                          "Checked the unverified field by hand before accepting." if decision["not_checked"] else
+                          "No mismatches on the verified fields. Proposal accepted.")}
+    with tempfile.TemporaryDirectory() as d:
+        led = Ledger(Path(d) / "run.jsonl")
+        led.append("system", "SCANS_LOADED", {"sample": sample, "images_sha256": [hashlib.sha256(b).hexdigest() for _, _, b in docs],
+                                              "llm_in_decision_path": False})
+        for doc in ("contract", "bl"):
+            led.append("vision-extractor", "EXTRACT", {"doc": doc, "source": got[doc]["ext"].get("source"),
+                                                       "model": got[doc]["ext"].get("model"), "authoritative": False,
+                                                       "fields": {r["field"]: r["value"] for r in rows[doc]}})
+            led.append("grounding-check", "GROUND", {"doc": doc, "verified": [r["field"] for r in rows[doc] if r["status"] == "VERIFIED"],
+                                                     "unverified": [r["field"] for r in rows[doc] if r["status"] == "UNVERIFIED"],
+                                                     "injected": [r["field"] for r in rows[doc] if r.get("injected")]})
+        for f in findings:
+            led.append(f["agent"], "PROPOSE", f)
+        led.append("adjudicator", "ADJUDICATE", decision)
+        led.append("explainer", "EXPLAIN", {"source": source, "model": model, "authoritative": False, "guard_ok": ok, "text": shown})
+        led.append(f"officer:{officer['officer']}", "DECIDE", officer)
+        entries = [json.loads(line) for line in (Path(d) / "run.jsonl").read_text().splitlines()]
+    yield {"type": "ledger", "officer": officer,
+           "entries": [{"seq": e["seq"], "actor": e["actor"], "type": e["type"], "hash": e["hash"][:16],
+                        "prev": e["prev_hash"][:16]} for e in entries]}
+    yield {"type": "done", "total_s": round(time.monotonic() - t0, 2), "source": source}
+
+
+async def _read_body(receive, limit: int) -> bytes | None:
+    buf = bytearray()
+    while True:
+        m = await receive()
+        buf += m.get("body", b"")
+        if len(buf) > limit:
+            return None
+        if not m.get("more_body"):
+            return bytes(buf)
+
+
+def _prepare_upload(data: bytes) -> bytes:
+    """Validate an uploaded image and re-encode it (strips metadata, caps size). Raises ValueError."""
+    if vz.sniff_mime(data) is None:
+        raise ValueError("only PNG, JPEG or WebP images are accepted")
+    from io import BytesIO
+    try:
+        im = vz_ocr().load_image(data)
+    except Exception:  # noqa: BLE001
+        raise ValueError("the file could not be decoded as an image") from None
+    if min(im.size) < 64:
+        raise ValueError("image is too small")
+    out = BytesIO()
+    im.save(out, "JPEG", quality=85)
+    return out.getvalue()
+
+
+async def _stream(send, agen) -> None:
+    await send({"type": "http.response.start", "status": 200,
+                "headers": [(b"content-type", b"application/x-ndjson; charset=utf-8"), (b"cache-control", b"no-store"),
+                            (b"x-accel-buffering", b"no")]})
+    async for ev in agen:
+        await send({"type": "http.response.body", "body": (json.dumps(ev) + "\n").encode(), "more_body": True})
+    await send({"type": "http.response.body", "body": b"", "more_body": False})
+
+
 def _diag() -> dict:
     """Health check for the shared limiter backend (no secrets, no visitor data)."""
-    out = {"runtime_cache_sdk": _rc is not None, "api_key_configured": bool(os.environ.get("XAI_API_KEY", "").strip())}
+    out = {"runtime_cache_sdk": _rc is not None, "api_key_configured": bool(os.environ.get("XAI_API_KEY", "").strip()),
+           "ocr_available": vz_ocr().available()}
     if _rc is not None:
         try:
             k = f"diag:{time.time_ns()}"
@@ -351,8 +622,29 @@ async def app(scope, receive, send):
         return
     qs = parse_qs(scope.get("query_string", b"").decode())
     headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
+    vision = (qs.get("vision") or [""])[0]
+    if scope.get("method") == "POST" and vision == "upload":
+        ctype = headers.get("content-type", "").split(";")[0].strip().lower()
+        if ctype not in ("image/png", "image/jpeg", "image/webp"):
+            return await _send_json(send, 415, {"error": "send a PNG, JPEG or WebP image (max 4 MB)"})
+        if int(headers.get("content-length") or 0) > MAX_UPLOAD_BYTES:
+            return await _send_json(send, 413, {"error": "image is larger than 4 MB"})
+        body = await _read_body(receive, MAX_UPLOAD_BYTES)
+        if body is None:
+            return await _send_json(send, 413, {"error": "image is larger than 4 MB"})
+        try:
+            img = await asyncio.to_thread(_prepare_upload, body)
+        except ValueError as e:
+            return await _send_json(send, 400, {"error": str(e)})
+        del body
+        return await _stream(send, vision_events(None, False, _client_ip(headers), upload=img))
     if scope.get("method") not in ("GET", "HEAD"):
-        return await _send_json(send, 405, {"error": "GET only"})
+        return await _send_json(send, 405, {"error": "GET only (POST only for ?vision=upload)"})
+    if vision:
+        if vision not in vz.SAMPLES:
+            return await _send_json(send, 404, {"error": "unknown sample"})
+        misread = (qs.get("misread") or ["0"])[0] in ("1", "true")
+        return await _stream(send, vision_events(vision, misread, _client_ip(headers)))
     if qs.get("diag"):
         return await _send_json(send, 200, await asyncio.to_thread(_diag))
     if qs.get("list"):

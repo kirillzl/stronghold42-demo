@@ -256,3 +256,167 @@ class PageA11yTests(unittest.TestCase):
                        'class="skip"', "Run it live", "Try to make Grok lie"):
             self.assertIn(needle, html)
         self.assertNotIn("max_output_tokens <b>", html)
+
+
+# ---------------------------------------------------------------- vision: grounding (pure Python, no extra deps)
+from s42demo import ocr as ocr_mod, vision as vz  # noqa: E402
+
+HAS_OCR = ocr_mod.available()
+
+
+def _lines(*texts):
+    return [{"text": t, "poly": [[0, 0], [1, 0], [1, 1], [0, 1]]} for t in texts]
+
+
+class GroundingTests(unittest.TestCase):
+    OCR = _lines("5. Port of Loading:", "ROTTERDAM, NETHERLANDS", "7. Latest shipment date:", "30 November 2026",
+                 "USD 176,000.00", "Synthetica Millș B.V.", "500.MT Durum Wheat Semolina")
+
+    def test_printed_values_verify_with_small_ocr_noise(self):
+        for v in ("ROTTERDAM, NETHERLANDS", "30 November 2026", "176,000.00", "USD", "Synthetica Mills B.V.",
+                  "500 MT Durum Wheat Semolina"):
+            self.assertEqual(vz.ground_value(v, self.OCR)["status"], "VERIFIED", v)
+
+    def test_fabricated_values_are_unverified(self):
+        for v in ("HAMBURG, GERMANY", "14 November 2026", "30 November 2025", "176,500.00", "EUR", "Synthetica Mills GmbH",
+                  "Synthetica Malls B.X."):
+            self.assertEqual(vz.ground_value(v, self.OCR)["status"], "UNVERIFIED", v)
+
+    def test_edit_budget(self):
+        self.assertEqual([vz.allowed_edits(n) for n in (5, 8, 19, 20)], [0, 1, 1, 2])
+        lines = _lines("Sample Exporter GmbH")
+        self.assertEqual(vz.ground_value("Example Exporter GmbH", lines)["status"], "UNVERIFIED")
+        self.assertEqual(vz.ground_value("Sample Exp0rter GmbH", lines)["status"], "UNVERIFIED")  # digit introduced
+        self.assertEqual(vz.ground_value("Sanple Exporter GmbH", lines)["status"], "VERIFIED")    # known limit: 1 letter
+
+    def test_absent_and_dates(self):
+        self.assertEqual(vz.ground_value(None, self.OCR)["status"], "ABSENT")
+        self.assertEqual(str(vz.parse_date("12 November 2026")), "2026-11-12")
+        self.assertIsNone(vz.parse_date("31 February 2026"))
+
+    def test_checks_use_verified_values_only(self):
+        def rows(file, misread=False):
+            ex = vz.truth_extraction(file)
+            if misread:
+                ex = vz.inject_misread(ex)
+            lines = _lines(*[str(v) for k, v in vz.TRUTH[file].items() if k != "doc_type" and v])
+            return vz.ground(ex, {"width": 1, "height": 1, "lines": lines})
+        d = vz.decide(vz.checks(rows("SC-PORT.jpg"), rows("BL-PORT.jpg")))
+        self.assertEqual((d["proposal"], d["reasons"], d["not_checked"]), ("DISCREPANCY_PROPOSED", ["V01"], []))
+        d = vz.decide(vz.checks(rows("SC-CLEAN.jpg"), rows("BL-CLEAN.jpg")))
+        self.assertEqual((d["proposal"], d["not_checked"]), ("COMPLYING_PROPOSED", []))
+        f = vz.checks(rows("SC-CLEAN.jpg"), rows("BL-CLEAN.jpg", misread=True))
+        v01 = next(x for x in f if x["id"] == "V01")
+        self.assertEqual(v01["status"], "UNVERIFIED")      # planted Hamburg never reaches the comparison
+        self.assertNotIn("HAMBURG", json.dumps(f))
+
+    def test_schema_is_strict_and_has_no_boxes(self):
+        props = vz.SCHEMA["properties"]["fields"]["properties"]
+        self.assertEqual(set(props), set(vz.KEYS))
+        self.assertEqual(props["port_of_loading"]["required"], ["value", "snippet"])
+
+    def test_sniff_mime(self):
+        self.assertEqual(vz.sniff_mime(b"\x89PNG\r\n\x1a\n...."), "image/png")
+        self.assertEqual(vz.sniff_mime(b"\xff\xd8\xff\xe0"), "image/jpeg")
+        self.assertIsNone(vz.sniff_mime(b"<svg></svg>"))
+
+
+@unittest.skipUnless(HAS_OCR, "numpy, pillow and onnxruntime not installed")
+class OcrTests(unittest.TestCase):
+    """The independent OCR pass on the real synthetic scans."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.o = {f: ocr_mod.ocr((vz.SCANS / f).read_bytes()) for f in vz.TRUTH}
+
+    def test_every_printed_value_is_verified(self):
+        for f, t in vz.TRUTH.items():
+            for k in vz.KEYS:
+                if t[k] is not None:
+                    self.assertEqual(vz.ground_value(t[k], self.o[f]["lines"])["status"], "VERIFIED", f"{f} {k}")
+
+    def test_hamburg_is_not_on_any_scan(self):
+        for f in vz.TRUTH:
+            self.assertEqual(vz.ground_value("HAMBURG, GERMANY", self.o[f]["lines"])["status"], "UNVERIFIED")
+
+    def test_skew_detected(self):
+        self.assertGreater(abs(self.o["SC-PORT.jpg"]["skew_deg"]), 0.3)
+
+
+@unittest.skipUnless(HAS_OCR, "numpy, pillow and onnxruntime not installed")
+class HostedVisionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("s42_api_run_v", Path(__file__).resolve().parent.parent / "api" / "run.py")
+        cls.m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.m)
+
+    def _events(self, sample, misread):
+        import asyncio
+
+        async def go():
+            return [e async for e in self.m.vision_events(sample, misread, "test", env={})]
+        return asyncio.run(go())
+
+    def test_no_key_uses_cached_reading_still_grounded(self):
+        ev = self._events("PORT", False)
+        self.assertEqual(next(e for e in ev if e["type"] == "v_mode")["source"], "cached")
+        a = next(e for e in ev if e["type"] == "v_analysis")
+        self.assertEqual(a["decision"]["proposal"], "DISCREPANCY_PROPOSED")
+        self.assertTrue(next(e for e in ev if e["type"] == "guard")["ok"])
+        self.assertEqual(ev[-1]["type"], "done")
+
+    def test_misread_is_rejected(self):
+        ev = self._events("CLEAN", True)
+        bl = next(e for e in ev if e["type"] == "v_ground" and e["doc"] == "bl")
+        pol = next(r for r in bl["rows"] if r["field"] == "port_of_loading")
+        self.assertEqual((pol["value"], pol["status"], pol["injected"]), ("HAMBURG, GERMANY", "UNVERIFIED", True))
+        self.assertIn("V01", next(e for e in ev if e["type"] == "v_analysis")["decision"]["not_checked"])
+
+    def test_upload_validation(self):
+        with self.assertRaises(ValueError):
+            self.m._prepare_upload(b"<svg onload=alert(1)></svg>")
+        with self.assertRaises(ValueError):
+            self.m._prepare_upload(b"\x89PNG\r\n\x1a\nnot really a png")
+        out = self.m._prepare_upload((vz.SCANS / "BL-PORT.jpg").read_bytes())
+        self.assertTrue(out.startswith(b"\xff\xd8"))
+
+    def test_upload_without_key_is_refused_politely(self):
+        import asyncio
+
+        async def go():
+            return [e async for e in self.m.vision_events(None, False, "test", env={}, upload=b"x")]
+        ev = asyncio.run(go())
+        self.assertEqual([e["type"] for e in ev], ["v_start", "v_error", "done"])
+
+    def test_upload_size_and_type_limits(self):
+        import asyncio
+        sent = []
+
+        async def send(m):
+            sent.append(m)
+
+        def call(ctype, size):
+            sent.clear()
+            body = b"\xff\xd8\xff" + b"0" * size
+
+            async def receive():
+                return {"type": "http.request", "body": body, "more_body": False}
+            scope = {"type": "http", "method": "POST", "query_string": b"vision=upload",
+                     "headers": [(b"content-type", ctype.encode()), (b"content-length", str(len(body)).encode())]}
+            asyncio.run(self.m.app(scope, receive, send))
+            return sent[0]["status"]
+        self.assertEqual(call("image/svg+xml", 10), 415)
+        self.assertEqual(call("image/jpeg", 4 * 1024 * 1024 + 10), 413)
+        self.assertEqual(call("image/jpeg", 10), 400)   # not decodable
+
+
+class VisionPageTests(unittest.TestCase):
+    def test_vision_section(self):
+        html = (Path(__file__).resolve().parent.parent / "web" / "index.html").read_text(encoding="utf-8")
+        for needle in ('id="vision"', 'id="vrun"', 'id="vmis"', 'accept="image/png,image/jpeg,image/webp"',
+                       "never stored or logged", "/scans/SC-PORT.jpg"):
+            self.assertIn(needle, html)
+        for f in vz.TRUTH:
+            self.assertTrue((vz.SCANS / f).exists())

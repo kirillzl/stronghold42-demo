@@ -17,10 +17,20 @@ s42demo = "s42demo.cli:main"
 [tool.setuptools]
 packages = ["s42demo"]
 
-# Only for the hosted demo on Vercel (shared rate limiter / last-good cache via Vercel Runtime Cache).
+[tool.setuptools.package-data]
+s42demo = ["models/*.onnx"]
+
+# Only for the hosted demo on Vercel (shared rate limiter / last-good cache via Vercel Runtime Cache, and the
+# OCR used to ground Grok's vision extraction).
 # pip installs of the package ignore dependency groups; the CLI and engine stay dependency-free.
 [dependency-groups]
-hosted = ["vercel-cache>=0.8; python_version >= '3.11'"]
+hosted = [
+    "vercel-cache>=0.8; python_version >= '3.11'",
+    # vision step only (independent OCR): s42demo/ocr.py
+    "numpy>=1.26; python_version >= '3.11'",
+    "pillow>=10.3; python_version >= '3.11'",
+    "onnxruntime>=1.18; python_version >= '3.11'",
+]
 
 [tool.uv]
 default-groups = ["hosted"]

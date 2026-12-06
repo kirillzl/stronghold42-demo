@@ -98,6 +98,22 @@ table.led{width:100%;border-collapse:collapse;font:12px var(--mono)}table.led td
 footer{border-top:1px solid var(--line);color:var(--dim);font:13px/1.6 var(--mono);padding:22px 0 40px}footer .wrap{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
 footer nav{gap:6px 16px;flex-wrap:wrap;font-size:13px}footer nav a{color:var(--teal)}
 abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.vis{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px;margin-top:26px}
+.vis h2{font:400 28px/1.15 var(--serif);margin:4px 0 6px;text-wrap:balance}.vis .sub{color:var(--mute);font-size:15px;margin:0 0 14px;max-width:860px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}.seg button,.seg label{font:500 13px var(--mono);padding:9px 12px;border:1px solid var(--line2);border-radius:8px;background:transparent;color:var(--mute);cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--teal);color:var(--text);background:#122020}.seg label:focus-within{outline:2px solid var(--teal);outline-offset:3px}
+.scans{display:grid;grid-template-columns:1fr 1fr;gap:14px}.scans figure{margin:0}.scans figcaption{font:12px var(--mono);color:var(--dim);margin-top:6px}
+.scanbox{position:relative;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#e9e6de;aspect-ratio:1240/1754;max-height:520px}
+.scanbox img{width:100%;height:100%;object-fit:contain;display:block}.scanbox svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.scanbox polygon{fill:rgba(46,160,90,.16);stroke:#1f8a4c;stroke-width:.0025}.scanbox polygon.sel{fill:rgba(255,196,0,.28);stroke:#b07800;stroke-width:.004}
+.prog{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font:13px/1.5 var(--mono);color:var(--dim)}.prog li.ok{color:var(--green)}.prog li.run{color:var(--teal)}.prog li.bad{color:#ffb3a3}.prog li.warn{color:var(--amber)}
+.xt{width:100%;border-collapse:collapse;margin-top:14px;font-size:15px}.xt th{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:left;padding:8px 10px}
+.xt td{border-top:1px solid var(--line);padding:9px 10px;vertical-align:top}.xt td.l{color:var(--mute);width:19%}.xt tr{cursor:pointer}.xt tr:hover td,.xt tr.sel td{background:#141b1b}
+.xt .val{font-weight:500;overflow-wrap:anywhere}.xt .snip{display:block;font:12px/1.45 var(--mono);color:var(--dim);margin-top:3px;overflow-wrap:anywhere}
+.b{display:inline-block;font:600 11px var(--mono);letter-spacing:.04em;padding:2px 7px;border-radius:5px;margin-left:6px;vertical-align:1px;white-space:nowrap}.b.VERIFIED{color:var(--green);background:var(--greenbg)}.b.UNVERIFIED{color:#ffd0c6;background:#5a2219}.b.ABSENT{color:var(--dim);background:#161c1c}.b.inj{color:var(--amber);background:#2a2110}
+.vres{display:grid;gap:10px;margin-top:16px}.vres .row{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#0d1111}.vres h3{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 6px}
+.vres .chk{font-size:15px;padding:3px 0}.tag.UNVERIFIED{color:#ffd0c6;background:#5a2219}
+.planted2{background:#3a1611;color:#ffb3a3;border:1px dashed var(--red);border-radius:6px;padding:10px 12px;margin-top:12px;font-size:15px}
 @media(max-width:900px){.facts{grid-template-columns:1fr 1fr}.sum{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){
   header{position:static}.wrap{padding:0 16px}nav .hide{display:none}nav{gap:12px}
@@ -112,6 +128,10 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
   .cmp td[data-label]:not(.l)::before{content:attr(data-label);display:block;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
   .step{grid-template-columns:34px 1fr;padding:13px 14px}.n{width:30px;height:30px;font-size:13px}.st small{display:block;margin:2px 0 0}
   .note{font-size:17px}
+  .vis{padding:14px 12px}.vis h2{font-size:23px}.scans{gap:8px}.prog{grid-template-columns:1fr}
+  .xt thead{position:absolute;left:-9999px}.xt,.xt tbody{display:block}.xt tr{display:block;border-top:1px solid var(--line);padding:8px 2px}
+  .xt td{display:block;border:0;padding:2px 4px}.xt td.l{width:auto;font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+  .xt td[data-label]:not(.l)::before{content:attr(data-label)": ";color:var(--dim);font:12px var(--mono)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -120,7 +140,7 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
 <a class="skip" href="#demo">Skip to the demo</a>
 <header><div class="wrap">
   <a class="logo" href="https://stronghold42.com">Stronghold<b>42</b></a>
-  <nav aria-label="Primary"><a class="hide" href="#why">Why it matters</a><a class="hide" href="#how">How it works</a><a href="https://github.com/kirillzl/stronghold42-demo">GitHub</a><a class="cta" href="https://stronghold42.com">stronghold42.com</a></nav>
+  <nav aria-label="Primary"><a class="hide" href="#vision">Grok reads scans</a><a class="hide" href="#why">Why it matters</a><a class="hide" href="#how">How it works</a><a href="https://github.com/kirillzl/stronghold42-demo">GitHub</a><a class="cta" href="https://stronghold42.com">stronghold42.com</a></nav>
 </div></header>
 <div class="banner"><div class="wrap"><span>Synthetic data only</span><span><abbr title="Technology readiness level 4: validated in a lab setting, not yet in production">TRL 4</abbr></span><span>A human decides</span><span>Grok explains, never decides</span></div></div>
 
@@ -144,6 +164,7 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
       <button class="btn go" id="run" type="button" aria-describedby="status">▶ Run it live</button>
       <button class="btn lie" id="lie" type="button" aria-describedby="status">Try to make Grok lie</button>
       <p class="hint" id="status">Press one button. Each press makes one real grok-4.7 call from our server, no key needed. "Try to make Grok lie" plants a fake amount and date in Grok's answer.</p>
+      <a class="hint" href="#vision" style="color:var(--teal)">New: watch Grok read the scanned documents, checked by an independent OCR ↓</a>
     </div>
   </section>
 
@@ -165,6 +186,30 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
   </section>
   <div class="sr" id="announce" role="status" aria-live="polite"></div>
 
+  <section class="vis" id="vision" aria-labelledby="vis-h">
+    <div class="eyebrow">Grok vision · the hard part · new</div>
+    <h2 id="vis-h">Grok reads the scanned documents. An independent OCR check makes sure it read what is really there.</h2>
+    <p class="sub">Grok 4.7 copies the key fields out of two scans. A separate OCR engine (no language model) reads the same images. A value counts only if the OCR also finds it on the page; anything else is marked <b>unverified</b> and left out of the checks. Then the same rules, guard and human step as above.</p>
+    <div class="seg" role="group" aria-label="Choose scans">
+      <button type="button" class="smp" data-s="PORT" aria-pressed="true">Rotterdam vs Antwerp (mismatch)</button>
+      <button type="button" class="smp" data-s="CLEAN" aria-pressed="false">Matching pair</button>
+      <label>Upload your own image<input type="file" id="up" accept="image/png,image/jpeg,image/webp" class="sr"></label>
+    </div>
+    <div class="scans" id="scans">
+      <figure><div class="scanbox"><img id="img-contract" src="/scans/SC-PORT.jpg" alt="Synthetic scanned sales contract: ship from Rotterdam" width="1240" height="1754"><svg id="ov-contract" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg></div><figcaption><span id="cap-contract">Sales contract (synthetic scan)</span> · <a id="full-contract" href="/scans/SC-PORT.jpg" target="_blank" rel="noopener">full size</a></figcaption></figure>
+      <figure id="fig-bl"><div class="scanbox"><img id="img-bl" src="/scans/BL-PORT.jpg" alt="Synthetic scanned bill of lading: port of loading Antwerp" width="1240" height="1754"><svg id="ov-bl" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg></div><figcaption><span id="cap-bl">Shipping document / bill of lading (synthetic scan)</span> · <a id="full-bl" href="/scans/BL-PORT.jpg" target="_blank" rel="noopener">full size</a></figcaption></figure>
+    </div>
+    <div class="actions">
+      <button class="btn go" id="vrun" type="button" aria-describedby="vstatus">▶ Read the scans with Grok</button>
+      <button class="btn lie" id="vmis" type="button" aria-describedby="vstatus">Try to make Grok misread</button>
+      <p class="hint" id="vstatus">Takes about 10–30 s: Grok 4.7 reads both scans in parallel while the OCR runs. "Make Grok misread" plants a fake port (Hamburg) in Grok's reading. Uploads: PNG, JPEG or WebP up to 4 MB, processed in memory, never stored or logged.</p>
+    </div>
+    <ol class="prog" id="vprog" aria-label="Progress"></ol>
+    <div id="vplant"></div>
+    <div id="vtable"></div>
+    <div class="vres" id="vres"></div>
+  </section>
+
   <section class="why" id="why" aria-labelledby="why-h">
     <div class="eyebrow">Why this matters</div>
     <h2 id="why-h">Checking trade documents is slow, and first-time refusals are common.</h2>
@@ -176,7 +221,7 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
       <div class="fact"><b>$2.5 trillion</b><span>global trade finance gap in 2022 (ADB). Banks list "poorly presented documentation" among reasons for rejected applications.</span><a href="https://www.adb.org/sites/default/files/publication/906596/adb-brief-256-2023-trade-finance-gaps-growth-jobs-survey.pdf" target="_blank" rel="noopener">ADB Brief 256 ↗</a></div>
     </div>
     <div class="mt">
-      <div class="meas"><h3>Measured on this demo</h3>Rules flag the mismatch in under 1 s. Grok's first words arrived in 3.7–6.4 s, median 4.6 s (12 logged live grok-4.7 runs of this page on 5 Dec 2026, synthetic case). Eval: the guard passed 15 of 15 live notes (5 synthetic cases × 3 repeats, 5 Dec 2026; <a href="https://github.com/kirillzl/stronghold42-demo/blob/main/docs/eval.json">raw output</a>).</div>
+      <div class="meas"><h3>Measured on this demo</h3>Rules flag the mismatch in under 1 s. Grok's first words arrived in 3.7–6.4 s, median 4.6 s (12 logged live grok-4.7 runs of this page on 5 Dec 2026, synthetic case). Eval: the guard passed 15 of 15 live notes (5 synthetic cases × 3 repeats, 5 Dec 2026; <a href="https://github.com/kirillzl/stronghold42-demo/blob/main/docs/eval.json">raw output</a>). Scan reading: 160 of 160 fields exactly as printed in 20 live grok-4.7 vision calls on 4 synthetic scans; the OCR check rejected the planted Hamburg 10 of 10 times and 48 of 48 other planted values (6 Dec 2026).</div>
       <div class="tgt"><h3>Pilot targets, not yet measured</h3><ul><li>First-pass checking: days to hours</li><li>Fewer bounced presentations</li><li>Fewer discrepancy fees and payment delays</li></ul></div>
     </div>
     <p class="fine">Stronghold42 is a TRL 4 demo on synthetic data. The ICC figure is an estimate and other surveys differ. Cited figures are not Stronghold42 results, and the targets are goals, not promises.</p>
@@ -188,6 +233,7 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
     <h3>Adjudicator proposal</h3><div id="t-prop" class="ev">—</div>
     <h3>Hash-chained ledger</h3><div id="t-ledger" class="ev ledwrap">—</div>
     <h3>Limits of this call</h3><div class="ev">Model grok-4.7, reasoning effort low, temperature 0, max_output_tokens 300, nothing stored. The guard checks digits only.</div>
+    <h3>Limits of the scan reading</h3><div class="ev">grok-4.7 vision, structured JSON output, reasoning effort low, max_output_tokens 6000 per scan, 50 s deadline, one backup request if a scan takes over 15 s. 6 live scan reads per visitor per hour. OCR: PaddleOCR PP-OCRv6 small models (ONNX), run on our server. Grounding: digits must match exactly, letters allow small OCR noise. Highlighted boxes show where the OCR found each value.</div>
     <h3>Glossary</h3><div class="ev">Contract = letter of credit (credit field 44E: port of loading). Shipping document = bill of lading (B/L). MT707 = SWIFT amendment message. Rules R01–R04 point to UCP 600 articles. All parties, vessels and amounts are fictional.</div>
   </div></details>
 
@@ -288,6 +334,67 @@ async function run(tamper){
 $("#run").onclick=()=>run(false);$("#lie").onclick=()=>run(true);
 const qp=new URLSearchParams(location.search);if(qp.get("case"))current=qp.get("case");
 loadCases().then(()=>{if(qp.get("run")==="1")run(qp.get("tamper")==="1")});
+// ---- Grok vision: read scanned documents, grounded by an independent OCR pass
+const V={sample:"PORT",busy:false,rows:{},upload:null,uploadUrl:null};
+const VRUN="▶ Read the scans with Grok",VMIS="Try to make Grok misread",DOCN={contract:"Contract",bl:"Shipping document",upload:"Your image"};
+const SRC={PORT:["SC-PORT.jpg","BL-PORT.jpg"],CLEAN:["SC-CLEAN.jpg","BL-CLEAN.jpg"]};
+const ALT={PORT:["Synthetic scanned sales contract: ship from Rotterdam","Synthetic scanned bill of lading: port of loading Antwerp"],CLEAN:["Synthetic scanned sales contract: ship from Rotterdam","Synthetic scanned bill of lading: port of loading Rotterdam"]};
+function vShowSample(s){V.sample=s;V.upload=null;$("#fig-bl").hidden=false;
+  $("#img-contract").src=$("#full-contract").href="/scans/"+SRC[s][0];$("#img-bl").src=$("#full-bl").href="/scans/"+SRC[s][1];$("#full-contract").hidden=false;$("#img-contract").alt=ALT[s][0];$("#img-bl").alt=ALT[s][1];
+  $("#cap-contract").textContent="Sales contract (synthetic scan)";$("#vmis").hidden=false;vReset()}
+function vReset(){V.rows={};for(const id of ["vprog","vplant","vtable","vres"])$("#"+id).innerHTML="";$("#ov-contract").innerHTML="";$("#ov-bl").innerHTML=""}
+document.querySelectorAll(".smp").forEach(b=>b.onclick=()=>{if(V.busy)return;document.querySelectorAll(".smp").forEach(x=>x.setAttribute("aria-pressed",x===b));vShowSample(b.dataset.s)});
+function vProg(key,cls,txt){let li=$("#vp-"+key);if(!li){li=document.createElement("li");li.id="vp-"+key;$("#vprog").appendChild(li)}li.className=cls;li.textContent=txt}
+const BADGE={VERIFIED:"✓ verified",UNVERIFIED:"✗ unverified",ABSENT:"– not printed"};
+function vDraw(sel){for(const d of ["contract","bl","upload"]){const rows=V.rows[d];const ov=$(d==="upload"?"#ov-contract":"#ov-"+d);if(!rows||!ov)continue;
+  ov.innerHTML=rows.filter(r=>r.poly).map(r=>`<polygon class="${r.field===sel?"sel":""}" points="${r.poly.map(p=>p.join(",")).join(" ")}"/>`).join("")}}
+function vTable(){const docs=["contract","bl","upload"].filter(d=>V.rows[d]);if(!docs.length)return;const keys=V.rows[docs[0]].map(r=>[r.field,r.label]);
+  const cell=(r,d)=>!r?"":`<td data-label="${esc(DOCN[d])}"><span class="val">${r.value==null?"—":esc(r.value)}</span><span class="b ${r.status}">${BADGE[r.status]}</span>${r.injected?'<span class="b inj">planted</span>':""}${r.status==="UNVERIFIED"?`<span class="snip">Not found by the OCR on this scan, so it is left out of the checks.</span>`:r.snippet?`<span class="snip">“${esc(r.snippet)}”</span>`:""}</td>`;
+  $("#vtable").innerHTML=`<table class="xt"><caption class="sr">Fields Grok read from the scans, with the OCR check</caption><thead><tr><th scope="col">Field</th>${docs.map(d=>`<th scope="col">${esc(DOCN[d])} (Grok read · OCR check)</th>`).join("")}</tr></thead><tbody>${keys.map(([k,l])=>`<tr data-f="${k}" tabindex="0"><td class="l">${esc(l)}</td>${docs.map(d=>cell(V.rows[d].find(r=>r.field===k),d)).join("")}</tr>`).join("")}</tbody></table>`;
+  document.querySelectorAll(".xt tr[data-f]").forEach(tr=>{const f=()=>{document.querySelectorAll(".xt tr").forEach(x=>x.classList.toggle("sel",x===tr));vDraw(tr.dataset.f)};tr.onclick=f;tr.onfocus=f;tr.onmouseenter=f});
+  vDraw("port_of_loading");const pr=document.querySelector('.xt tr[data-f="port_of_loading"]');if(pr)pr.classList.add("sel")}
+function vBusy(on,mis){const r=$("#vrun"),m=$("#vmis");r.disabled=m.disabled=on;$("#up").disabled=on;document.querySelectorAll(".smp").forEach(b=>b.disabled=on);
+  r.textContent=on&&!mis?"Reading…":VRUN;m.textContent=on&&mis?"Planting a fake port…":VMIS;const b=mis?m:r;
+  if(on){b.disabled=false;b.setAttribute("aria-busy","true");b.style.pointerEvents="none"}else{r.removeAttribute("aria-busy");m.removeAttribute("aria-busy");r.style.pointerEvents=m.style.pointerEvents=""}}
+async function vRun(mis){if(V.busy)return;V.busy=true;vBusy(true,mis);vReset();const t0=performance.now();
+  $("#vstatus").textContent=V.upload?"Reading your image: OCR and Grok in parallel…":mis?"Grok reads both scans; then we plant 'Hamburg' in its reading of the shipping document…":"Grok reads both scans while the OCR runs…";say("Reading the scans.");
+  const ac=new AbortController(),kill=setTimeout(()=>ac.abort(),110000);let note="",src="";
+  const tick=setInterval(()=>{document.querySelectorAll("#vprog li.run").forEach(li=>{li.dataset.base=li.dataset.base||li.textContent;li.textContent=li.dataset.base+" "+((performance.now()-t0)/1000).toFixed(0)+" s"})},1000);
+  try{const r=V.upload?await fetch("/api/run?vision=upload",{method:"POST",body:V.upload,headers:{"content-type":V.upload.type},signal:ac.signal}):await fetch(`/api/run?vision=${V.sample}&misread=${mis?1:0}`,{cache:"no-store",signal:ac.signal});
+    if(!r.ok||!r.body){let m="HTTP "+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+    while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+      while((i=buf.indexOf("\n"))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);if(!line.trim())continue;const ev=JSON.parse(line);
+        if(ev.type==="v_start"){for(const d of ev.docs){vProg("ocr-"+d.doc,"run",`OCR · ${DOCN[d.doc]}: reading…`);vProg("ext-"+d.doc,"run",`Grok · ${DOCN[d.doc]}: reading…`)}}
+        else if(ev.type==="v_mode"){src=ev.source;if(src!=="live")$("#vplant").innerHTML=`<div class="warnline">Not a live Grok read this time (${esc(ev.reason)}). Shown: the last good live reading of these scans, still checked by the live OCR.</div>`}
+        else if(ev.type==="v_ocr"){vProg("ocr-"+ev.doc,ev.ok?"ok":"bad",ev.ok?`OCR · ${DOCN[ev.doc]}: ${ev.lines} lines ${ev.ms<50?"(already read on this server)":`in ${(ev.ms/1000).toFixed(1)} s`}`:`OCR · ${DOCN[ev.doc]}: failed`)}
+        else if(ev.type==="v_extract"){vProg("ext-"+ev.doc,ev.ok?(ev.source==="live"?"ok":"warn"):"bad",ev.ok?`Grok · ${DOCN[ev.doc]}: ${ev.source==="live"?`read in ${ev.latency_s} s (${ev.model}, live)`:`${ev.source} reading`}`:`Grok · ${DOCN[ev.doc]}: failed`)}
+        else if(ev.type==="v_misread"){$("#vplant").innerHTML=`<div class="planted2"><b>Planted:</b> we replaced Grok's reading of the port of loading (“${esc(ev.grok_value||"—")}”) with <b>${esc(ev.planted)}</b>, as if Grok had misread the scan. Without the OCR check, the rules would now compare Hamburg with the contract's port and report a port that is not on the document.</div>`}
+        else if(ev.type==="v_ground"){V.rows[ev.doc]=ev.rows;vTable();const u=ev.rows.filter(r=>r.status==="UNVERIFIED");
+          if(u.length)say(`${u.length} value${u.length>1?"s":""} not found by the OCR: ${u.map(r=>r.label).join(", ")}.`)}
+        else if(ev.type==="v_error"){$("#vres").insertAdjacentHTML("beforeend",`<div class="row err" role="alert">${esc(ev.error)}</div>`)}
+        else if(ev.type==="v_analysis"){const f=ev.findings,d=ev.decision;
+          const lab={OK:"✓ match",DISCREPANCY:"✗ mismatch",UNVERIFIED:"? not checked"};
+          $("#vres").innerHTML=`<div class="row"><h3>Rules on verified values only</h3>${f.map(x=>`<div class="chk"><span class="tag ${esc(x.status)}">${lab[x.status]||esc(x.status)}</span>${esc(x.summary)}</div>`).join("")}<div class="chk" style="margin-top:6px"><b>Proposal:</b> ${d.proposal==="DISCREPANCY_PROPOSED"?"mismatch found":d.proposal==="HOLD_FOR_SCREENING_REVIEW"?"hold for review":"no mismatch in the checks that ran"}${d.not_checked.length?`. ${d.not_checked.length} check${d.not_checked.length>1?"s":""} could not run because a value was not verified: a human must check ${d.not_checked.length>1?"them":"it"}`:""}. <span class="ev">(${esc(d.proposal)})</span></div></div><div class="row"><h3>Grok explains <span id="vsrc"></span></h3><div class="note" id="vnote" aria-busy="true"><span class="think">waiting for Grok…</span></div></div>`}
+        else if(ev.type==="explain"){$("#vsrc").textContent="· "+ev.source}
+        else if(ev.type==="delta"){note+=ev.t;$("#vnote").textContent=note}
+        else if(ev.type==="guard"){$("#vnote").setAttribute("aria-busy","false");
+          $("#vres").insertAdjacentHTML("beforeend",`<div class="row"><h3>Guard</h3>${ev.ok?`<span class="verdict ok">✓ Passed.</span> Every number and date in Grok's note is in the verified values.`:`<span class="verdict bad">⛔ Blocked.</span> ${esc(ev.blocked.join(" and "))} not in the verified values. The human sees: ${esc(ev.shown_text)}`}</div>`)}
+        else if(ev.type==="ledger"){const o=ev.officer;$("#vres").insertAdjacentHTML("beforeend",`<div class="row"><h3>Human decides · logged</h3><span class="decision">${o.decision==="ACCEPT"?"Agrees with the proposal":esc(o.decision)}</span> · ${esc(o.reason)} <span class="ev">(scripted, ${esc(o.officer)}) · ${ev.entries.length} hash-chained log entries</span></div>`)}
+        else if(ev.type==="done"){const t=((performance.now()-t0)/1000).toFixed(1);
+          $("#vstatus").textContent=V.upload?`Done in ${t} s. Your image was not stored.`:`Done in ${t} s${src==="live"?"":" (not a live Grok read)"}. Pick a row to see where the OCR found the value.`;say("Scan reading done.")}
+      }}
+  }catch(e){const m=e.name==="AbortError"?"No answer within 110 seconds.":e.message;$("#vres").insertAdjacentHTML("beforeend",`<div class="row err" role="alert">${esc(m)} Please try again.</div>`);$("#vstatus").textContent="Something went wrong: "+m;
+    document.querySelectorAll("#vprog li.run").forEach(li=>{li.className="bad";li.textContent=(li.dataset.base||li.textContent).replace("reading…","no answer")})}
+  clearInterval(tick);clearTimeout(kill);V.busy=false;vBusy(false,mis)}
+$("#vrun").onclick=()=>vRun(false);$("#vmis").onclick=()=>vRun(true);
+$("#up").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(!/^image\/(png|jpeg|webp)$/.test(f.type)){$("#vstatus").textContent="Please choose a PNG, JPEG or WebP image.";return}
+  if(f.size>4*1024*1024){$("#vstatus").textContent=`That image is ${(f.size/1048576).toFixed(1)} MB; the limit is 4 MB.`;return}
+  document.querySelectorAll(".smp").forEach(x=>x.setAttribute("aria-pressed","false"));vReset();V.upload=f;if(V.uploadUrl)URL.revokeObjectURL(V.uploadUrl);V.uploadUrl=URL.createObjectURL(f);
+  $("#img-contract").src=V.uploadUrl;$("#img-contract").alt="Your uploaded image";$("#cap-contract").textContent="Your image (stays in memory, not stored)";$("#full-contract").hidden=true;$("#fig-bl").hidden=true;$("#vmis").hidden=true;
+  $("#vstatus").textContent="Image ready. Press Read to extract and check it (one image: no cross-document checks).";$("#vrun").focus()};
+if(qp.get("vision")){document.querySelector(`.smp[data-s="${qp.get("vision")}"]`)?.click();if(qp.get("vrun")==="1")vRun(qp.get("misread")==="1")}
 </script>
 </body>
 </html>
