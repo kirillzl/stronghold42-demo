@@ -6,29 +6,25 @@
 ![CLI dependencies: 0](https://img.shields.io/badge/CLI%20dependencies-0-brightgreen)
 ![data: synthetic](https://img.shields.io/badge/data-100%25%20synthetic-lightgrey)
 
-**AI agents find the problems. Grok explains them. A human decides.** Banks check trade documents by hand; Stronghold42 adds a guard so Grok can't invent a date or an amount.
+**A bank is about to pay EUR 250,000 for a shipment. The papers disagree. Watch AI catch it.**
 
 ### ▶ [Try it live: stronghold42-demo.vercel.app](https://stronghold42-demo.vercel.app)
 
-*The contract says ship from Rotterdam. The shipping document says Antwerp. Should the bank pay?*
+Press **Watch Grok read the documents**. Grok 4.7 reads two scanned papers (a contract and a shipping document, both made up), the places where it found each fact light up, and the difference pops out: the contract says the goods ship from **Rotterdam**, the shipping document says **Antwerp**. Grok writes a short note, and then **you decide: Pay or Hold** (if nobody decides, the money stays on hold).
 
-| | Contract says | Document says | Match? |
-| --- | --- | --- | --- |
-| Ship from | Rotterdam | Antwerp | ❌ mismatch |
-| Ship by | by 30 Nov 2026 | shipped 12 Nov 2026 | ✅ |
-| Amount | up to EUR 250,000 | invoice EUR 248,500 | ✅ |
+Then press **Try to trick the AI**: the demo feeds Grok's reading a fake port (Hamburg) and a fake price (EUR 987,654), and slips a fake payment line into its note. All three are blocked, because none of them is on the documents.
 
-1. **Agents check the documents** (plain code, no AI).
-2. **Rules flag the mismatch** (same input, same answer).
-3. **Grok explains it to a human** (live `grok-4.7`, streamed).
-4. **Guard blocks invented facts**: press **Try to make Grok lie** and the demo plants "EUR 987,654 by 24 Dec 2026" in Grok's answer; the guard blocks it because neither value is in the documents.
-5. **A human decides**, and every step goes into a tamper-evident log.
+![Grok reads two synthetic scans, the Rotterdam/Antwerp difference lights up red, and a person decides](docs/vision.gif)
 
-**New: Grok reads the scanned documents.** Further down the page, Grok 4.7 (vision, structured JSON output) reads two synthetic *scans* (a sales contract and a bill of lading) and copies out the ports, dates, amount, goods and parties, each with the printed line it came from. An **independent OCR engine** (PaddleOCR models, no language model) reads the same images; a value counts only if the OCR also finds it on the page, otherwise it is marked **unverified** and left out of the checks. **Try to make Grok misread** plants a fake port (Hamburg) in Grok's reading, and the OCR check rejects it. [Details and measured numbers below](#grok-vision-reading-scanned-documents-grounded-by-ocr).
+How it is safe, in one line each:
 
-![Grok reads two synthetic scans; every value is checked against an independent OCR pass; a planted "Hamburg" is rejected](docs/vision.gif)
+1. **Grok reads the scans** (live `grok-4.7` vision, strict JSON output), copying each value and the line it came from.
+2. **A second reader that is not AI** (on-device OCR) reads the same scans; a value Grok reports counts only if the OCR also finds it on the page.
+3. **Plain rules compare the papers** (same input, same answer). Grok is never in the decision path.
+4. **A guard checks Grok's note**: any number or date that is not in the facts gets the note replaced.
+5. **A person decides**, and every step goes into a tamper-evident log.
 
-No install, no key. Press **Run it live** to see Grok explain the mismatch, or **Try to make Grok lie** to watch the guard block a planted amount and date. Banking details (letter-of-credit field 44E, bill of lading, MT707 amendments) are behind "Show technical details" on the page and in the sections below.
+No install, no key. All the technical detail is behind "How it works (for engineers)" on the page. The earlier text-only flow (letter-of-credit field 44E, MT707 amendments, "Try to make Grok lie") and image upload are on the [classic view](https://stronghold42-demo.vercel.app/classic.html).
 
 ### Why this matters (sourced)
 
@@ -92,15 +88,18 @@ the OCR, and never stored, cached or logged; with one image there are no cross-d
 | Other fabricated values planted against each scan's OCR (wrong ports, dates one or two days or a year off, amounts, legal-form or one-word name changes) rejected | **48 / 48** |
 | Printed values verified by the OCR | 28 / 28 |
 | One-letter fabrications (e.g. "ROTUERDAM") rejected | **0 / 12**, a known limit (inside the OCR-noise budget) |
-| Grok latency per scan, min / median / max | 3.7 s / 5.5 s / 26.0 s (contracts: median 16.6 s; bills of lading: median 4.9 s) |
-| OCR time per scan (warm, on a dev machine; slower on a cold hosted function) | 0.6 to 0.9 s |
+| Grok latency per scan, min / median / max | 2.9 s / 4.6 s / 6.9 s (contracts: median 5.8 s; bills of lading: median 3.9 s) |
+| OCR time per scan (warm, on a dev machine; slower on a cold hosted function) | 0.6 to 1.0 s |
+
+The instructions to Grok were shortened on 6 Dec 2026 (one paragraph instead of a rule list). Same accuracy, much
+shorter tail: the previous eval with the long instructions measured 3.7 / 5.5 / 26.0 s (contracts median 16.6 s).
 
 **Honest limits of the grounding.** It proves a value is *printed somewhere on the page*, not that it is printed *in the
 right field*: a port copied from the wrong box would still verify. A one-letter fabrication passes (see the table). Grok
 made no reading errors in these 20 calls, so this run does not show the check catching a real misread; the planted
 tests are what show the rejection. Four clean, typed, synthetic scans are not real-world scans (handwriting, stamps,
 fax noise, multi-page documents). The OCR can misread too; then a correct value is marked unverified and goes to the
-human, which is the safe direction. On the hosted page a slow scan gets one identical backup request after 15 s and a
+human, which is the safe direction. On the hosted page a slow scan gets one identical backup request after 10 s and a
 50 s deadline; the eval latencies above are single calls without that.
 
 CLI (needs `pip install numpy pillow onnxruntime`): `python3 -m s42demo vision PORT --misread` (`--mock` uses the printed
@@ -238,7 +237,7 @@ Released under the MIT License (see `LICENSE`).
 
 ## Hosted demo (`web/`, `api/run.py`)
 
-The page at <https://stronghold42-demo.vercel.app> is `web/index.html` plus one Vercel Python function, `api/run.py`
+The page at <https://stronghold42-demo.vercel.app> is `web/index.html` (plain-language front page; `web/classic.html` is the technical view) plus one Vercel Python function, `api/run.py`
 (plain ASGI, no web framework). It reuses the same `s42demo` engine and guard and streams NDJSON events: deterministic
 findings and proposal, the Grok note token by token (`stream: true` on the Responses API), the guard verdict, and a
 hash-chained ledger for the run. The xAI key is a Vercel sensitive environment variable, used server-side only.
@@ -252,12 +251,15 @@ call fails, the page replays the last good live Grok note for that case (seeded 
 or the local mock if there is none. The tamper test appends a planted sentence with a fake date and amount to the model's
 output before the guard runs, so the rejection you see is the real guard code.
 
-The scan-reading step (`GET /api/run?vision=PORT|CLEAN[&misread=1]`, `POST /api/run?vision=upload`) has its own caps:
+The scan-reading step (`GET /api/run?vision=PORT|CLEAN[&misread=1|&trick=1]`, `POST /api/run?vision=upload`) has its own caps:
 6 live scan reads per visitor per hour and 60 demo-wide (per instance exactly, across instances best effort),
 `max_output_tokens: 6000` per scan (reasoning included), a 50 s deadline per scan with at most one backup request,
 uploads limited to PNG/JPEG/WebP up to 4 MB (checked by header and magic bytes, decoded with a pixel limit, re-encoded,
 never stored or logged). When no live read is possible, the sample scans use the last good live reading from
-`docs/eval.json` (labelled cached), still grounded by the live OCR; uploads need a live read and are refused politely.
+`docs/eval.json` (shown on the page as a labelled "Replay", never as live), still grounded by the live OCR; the same
+labelled replay is used for one scan if its live call fails. Uploads need a live read and are refused politely.
+`trick=1` replaces Grok's reading of the shipping document's port with HAMBURG, GERMANY and of the contract amount with
+987,654.00, and appends a fake payment sentence to Grok's note; the OCR check and the guard are unchanged.
 
 ## Layout
 
@@ -272,7 +274,8 @@ s42demo/cli.py        command line (run, verify, list, eval, vision, vision-eval
 s42demo/mockserver.py local stub of the Responses API for --explain mock
 data/cases/           synthetic cases   data/synthetic_watchlist.json   fictional list
 api/run.py            hosted demo endpoint (Vercel Python function, streaming)
-web/index.html        hosted demo page          web/scans/  synthetic scans (tools/make_scans.py)
+web/index.html        hosted demo page (plain-language)   web/classic.html  technical view, text flow, upload
+web/scans/            synthetic scans (tools/make_scans.py)
 tests/test_demo.py    unit tests (incl. mock xAI server, hosted endpoint)
 tools/record_demo.py  terminal recorder (pty -> GIF/MP4); tools/tour.sh is the longer take
 docs/                 demo.gif, vision.gif, demo.mp4, tour.mp4, eval.json (5 cases + "vision"), eval-specialist-4cases.json (earlier run)

@@ -37,6 +37,14 @@ INSTRUCTIONS_PLAIN = (
     "ids or articles. Write at most 2 short sentences and 45 words: what does not match, with both values, and that "
     "a human now decides. Plain prose, no lists, no markdown."
 )
+INSTRUCTIONS_EVERYDAY = (
+    "You explain the result of an automatic paperwork check to someone with no banking or trade knowledge. Use ONLY "
+    "the facts in the JSON. Add no facts, numbers, dates or names that are not in it. Do not make or recommend a "
+    "decision. Say 'the contract' and 'the shipping document'; say 'ships from' and 'ships to' instead of port of "
+    "loading and port of discharge; write place names in normal capitals (Rotterdam, not ROTTERDAM). Never mention "
+    "rule ids or articles. At most 2 short sentences and 35 words: what differs, with both values (or that everything "
+    "checked matches), and that a person now decides. Plain prose, no lists, no markdown."
+)
 DEFAULT_EFFORT = "low"  # reasoning effort; XAI_REASONING_EFFORT=none omits the field
 
 

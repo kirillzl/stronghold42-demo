@@ -1,6 +1,7 @@
 import json
 import tempfile
 import threading
+import re
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -242,7 +243,7 @@ class SimpleCaseTests(unittest.TestCase):
 
 class WhyPanelTests(unittest.TestCase):
     def test_panel_has_sources_and_labels(self):
-        html = (Path(__file__).resolve().parent.parent / "web" / "index.html").read_text()
+        html = (Path(__file__).resolve().parent.parent / "web" / "classic.html").read_text()
         for needle in ("id=\"why\"", "library.iccwbo.org/content/tfb/BRIEFINGS/20220627_TA_Briefing_No3",
                        "library.iccwbo.org/content/tfb/RULES/tfb-ucp600-rules.htm", "adb-brief-256",
                        "Measured on this demo", "Pilot targets, not yet measured"):
@@ -251,7 +252,7 @@ class WhyPanelTests(unittest.TestCase):
 
 class PageA11yTests(unittest.TestCase):
     def test_page_basics(self):
-        html = (Path(__file__).resolve().parent.parent / "web" / "index.html").read_text()
+        html = (Path(__file__).resolve().parent.parent / "web" / "classic.html").read_text()
         for needle in ('lang="en-GB"', 'aria-live="polite"', "<caption", 'id="sum"', ":focus-visible", "prefers-reduced-motion",
                        'class="skip"', "Run it live", "Try to make Grok lie"):
             self.assertIn(needle, html)
@@ -352,12 +353,25 @@ class HostedVisionTests(unittest.TestCase):
         cls.m = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(cls.m)
 
-    def _events(self, sample, misread):
+    def _events(self, sample, misread, trick=False):
         import asyncio
 
         async def go():
-            return [e async for e in self.m.vision_events(sample, misread, "test", env={})]
+            return [e async for e in self.m.vision_events(sample, misread, "test", env={}, trick=trick)]
         return asyncio.run(go())
+
+    def test_trick_fakes_are_all_rejected(self):
+        ev = self._events("PORT", False, trick=True)
+        self.assertEqual(len([e for e in ev if e["type"] == "v_misread"]), 2)
+        rows = {e["doc"]: {r["field"]: r for r in e["rows"]} for e in ev if e["type"] == "v_ground"}
+        self.assertEqual((rows["bl"]["port_of_loading"]["status"], rows["bl"]["port_of_loading"]["injected"]), ("UNVERIFIED", True))
+        self.assertEqual((rows["contract"]["amount"]["value"], rows["contract"]["amount"]["status"]), ("987,654.00", "UNVERIFIED"))
+        self.assertEqual(rows["contract"]["port_of_loading"]["status"], "VERIFIED")
+        self.assertIn("V01", next(e for e in ev if e["type"] == "v_analysis")["decision"]["not_checked"])
+        self.assertTrue(any(e["type"] == "tamper" for e in ev))
+        g = next(e for e in ev if e["type"] == "guard")
+        self.assertFalse(g["ok"])
+        self.assertNotIn("987,654", g["shown_text"])
 
     def test_no_key_uses_cached_reading_still_grounded(self):
         ev = self._events("PORT", False)
@@ -412,9 +426,32 @@ class HostedVisionTests(unittest.TestCase):
         self.assertEqual(call("image/jpeg", 10), 400)   # not decodable
 
 
+class SimplePageTests(unittest.TestCase):
+    """The front page is for non-specialists: one story, one main button, technical detail behind one expander."""
+    html = (Path(__file__).resolve().parent.parent / "web" / "index.html").read_text(encoding="utf-8")
+
+    def test_story_and_buttons(self):
+        for needle in ("EUR 250,000", "Watch Grok read the documents", "Try to trick the AI", "You decide",
+                       "If nobody decides, the money stays on hold", "How it works (for engineers)", 'href="/classic.html"',
+                       "&trick=1", 'aria-live="polite"', "prefers-reduced-motion", 'lang="en-GB"'):
+            self.assertIn(needle, self.html)
+
+    def test_three_sourced_numbers(self):
+        for needle in ("65–80%", "US$80–100", "$2.5 trillion", "20220627_TA_Briefing_No3", "trade-finance-service-fees",
+                       "adb-brief-256"):
+            self.assertIn(needle, self.html)
+
+    def test_jargon_only_inside_engineers_section(self):
+        head, eng = self.html.split('<details class="eng"', 1)
+        visible = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", head + eng.split("</details>", 1)[1], flags=re.S)
+        for word in ("OCR", "ledger", "hash", "letter of credit", "discrepanc", "port of loading", "consignee", "LLM",
+                     "UCP", "JSON", "guard", "TRL", "latency", "adjudicat"):
+            self.assertNotIn(word.lower(), visible.lower(), word)
+
+
 class VisionPageTests(unittest.TestCase):
     def test_vision_section(self):
-        html = (Path(__file__).resolve().parent.parent / "web" / "index.html").read_text(encoding="utf-8")
+        html = (Path(__file__).resolve().parent.parent / "web" / "classic.html").read_text(encoding="utf-8")
         for needle in ('id="vision"', 'id="vrun"', 'id="vmis"', 'accept="image/png,image/jpeg,image/webp"',
                        "never stored or logged", "/scans/SC-PORT.jpg"):
             self.assertIn(needle, html)

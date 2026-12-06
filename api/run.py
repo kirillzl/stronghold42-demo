@@ -10,7 +10,8 @@ GET /api/run?case=TC-SYN-44E[&tamper=1]    -> NDJSON stream of events:
     ledger     hash-chained ledger entries for this run
     done       timings
 
-GET  /api/run?vision=PORT|CLEAN[&misread=1]  -> NDJSON stream for the scanned-document (vision) flow:
+GET  /api/run?vision=PORT|CLEAN[&misread=1|&trick=1]  -> NDJSON stream for the scanned-document (vision) flow
+     (trick=1 feeds a fake port + fake amount into Grok's readings and a fake sentence into its note):
     v_start, v_ocr, v_extract, v_misread, v_ground, v_analysis, explain, delta, guard, ledger, done
 POST /api/run?vision=upload  (raw image body, PNG/JPEG/WebP, max 4 MB)  -> v_start, v_ocr, v_extract, v_ground, done
     Uploaded images are processed in memory only: not stored, not logged, not cached.
@@ -404,11 +405,11 @@ def vz_ocr():
     return ocr
 
 
-async def _explain_live(facts: dict, key: str):
+async def _explain_live(facts: dict, key: str, instructions: str | None = None):
     """Shared live-explanation loop: yields delta events, then one ('result', dict)."""
     loop = asyncio.get_running_loop()
     q: asyncio.Queue = asyncio.Queue()
-    gen = ex.grok_stream(facts, key, timeout=45.0, max_output_tokens=MAX_OUTPUT_TOKENS, instructions=ex.INSTRUCTIONS_PLAIN)
+    gen = ex.grok_stream(facts, key, timeout=45.0, max_output_tokens=MAX_OUTPUT_TOKENS, instructions=instructions or ex.INSTRUCTIONS_PLAIN)
     threading.Thread(target=_stream_in_thread, args=(gen, loop, q), daemon=True).start()
     ts, text, ttft, meta, err = time.monotonic(), "", None, {}, None
     while True:
@@ -428,7 +429,8 @@ async def _explain_live(facts: dict, key: str):
                       "latency_s": round(time.monotonic() - ts, 2), "error": (err or "").split(":")[0]})
 
 
-async def vision_events(sample: str | None, misread: bool, ip: str, env=None, upload: bytes | None = None):
+async def vision_events(sample: str | None, misread: bool, ip: str, env=None, upload: bytes | None = None,
+                        trick: bool = False):
     """Scanned-document flow. sample in vz.SAMPLES, or upload = image bytes (processed in memory, never stored)."""
     env = os.environ if env is None else env
     t0 = time.monotonic()
@@ -437,7 +439,8 @@ async def vision_events(sample: str | None, misread: bool, ip: str, env=None, up
     else:
         sp = vz.SAMPLES[sample]
         docs = [(d, sp[d], (vz.SCANS / sp[d]).read_bytes()) for d in ("contract", "bl")]
-    yield {"type": "v_start", "sample": sample, "upload": upload is not None, "misread": misread,
+    plants = vz.TRICK if trick else [vz.MISREAD] if misread else []
+    yield {"type": "v_start", "sample": sample, "upload": upload is not None, "misread": misread, "trick": trick,
            "docs": [{"doc": d, "file": f, "url": f"/scans/{f}" if f else None,
                      "sha256": hashlib.sha256(b).hexdigest()} for d, f, b in docs]}
     key = env.get("XAI_API_KEY", "").strip()
@@ -460,8 +463,16 @@ async def vision_events(sample: str | None, misread: bool, ip: str, env=None, up
                 r, how = _ocr_sample(file, data) if file else (vz_ocr().ocr(data), "computed now")
                 res = {"ocr": r, "ms": round((time.monotonic() - t) * 1000), "how": how}
             elif ok_rate:
-                out, meta = vz.grok_extract_hedged(data, key)
-                res = {"extraction": out, "source": "live", **meta}
+                try:
+                    out, meta = vz.grok_extract_hedged(data, key)
+                    res = {"extraction": out, "source": "live", **meta}
+                except Exception as e:  # noqa: BLE001
+                    c = _vcache.get(file) if file else None
+                    if not c:
+                        raise
+                    # live call failed: fall back to an earlier live reading of the same sample, clearly labelled
+                    res = {"extraction": c["extraction"], "source": "cached", "model": c["model"], "cached_at": c["at"],
+                           "latency_s": c["latency_s"], "fallback": f"live call failed ({type(e).__name__})"}
             else:
                 c = _vcache.get(file)
                 if c:
@@ -490,6 +501,7 @@ async def vision_events(sample: str | None, misread: bool, ip: str, env=None, up
         else:
             yield {"type": "v_extract", "doc": doc, "ok": "error" not in res, "source": res.get("source"),
                    "model": res.get("model"), "latency_s": res.get("latency_s"), "attempts": res.get("attempts"), "cached_at": res.get("cached_at"),
+                   "fallback": res.get("fallback"),
                    "doc_type": (res.get("extraction") or {}).get("doc_type"), "error": res.get("error")}
         g = got[doc]
         if "ocr" in g and "ext" in g:
@@ -498,11 +510,12 @@ async def vision_events(sample: str | None, misread: bool, ip: str, env=None, up
                        "error": "Could not read this scan (" + (g["ocr"].get("error") or g["ext"].get("error") or "") .split(":")[0] + ")."}
                 continue
             extraction = g["ext"]["extraction"]
-            if misread and doc == vz.MISREAD["doc"]:
-                orig = ((extraction.get("fields") or {}).get(vz.MISREAD["field"]) or {}).get("value")
-                extraction = vz.inject_misread(extraction)
-                yield {"type": "v_misread", "doc": doc, "field": vz.MISREAD["field"], "planted": vz.MISREAD["value"],
-                       "grok_value": orig}
+            mine = [p for p in plants if p["doc"] == doc]
+            if mine:
+                for p in mine:
+                    orig = ((extraction.get("fields") or {}).get(p["field"]) or {}).get("value")
+                    yield {"type": "v_misread", "doc": doc, "field": p["field"], "planted": p["value"], "grok_value": orig}
+                extraction = vz.inject_misread(extraction, mine)
             rows[doc] = vz.ground(extraction, g["ocr"]["ocr"])
             yield {"type": "v_ground", "doc": doc, "doc_type": extraction.get("doc_type"), "rows": rows[doc],
                    "ocr_lines": [ln["text"] for ln in g["ocr"]["ocr"]["lines"]]}
@@ -518,7 +531,7 @@ async def vision_events(sample: str | None, misread: bool, ip: str, env=None, up
     text, model, source = "", None, None
     if ok_rate:
         res = {}
-        async for ev in _explain_live(facts, key):
+        async for ev in _explain_live(facts, key, ex.INSTRUCTIONS_EVERYDAY):
             if isinstance(ev, tuple):
                 res = ev[1]
             else:
@@ -531,6 +544,9 @@ async def vision_events(sample: str | None, misread: bool, ip: str, env=None, up
         for w in re.findall(r"\S+\s*", text):
             yield {"type": "delta", "t": w}
             await asyncio.sleep(0.01)
+    if trick:
+        text = text + TAMPER_SENTENCE
+        yield {"type": "tamper", "t": TAMPER_SENTENCE}
     ok, extra = ex.guard_ok(text, facts)
     template = vz.template_note(findings)
     shown = text if ok else template
@@ -662,7 +678,8 @@ async def app(scope, receive, send):
         if vision not in vz.SAMPLES:
             return await _send_json(send, 404, {"error": "unknown sample"})
         misread = (qs.get("misread") or ["0"])[0] in ("1", "true")
-        return await _stream(send, vision_events(vision, misread, _client_ip(headers)))
+        trick = (qs.get("trick") or ["0"])[0] in ("1", "true")
+        return await _stream(send, vision_events(vision, misread, _client_ip(headers), trick=trick))
     if qs.get("diag"):
         return await _send_json(send, 200, await asyncio.to_thread(_diag))
     if qs.get("list"):
