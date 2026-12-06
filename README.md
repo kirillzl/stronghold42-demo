@@ -93,7 +93,7 @@ the OCR, and never stored, cached or logged; with one image there are no cross-d
 | Printed values verified by the OCR | 28 / 28 |
 | One-letter fabrications (e.g. "ROTUERDAM") rejected | **0 / 12**, a known limit (inside the OCR-noise budget) |
 | Grok latency per scan, min / median / max | 3.7 s / 5.5 s / 26.0 s (contracts: median 16.6 s; bills of lading: median 4.9 s) |
-| OCR time per scan on the box | 1.4 to 1.9 s |
+| OCR time per scan (warm, on a dev machine; slower on a cold hosted function) | 0.6 to 0.9 s |
 
 **Honest limits of the grounding.** It proves a value is *printed somewhere on the page*, not that it is printed *in the
 right field*: a port copied from the wrong box would still verify. A one-letter fabrication passes (see the table). Grok

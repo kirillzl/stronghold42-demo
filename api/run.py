@@ -375,10 +375,28 @@ async def run_events(case_id: str, tamper: bool, ip: str, env=None):
 _OCR_CACHE: dict[str, dict] = {}  # sample scans only (keyed by file name); uploads are never cached
 
 
-def _ocr_sample(file: str, data: bytes) -> dict:
-    if file not in _OCR_CACHE:
-        _OCR_CACHE[file] = vz_ocr().ocr(data)
-    return _OCR_CACHE[file]
+def _ocr_sample(file: str, data: bytes) -> tuple[dict, str]:
+    """OCR of a sample scan. Deterministic for a given image, so the result is kept per instance and in the
+    shared Runtime Cache (keyed by the image hash). Returns (result, where it came from)."""
+    if file in _OCR_CACHE:
+        return _OCR_CACHE[file], "instance cache"
+    key = f"ocr:v2:{hashlib.sha256(data).hexdigest()[:24]}"
+    if _rc is not None:
+        try:
+            v = _rc.get(key)
+            if v and v.get("lines"):
+                _OCR_CACHE[file] = v
+                return v, "shared cache"
+        except Exception:  # noqa: BLE001
+            pass
+    r = vz_ocr().ocr(data)
+    _OCR_CACHE[file] = r
+    if _rc is not None:
+        try:
+            _rc.set(key, r, {"ttl": 30 * 24 * 3600})
+        except Exception:  # noqa: BLE001
+            pass
+    return r, "computed now"
 
 
 def vz_ocr():
@@ -439,8 +457,8 @@ async def vision_events(sample: str | None, misread: bool, ip: str, env=None, up
         try:
             if kind == "ocr":
                 t = time.monotonic()
-                r = _ocr_sample(file, data) if file else vz_ocr().ocr(data)
-                res = {"ocr": r, "ms": round((time.monotonic() - t) * 1000)}
+                r, how = _ocr_sample(file, data) if file else (vz_ocr().ocr(data), "computed now")
+                res = {"ocr": r, "ms": round((time.monotonic() - t) * 1000), "how": how}
             elif ok_rate:
                 out, meta = vz.grok_extract_hedged(data, key)
                 res = {"extraction": out, "source": "live", **meta}
@@ -468,7 +486,7 @@ async def vision_events(sample: str | None, misread: bool, ip: str, env=None, up
         if kind == "ocr":
             o = res.get("ocr") or {}
             yield {"type": "v_ocr", "doc": doc, "ok": "error" not in res, "lines": len(o.get("lines", [])),
-                   "skew_deg": o.get("skew_deg"), "ms": res.get("ms"), "error": res.get("error")}
+                   "skew_deg": o.get("skew_deg"), "ms": res.get("ms"), "how": res.get("how"), "error": res.get("error")}
         else:
             yield {"type": "v_extract", "doc": doc, "ok": "error" not in res, "source": res.get("source"),
                    "model": res.get("model"), "latency_s": res.get("latency_s"), "attempts": res.get("attempts"), "cached_at": res.get("cached_at"),

@@ -348,10 +348,10 @@
     "grounding_rule": "digits exact; letters within 0 edits (<8 chars), 1 (<20), 2 (>=20), spaces/punctuation ignored",
     "printed_values_verified_by_ocr": "28/28",
     "ocr_ms": {
-      "SC-PORT.jpg": 1853,
-      "BL-PORT.jpg": 1458,
-      "SC-CLEAN.jpg": 1441,
-      "BL-CLEAN.jpg": 1394
+      "SC-PORT.jpg": 922,
+      "BL-PORT.jpg": 652,
+      "SC-CLEAN.jpg": 628,
+      "BL-CLEAN.jpg": 657
     },
     "records": [
       {

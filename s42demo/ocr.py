@@ -12,13 +12,15 @@ from __future__ import annotations
 
 import io
 import math
+import os
 import threading
 from pathlib import Path
 
 MODELS = Path(__file__).resolve().parent / "models"
 DET = MODELS / "PP-OCRv6_det_small.onnx"
 REC = MODELS / "PP-OCRv6_rec_small.onnx"
-MAX_SIDE = 1600          # images are downscaled to this before OCR
+MAX_SIDE = 1600          # images are downscaled to this before OCR (recognition crops come from this size)
+DET_MAX_SIDE = 1024      # text detection runs on a smaller copy; its probability map is scaled back up
 MAX_PIXELS = 30_000_000  # decompression-bomb guard for uploads
 
 _lock = threading.Lock()
@@ -40,7 +42,7 @@ def _sessions():
         if not _sess:
             import onnxruntime as ort
             so = ort.SessionOptions()
-            so.intra_op_num_threads = 2
+            so.intra_op_num_threads = max(1, min(4, os.cpu_count() or 1))
             so.log_severity_level = 3
             _sess["det"] = ort.InferenceSession(str(DET), so, providers=["CPUExecutionProvider"])
             _sess["rec"] = ort.InferenceSession(str(REC), so, providers=["CPUExecutionProvider"])
@@ -133,13 +135,17 @@ def ocr(data: bytes) -> dict:
     im = load_image(data)
     s = _sessions()
     W, H = im.size
-    # detection on an image padded to a multiple of 32
-    pw, ph = math.ceil(W / 32) * 32, math.ceil(H / 32) * 32
+    # detection on a copy scaled to DET_MAX_SIDE and padded to a multiple of 32; map scaled back to W x H
+    k = min(1.0, DET_MAX_SIDE / max(W, H))
+    dw, dh = max(32, round(W * k)), max(32, round(H * k))
+    pw, ph = math.ceil(dw / 32) * 32, math.ceil(dh / 32) * 32
     canvas = Image.new("RGB", (pw, ph), (255, 255, 255))
-    canvas.paste(im, (0, 0))
+    canvas.paste(im.resize((dw, dh), Image.BILINEAR) if k < 1 else im, (0, 0))
     x = np.asarray(canvas, dtype=np.float32)[:, :, ::-1] / 255.0  # BGR, as in PaddleOCR
     x = ((x - 0.5) / 0.5).transpose(2, 0, 1)[None]
-    prob = s["det"].run(None, {s["det"].get_inputs()[0].name: x})[0][0, 0][:H, :W]
+    prob = s["det"].run(None, {s["det"].get_inputs()[0].name: x})[0][0, 0][:dh, :dw]
+    if k < 1:
+        prob = np.asarray(Image.fromarray(prob.astype(np.float32), mode="F").resize((W, H), Image.BILINEAR))
     skew = _skew_deg(prob > 0.3)
     if abs(skew) > 0.15:
         pim = Image.fromarray(prob.astype(np.float32), mode="F").rotate(-skew, resample=Image.BILINEAR, fillcolor=0)
