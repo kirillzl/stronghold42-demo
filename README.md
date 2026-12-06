@@ -88,7 +88,7 @@ the OCR, and never stored, cached or logged; with one image there are no cross-d
 | Other fabricated values planted against each scan's OCR (wrong ports, dates one or two days or a year off, amounts, legal-form or one-word name changes) rejected | **48 / 48** |
 | Printed values verified by the OCR | 28 / 28 |
 | One-letter fabrications (e.g. "ROTUERDAM") rejected | **0 / 12**, a known limit (inside the OCR-noise budget) |
-| Grok latency per scan, min / median / max | 2.9 s / 4.6 s / 6.9 s (contracts: median 5.8 s; bills of lading: median 3.9 s) |
+| Grok latency per scan, min / median / max | 2.8 s / 4.6 s / 7.4 s (contracts: median 5.2 s; bills of lading: median 3.6 s), re-run on the letterhead scans of 6 Dec 2026 |
 | OCR time per scan (warm, on a dev machine; slower on a cold hosted function) | 0.6 to 1.0 s |
 
 The instructions to Grok were shortened on 6 Dec 2026 (one paragraph instead of a rule list). Same accuracy, much
