@@ -18,7 +18,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "web" / "scans"
 FD = "/usr/share/fonts/truetype/dejavu/"
-W, H = 1240, 1754  # A4 at 150 dpi
+W, H = 1240, 1480  # 8.3 x 9.9 in at 150 dpi: the whole document, no empty lower third
+DY = 54            # content starts below the letterhead band
 
 
 def font(name, size):
@@ -67,6 +68,18 @@ def banner(d):
            font=font(SANS_B, 20), fill=(170, 30, 30), anchor="mm")
 
 
+def letterhead(d, name, tagline):
+    """Crisp fictional letterhead: a simple geometric mark, the company name, a thin rule."""
+    navy = (28, 42, 96)
+    d.rounded_rectangle([70, 62, 118, 110], radius=10, fill=navy)
+    for i, dx in enumerate((-9, 0, 9)):          # three stylised grain ears
+        d.line([(94 + dx, 100), (94 + dx, 76 + abs(dx) // 3)], fill="white", width=3)
+        d.ellipse([90 + dx, 70 + abs(dx) // 3, 98 + dx, 84 + abs(dx) // 3], fill="white")
+    d.text((134, 70), name.upper(), font=font(SANS_B, 25), fill=navy)
+    d.text((134, 98), tagline, font=font(SANS, 17), fill=(90, 90, 100))
+    d.line([70, 124, W - 70, 124], fill=navy, width=2)
+
+
 def signature(d, x, y, seed):
     r = random.Random(seed)
     pts, cx = [], x
@@ -77,9 +90,9 @@ def signature(d, x, y, seed):
 
 
 def contract(c):
+    base = Image.new("RGB", (W, H), "white")
     im = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(im)
-    banner(d)
     d.text((W // 2, 120), "SALES CONTRACT", font=font(SERIF_B, 46), fill="black", anchor="mm")
     d.text((W // 2, 172), f"Contract No. {c['no']}    Date: {c['date']}", font=font(SERIF, 24), fill="black", anchor="mm")
     y = 240
@@ -109,7 +122,11 @@ def contract(c):
         d.line([x, y + 60, x + 420, y + 60], fill="black", width=1)
         d.text((x, y + 70), who, font=font(SERIF, 21), fill="black")
         d.text((x, y + 100), nm + " (synthetic)", font=font(SERIF, 21), fill="black")
-    return im
+    base.paste(im, (0, DY))
+    d = ImageDraw.Draw(base)
+    banner(d)
+    letterhead(d, c["seller"][0], "Grain & commodity trading  \u00b7  fictional company")
+    return base
 
 
 def box(d, xy, label, lines, fsize=24):
@@ -123,9 +140,9 @@ def box(d, xy, label, lines, fsize=24):
 
 
 def bill(b):
+    base = Image.new("RGB", (W, H), "white")
     im = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(im)
-    banner(d)
     L, R, M = 70, W - 70, 640
     box(d, (L, 70, M, 230), "Shipper", b["shipper"])
     d.rectangle((M, 70, R, 230), outline="black", width=2)
@@ -146,7 +163,11 @@ def bill(b):
     signature(d, L + 40, 1290, zlib.crc32(b["no"].encode()) % 1000)
     d.line([L, 1330, L + 460, 1330], fill="black", width=1)
     d.text((L, 1340), "Master / Agent (synthetic)", font=font(SANS, 19), fill="black")
-    return im
+    base.paste(im, (0, DY + 4))
+    d = ImageDraw.Draw(base)
+    banner(d)
+    letterhead(d, "Synthetic Ocean Lines", "Fictional carrier  \u00b7  port to port")
+    return base
 
 
 def scanify(im, seed, angle):
@@ -166,9 +187,9 @@ def scanify(im, seed, angle):
     yy, xx = np.mgrid[0:H, 0:W]
     v = 1 - 0.10 * (((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 2)) ** 2)
     a *= v[..., None]
-    for _ in range(140):
+    for _ in range(70):
         y, x = r.integers(0, H), r.integers(0, W)
-        a[max(0, y - 1):y + 2, max(0, x - 1):x + 2] *= 0.45
+        a[max(0, y - 1):y + 2, max(0, x - 1):x + 2] *= 0.6
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 

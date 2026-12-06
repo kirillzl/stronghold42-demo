@@ -432,7 +432,7 @@ class SimplePageTests(unittest.TestCase):
 
     def test_story_and_buttons(self):
         for needle in ("EUR 250,000", "Watch Grok read the documents", "Try to trick the AI", "You decide",
-                       "If nobody decides, the money stays on hold", "How it works (for engineers)", 'href="/classic.html"',
+                       "If nobody decides, the payment stays on hold", "How it works (for engineers)", 'href="/classic.html"',
                        "&trick=1", 'aria-live="polite"', "prefers-reduced-motion", 'lang="en-GB"'):
             self.assertIn(needle, self.html)
 

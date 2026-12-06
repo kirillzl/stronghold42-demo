@@ -104,7 +104,7 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}.seg button,.seg label{font:500 13px var(--mono);padding:9px 12px;border:1px solid var(--line2);border-radius:8px;background:transparent;color:var(--mute);cursor:pointer}
 .seg button[aria-pressed=true]{border-color:var(--teal);color:var(--text);background:#122020}.seg label:focus-within{outline:2px solid var(--teal);outline-offset:3px}
 .scans{display:grid;grid-template-columns:1fr 1fr;gap:14px}.scans figure{margin:0}.scans figcaption{font:12px var(--mono);color:var(--dim);margin-top:6px}
-.scanbox{position:relative;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#e9e6de;aspect-ratio:1240/1754;max-height:520px}
+.scanbox{position:relative;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#e9e6de;aspect-ratio:1240/1480;max-height:520px}
 .scanbox img{width:100%;height:100%;object-fit:contain;display:block}.scanbox svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .scanbox polygon{fill:rgba(46,160,90,.16);stroke:#1f8a4c;stroke-width:.0025}.scanbox polygon.sel{fill:rgba(255,196,0,.28);stroke:#b07800;stroke-width:.004}
 .prog{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font:13px/1.5 var(--mono);color:var(--dim)}.prog li.ok{color:var(--green)}.prog li.run{color:var(--teal)}.prog li.bad{color:#ffb3a3}.prog li.warn{color:var(--amber)}
@@ -197,8 +197,8 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
       <label>Upload your own image<input type="file" id="up" accept="image/png,image/jpeg,image/webp" class="sr"></label>
     </div>
     <div class="scans" id="scans">
-      <figure><div class="scanbox"><img id="img-contract" src="/scans/SC-PORT.jpg" alt="Synthetic scanned sales contract: ship from Rotterdam" width="1240" height="1754"><svg id="ov-contract" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg></div><figcaption><span id="cap-contract">Sales contract (synthetic scan)</span> · <a id="full-contract" href="/scans/SC-PORT.jpg" target="_blank" rel="noopener">full size</a></figcaption></figure>
-      <figure id="fig-bl"><div class="scanbox"><img id="img-bl" src="/scans/BL-PORT.jpg" alt="Synthetic scanned bill of lading: port of loading Antwerp" width="1240" height="1754"><svg id="ov-bl" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg></div><figcaption><span id="cap-bl">Shipping document / bill of lading (synthetic scan)</span> · <a id="full-bl" href="/scans/BL-PORT.jpg" target="_blank" rel="noopener">full size</a></figcaption></figure>
+      <figure><div class="scanbox"><img id="img-contract" src="/scans/SC-PORT.jpg" alt="Synthetic scanned sales contract: ship from Rotterdam" width="1240" height="1480"><svg id="ov-contract" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg></div><figcaption><span id="cap-contract">Sales contract (synthetic scan)</span> · <a id="full-contract" href="/scans/SC-PORT.jpg" target="_blank" rel="noopener">full size</a></figcaption></figure>
+      <figure id="fig-bl"><div class="scanbox"><img id="img-bl" src="/scans/BL-PORT.jpg" alt="Synthetic scanned bill of lading: port of loading Antwerp" width="1240" height="1480"><svg id="ov-bl" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg></div><figcaption><span id="cap-bl">Shipping document / bill of lading (synthetic scan)</span> · <a id="full-bl" href="/scans/BL-PORT.jpg" target="_blank" rel="noopener">full size</a></figcaption></figure>
     </div>
     <div class="actions">
       <button class="btn go" id="vrun" type="button" aria-describedby="vstatus">▶ Read the scans with Grok</button>

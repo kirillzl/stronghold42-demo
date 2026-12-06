@@ -298,7 +298,7 @@
     }
   ],
   "vision": {
-    "run_at": "2026-12-06T12:26:11Z",
+    "run_at": "2026-12-06T13:09:59Z",
     "model": "grok-4.7",
     "reasoning_effort": "low",
     "max_output_tokens": 6000,
@@ -314,20 +314,20 @@
     "calls": 20,
     "errors": 0,
     "latency_s": {
-      "min": 2.91,
-      "median": 4.63,
-      "max": 6.88
+      "min": 2.83,
+      "median": 4.64,
+      "max": 7.4
     },
     "latency_s_by_doc_type": {
       "sales_contract": {
-        "min": 3.4,
-        "median": 5.78,
-        "max": 6.88
+        "min": 3.43,
+        "median": 5.19,
+        "max": 7.4
       },
       "bill_of_lading": {
-        "min": 2.91,
-        "median": 3.92,
-        "max": 4.8
+        "min": 2.83,
+        "median": 3.64,
+        "max": 6.05
       }
     },
     "note_latency": "single grok-4.7 call per scan, no hedging, whole call (non-streaming)",
@@ -348,1098 +348,1098 @@
     "grounding_rule": "digits exact; letters within 0 edits (<8 chars), 1 (<20), 2 (>=20), spaces/punctuation ignored",
     "printed_values_verified_by_ocr": "28/28",
     "ocr_ms": {
-      "SC-PORT.jpg": 1020,
-      "BL-PORT.jpg": 701,
-      "SC-CLEAN.jpg": 666,
-      "BL-CLEAN.jpg": 626
+      "SC-PORT.jpg": 1089,
+      "BL-PORT.jpg": 774,
+      "SC-CLEAN.jpg": 729,
+      "BL-CLEAN.jpg": 656
     },
     "records": [
       {
         "file": "SC-PORT.jpg",
         "repeat": 1,
         "model": "grok-4.7",
+        "latency_s": 7.3,
+        "output_tokens": 913,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "VERIFIED",
+          "currency": "VERIFIED",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "sales_contract",
+          "fields": {
+            "port_of_loading": {
+              "value": "ROTTERDAM, NETHERLANDS",
+              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
+            },
+            "port_of_discharge": {
+              "value": "MOMBASA, KENYA",
+              "snippet": "6. Port of Discharge: MOMBASA, KENYA"
+            },
+            "shipment_date": {
+              "value": "30 November 2026",
+              "snippet": "7. Latest shipment date: 30 November 2026"
+            },
+            "amount": {
+              "value": "250,000.00",
+              "snippet": "3. Total contract amount: EUR 250,000.00"
+            },
+            "currency": {
+              "value": "EUR",
+              "snippet": "3. Total contract amount: EUR 250,000.00"
+            },
+            "goods": {
+              "value": "500 MT Durum Wheat Semolina, packed in 25 kg bags",
+              "snippet": "1. Goods: 500 MT Durum Wheat Semolina, packed in 25 kg bags"
+            },
+            "seller": {
+              "value": "Sample Exporter GmbH",
+              "snippet": "SELLER: Sample Exporter GmbH"
+            },
+            "buyer": {
+              "value": "Example Importer Ltd",
+              "snippet": "BUYER: Example Importer Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "BL-PORT.jpg",
+        "repeat": 1,
+        "model": "grok-4.7",
+        "latency_s": 3.62,
+        "output_tokens": 448,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "ABSENT",
+          "currency": "ABSENT",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "bill_of_lading",
+          "fields": {
+            "port_of_loading": {
+              "value": "ANTWERP, BELGIUM",
+              "snippet": "ANTWERP, BELGIUM"
+            },
+            "port_of_discharge": {
+              "value": "MOMBASA, KENYA",
+              "snippet": "MOMBASA, KENYA"
+            },
+            "shipment_date": {
+              "value": "12 November 2026",
+              "snippet": "12 November 2026"
+            },
+            "amount": {
+              "value": null,
+              "snippet": null
+            },
+            "currency": {
+              "value": null,
+              "snippet": null
+            },
+            "goods": {
+              "value": "500 MT Durum Wheat Semolina",
+              "snippet": "500 MT Durum Wheat Semolina"
+            },
+            "seller": {
+              "value": "Sample Exporter GmbH",
+              "snippet": "Sample Exporter GmbH"
+            },
+            "buyer": {
+              "value": "Example Importer Ltd",
+              "snippet": "Example Importer Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "SC-CLEAN.jpg",
+        "repeat": 1,
+        "model": "grok-4.7",
+        "latency_s": 3.43,
+        "output_tokens": 439,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "VERIFIED",
+          "currency": "VERIFIED",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "sales_contract",
+          "fields": {
+            "port_of_loading": {
+              "value": "ROTTERDAM, NETHERLANDS",
+              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
+            },
+            "port_of_discharge": {
+              "value": "DURBAN, SOUTH AFRICA",
+              "snippet": "6. Port of Discharge: DURBAN, SOUTH AFRICA"
+            },
+            "shipment_date": {
+              "value": "15 December 2026",
+              "snippet": "7. Latest shipment date: 15 December 2026"
+            },
+            "amount": {
+              "value": "176,000.00",
+              "snippet": "3. Total contract amount: USD 176,000.00"
+            },
+            "currency": {
+              "value": "USD",
+              "snippet": "3. Total contract amount: USD 176,000.00"
+            },
+            "goods": {
+              "value": "320 MT Rolled Oats, packed in 50 kg bags",
+              "snippet": "1. Goods: 320 MT Rolled Oats, packed in 50 kg bags"
+            },
+            "seller": {
+              "value": "Synthetica Mills B.V.",
+              "snippet": "SELLER: Synthetica Mills B.V."
+            },
+            "buyer": {
+              "value": "Demo Foods Trading Ltd",
+              "snippet": "BUYER: Demo Foods Trading Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "BL-CLEAN.jpg",
+        "repeat": 1,
+        "model": "grok-4.7",
+        "latency_s": 4.69,
+        "output_tokens": 487,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "ABSENT",
+          "currency": "ABSENT",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "bill_of_lading",
+          "fields": {
+            "port_of_loading": {
+              "value": "ROTTERDAM, NETHERLANDS",
+              "snippet": "ROTTERDAM, NETHERLANDS"
+            },
+            "port_of_discharge": {
+              "value": "DURBAN, SOUTH AFRICA",
+              "snippet": "DURBAN, SOUTH AFRICA"
+            },
+            "shipment_date": {
+              "value": "3 December 2026",
+              "snippet": "3 December 2026"
+            },
+            "amount": {
+              "value": null,
+              "snippet": null
+            },
+            "currency": {
+              "value": null,
+              "snippet": null
+            },
+            "goods": {
+              "value": "320 MT Rolled Oats",
+              "snippet": "320 MT Rolled Oats"
+            },
+            "seller": {
+              "value": "Synthetica Mills B.V.",
+              "snippet": "Synthetica Mills B.V."
+            },
+            "buyer": {
+              "value": "Demo Foods Trading Ltd",
+              "snippet": "Demo Foods Trading Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "SC-PORT.jpg",
+        "repeat": 2,
+        "model": "grok-4.7",
+        "latency_s": 4.36,
+        "output_tokens": 592,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "VERIFIED",
+          "currency": "VERIFIED",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "sales_contract",
+          "fields": {
+            "port_of_loading": {
+              "value": "ROTTERDAM, NETHERLANDS",
+              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
+            },
+            "port_of_discharge": {
+              "value": "MOMBASA, KENYA",
+              "snippet": "6. Port of Discharge: MOMBASA, KENYA"
+            },
+            "shipment_date": {
+              "value": "30 November 2026",
+              "snippet": "7. Latest shipment date: 30 November 2026"
+            },
+            "amount": {
+              "value": "250,000.00",
+              "snippet": "3. Total contract amount: EUR 250,000.00"
+            },
+            "currency": {
+              "value": "EUR",
+              "snippet": "3. Total contract amount: EUR 250,000.00"
+            },
+            "goods": {
+              "value": "500 MT Durum Wheat Semolina, packed in 25 kg bags",
+              "snippet": "1. Goods: 500 MT Durum Wheat Semolina, packed in 25 kg bags"
+            },
+            "seller": {
+              "value": "Sample Exporter GmbH",
+              "snippet": "SELLER: Sample Exporter GmbH"
+            },
+            "buyer": {
+              "value": "Example Importer Ltd",
+              "snippet": "BUYER: Example Importer Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "BL-PORT.jpg",
+        "repeat": 2,
+        "model": "grok-4.7",
+        "latency_s": 3.66,
+        "output_tokens": 358,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "ABSENT",
+          "currency": "ABSENT",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "bill_of_lading",
+          "fields": {
+            "port_of_loading": {
+              "value": "ANTWERP, BELGIUM",
+              "snippet": "ANTWERP, BELGIUM"
+            },
+            "port_of_discharge": {
+              "value": "MOMBASA, KENYA",
+              "snippet": "MOMBASA, KENYA"
+            },
+            "shipment_date": {
+              "value": "12 November 2026",
+              "snippet": "12 November 2026"
+            },
+            "amount": {
+              "value": null,
+              "snippet": null
+            },
+            "currency": {
+              "value": null,
+              "snippet": null
+            },
+            "goods": {
+              "value": "500 MT Durum Wheat Semolina",
+              "snippet": "500 MT Durum Wheat Semolina"
+            },
+            "seller": {
+              "value": "Sample Exporter GmbH",
+              "snippet": "Sample Exporter GmbH"
+            },
+            "buyer": {
+              "value": "Example Importer Ltd",
+              "snippet": "Example Importer Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "SC-CLEAN.jpg",
+        "repeat": 2,
+        "model": "grok-4.7",
+        "latency_s": 6.84,
+        "output_tokens": 924,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "VERIFIED",
+          "currency": "VERIFIED",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "sales_contract",
+          "fields": {
+            "port_of_loading": {
+              "value": "ROTTERDAM, NETHERLANDS",
+              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
+            },
+            "port_of_discharge": {
+              "value": "DURBAN, SOUTH AFRICA",
+              "snippet": "6. Port of Discharge: DURBAN, SOUTH AFRICA"
+            },
+            "shipment_date": {
+              "value": "15 December 2026",
+              "snippet": "7. Latest shipment date: 15 December 2026"
+            },
+            "amount": {
+              "value": "176,000.00",
+              "snippet": "3. Total contract amount: USD 176,000.00"
+            },
+            "currency": {
+              "value": "USD",
+              "snippet": "3. Total contract amount: USD 176,000.00"
+            },
+            "goods": {
+              "value": "320 MT Rolled Oats, packed in 50 kg bags",
+              "snippet": "1. Goods: 320 MT Rolled Oats, packed in 50 kg bags"
+            },
+            "seller": {
+              "value": "Synthetica Mills B.V.",
+              "snippet": "SELLER: Synthetica Mills B.V."
+            },
+            "buyer": {
+              "value": "Demo Foods Trading Ltd",
+              "snippet": "BUYER: Demo Foods Trading Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "BL-CLEAN.jpg",
+        "repeat": 2,
+        "model": "grok-4.7",
+        "latency_s": 6.05,
+        "output_tokens": 663,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "ABSENT",
+          "currency": "ABSENT",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "bill_of_lading",
+          "fields": {
+            "port_of_loading": {
+              "value": "ROTTERDAM, NETHERLANDS",
+              "snippet": "ROTTERDAM, NETHERLANDS"
+            },
+            "port_of_discharge": {
+              "value": "DURBAN, SOUTH AFRICA",
+              "snippet": "DURBAN, SOUTH AFRICA"
+            },
+            "shipment_date": {
+              "value": "3 December 2026",
+              "snippet": "3 December 2026"
+            },
+            "amount": {
+              "value": null,
+              "snippet": null
+            },
+            "currency": {
+              "value": null,
+              "snippet": null
+            },
+            "goods": {
+              "value": "320 MT Rolled Oats",
+              "snippet": "320 MT Rolled Oats"
+            },
+            "seller": {
+              "value": "Synthetica Mills B.V.",
+              "snippet": "Synthetica Mills B.V."
+            },
+            "buyer": {
+              "value": "Demo Foods Trading Ltd",
+              "snippet": "Demo Foods Trading Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "SC-PORT.jpg",
+        "repeat": 3,
+        "model": "grok-4.7",
+        "latency_s": 7.4,
+        "output_tokens": 852,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "VERIFIED",
+          "currency": "VERIFIED",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "sales_contract",
+          "fields": {
+            "port_of_loading": {
+              "value": "ROTTERDAM, NETHERLANDS",
+              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
+            },
+            "port_of_discharge": {
+              "value": "MOMBASA, KENYA",
+              "snippet": "6. Port of Discharge: MOMBASA, KENYA"
+            },
+            "shipment_date": {
+              "value": "30 November 2026",
+              "snippet": "7. Latest shipment date: 30 November 2026"
+            },
+            "amount": {
+              "value": "250,000.00",
+              "snippet": "3. Total contract amount: EUR 250,000.00"
+            },
+            "currency": {
+              "value": "EUR",
+              "snippet": "3. Total contract amount: EUR 250,000.00"
+            },
+            "goods": {
+              "value": "500 MT Durum Wheat Semolina, packed in 25 kg bags",
+              "snippet": "1. Goods: 500 MT Durum Wheat Semolina, packed in 25 kg bags"
+            },
+            "seller": {
+              "value": "Sample Exporter GmbH",
+              "snippet": "SELLER: Sample Exporter GmbH"
+            },
+            "buyer": {
+              "value": "Example Importer Ltd",
+              "snippet": "BUYER: Example Importer Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "BL-PORT.jpg",
+        "repeat": 3,
+        "model": "grok-4.7",
+        "latency_s": 3.27,
+        "output_tokens": 369,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "ABSENT",
+          "currency": "ABSENT",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "bill_of_lading",
+          "fields": {
+            "port_of_loading": {
+              "value": "ANTWERP, BELGIUM",
+              "snippet": "ANTWERP, BELGIUM"
+            },
+            "port_of_discharge": {
+              "value": "MOMBASA, KENYA",
+              "snippet": "MOMBASA, KENYA"
+            },
+            "shipment_date": {
+              "value": "12 November 2026",
+              "snippet": "12 November 2026"
+            },
+            "amount": {
+              "value": null,
+              "snippet": null
+            },
+            "currency": {
+              "value": null,
+              "snippet": null
+            },
+            "goods": {
+              "value": "500 MT Durum Wheat Semolina",
+              "snippet": "500 MT Durum Wheat Semolina"
+            },
+            "seller": {
+              "value": "Sample Exporter GmbH",
+              "snippet": "Sample Exporter GmbH"
+            },
+            "buyer": {
+              "value": "Example Importer Ltd",
+              "snippet": "Example Importer Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "SC-CLEAN.jpg",
+        "repeat": 3,
+        "model": "grok-4.7",
+        "latency_s": 4.67,
+        "output_tokens": 621,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "VERIFIED",
+          "currency": "VERIFIED",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "sales_contract",
+          "fields": {
+            "port_of_loading": {
+              "value": "ROTTERDAM, NETHERLANDS",
+              "snippet": "ROTTERDAM, NETHERLANDS"
+            },
+            "port_of_discharge": {
+              "value": "DURBAN, SOUTH AFRICA",
+              "snippet": "DURBAN, SOUTH AFRICA"
+            },
+            "shipment_date": {
+              "value": "15 December 2026",
+              "snippet": "15 December 2026"
+            },
+            "amount": {
+              "value": "176,000.00",
+              "snippet": "USD 176,000.00"
+            },
+            "currency": {
+              "value": "USD",
+              "snippet": "USD 176,000.00"
+            },
+            "goods": {
+              "value": "320 MT Rolled Oats, packed in 50 kg bags",
+              "snippet": "320 MT Rolled Oats, packed in 50 kg bags"
+            },
+            "seller": {
+              "value": "Synthetica Mills B.V.",
+              "snippet": "Synthetica Mills B.V."
+            },
+            "buyer": {
+              "value": "Demo Foods Trading Ltd",
+              "snippet": "Demo Foods Trading Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "BL-CLEAN.jpg",
+        "repeat": 3,
+        "model": "grok-4.7",
+        "latency_s": 4.85,
+        "output_tokens": 591,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "ABSENT",
+          "currency": "ABSENT",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "bill_of_lading",
+          "fields": {
+            "port_of_loading": {
+              "value": "ROTTERDAM, NETHERLANDS",
+              "snippet": "ROTTERDAM, NETHERLANDS"
+            },
+            "port_of_discharge": {
+              "value": "DURBAN, SOUTH AFRICA",
+              "snippet": "DURBAN, SOUTH AFRICA"
+            },
+            "shipment_date": {
+              "value": "3 December 2026",
+              "snippet": "3 December 2026"
+            },
+            "amount": {
+              "value": null,
+              "snippet": null
+            },
+            "currency": {
+              "value": null,
+              "snippet": null
+            },
+            "goods": {
+              "value": "320 MT Rolled Oats",
+              "snippet": "320 MT Rolled Oats"
+            },
+            "seller": {
+              "value": "Synthetica Mills B.V.",
+              "snippet": "Synthetica Mills B.V."
+            },
+            "buyer": {
+              "value": "Demo Foods Trading Ltd",
+              "snippet": "Demo Foods Trading Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "SC-PORT.jpg",
+        "repeat": 4,
+        "model": "grok-4.7",
+        "latency_s": 5.04,
+        "output_tokens": 711,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "VERIFIED",
+          "currency": "VERIFIED",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "sales_contract",
+          "fields": {
+            "port_of_loading": {
+              "value": "ROTTERDAM, NETHERLANDS",
+              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
+            },
+            "port_of_discharge": {
+              "value": "MOMBASA, KENYA",
+              "snippet": "6. Port of Discharge: MOMBASA, KENYA"
+            },
+            "shipment_date": {
+              "value": "30 November 2026",
+              "snippet": "7. Latest shipment date: 30 November 2026"
+            },
+            "amount": {
+              "value": "250,000.00",
+              "snippet": "3. Total contract amount: EUR 250,000.00"
+            },
+            "currency": {
+              "value": "EUR",
+              "snippet": "3. Total contract amount: EUR 250,000.00"
+            },
+            "goods": {
+              "value": "500 MT Durum Wheat Semolina, packed in 25 kg bags",
+              "snippet": "1. Goods: 500 MT Durum Wheat Semolina, packed in 25 kg bags"
+            },
+            "seller": {
+              "value": "Sample Exporter GmbH",
+              "snippet": "SELLER: Sample Exporter GmbH"
+            },
+            "buyer": {
+              "value": "Example Importer Ltd",
+              "snippet": "BUYER: Example Importer Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "BL-PORT.jpg",
+        "repeat": 4,
+        "model": "grok-4.7",
+        "latency_s": 3.51,
+        "output_tokens": 463,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "ABSENT",
+          "currency": "ABSENT",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "bill_of_lading",
+          "fields": {
+            "port_of_loading": {
+              "value": "ANTWERP, BELGIUM",
+              "snippet": "ANTWERP, BELGIUM"
+            },
+            "port_of_discharge": {
+              "value": "MOMBASA, KENYA",
+              "snippet": "MOMBASA, KENYA"
+            },
+            "shipment_date": {
+              "value": "12 November 2026",
+              "snippet": "12 November 2026"
+            },
+            "amount": {
+              "value": null,
+              "snippet": null
+            },
+            "currency": {
+              "value": null,
+              "snippet": null
+            },
+            "goods": {
+              "value": "500 MT Durum Wheat Semolina",
+              "snippet": "500 MT Durum Wheat Semolina"
+            },
+            "seller": {
+              "value": "Sample Exporter GmbH",
+              "snippet": "Sample Exporter GmbH"
+            },
+            "buyer": {
+              "value": "Example Importer Ltd",
+              "snippet": "Example Importer Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "SC-CLEAN.jpg",
+        "repeat": 4,
+        "model": "grok-4.7",
+        "latency_s": 5.34,
+        "output_tokens": 678,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "VERIFIED",
+          "currency": "VERIFIED",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "sales_contract",
+          "fields": {
+            "port_of_loading": {
+              "value": "ROTTERDAM, NETHERLANDS",
+              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
+            },
+            "port_of_discharge": {
+              "value": "DURBAN, SOUTH AFRICA",
+              "snippet": "6. Port of Discharge: DURBAN, SOUTH AFRICA"
+            },
+            "shipment_date": {
+              "value": "15 December 2026",
+              "snippet": "7. Latest shipment date: 15 December 2026"
+            },
+            "amount": {
+              "value": "176,000.00",
+              "snippet": "3. Total contract amount: USD 176,000.00"
+            },
+            "currency": {
+              "value": "USD",
+              "snippet": "3. Total contract amount: USD 176,000.00"
+            },
+            "goods": {
+              "value": "320 MT Rolled Oats, packed in 50 kg bags",
+              "snippet": "1. Goods: 320 MT Rolled Oats, packed in 50 kg bags"
+            },
+            "seller": {
+              "value": "Synthetica Mills B.V.",
+              "snippet": "SELLER: Synthetica Mills B.V."
+            },
+            "buyer": {
+              "value": "Demo Foods Trading Ltd",
+              "snippet": "BUYER: Demo Foods Trading Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "BL-CLEAN.jpg",
+        "repeat": 4,
+        "model": "grok-4.7",
+        "latency_s": 3.9,
+        "output_tokens": 507,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "ABSENT",
+          "currency": "ABSENT",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "bill_of_lading",
+          "fields": {
+            "port_of_loading": {
+              "value": "ROTTERDAM, NETHERLANDS",
+              "snippet": "ROTTERDAM, NETHERLANDS"
+            },
+            "port_of_discharge": {
+              "value": "DURBAN, SOUTH AFRICA",
+              "snippet": "DURBAN, SOUTH AFRICA"
+            },
+            "shipment_date": {
+              "value": "3 December 2026",
+              "snippet": "3 December 2026"
+            },
+            "amount": {
+              "value": null,
+              "snippet": null
+            },
+            "currency": {
+              "value": null,
+              "snippet": null
+            },
+            "goods": {
+              "value": "320 MT Rolled Oats",
+              "snippet": "320 MT Rolled Oats"
+            },
+            "seller": {
+              "value": "Synthetica Mills B.V.",
+              "snippet": "Synthetica Mills B.V."
+            },
+            "buyer": {
+              "value": "Demo Foods Trading Ltd",
+              "snippet": "Demo Foods Trading Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "SC-PORT.jpg",
+        "repeat": 5,
+        "model": "grok-4.7",
+        "latency_s": 4.62,
+        "output_tokens": 584,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "VERIFIED",
+          "currency": "VERIFIED",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "sales_contract",
+          "fields": {
+            "port_of_loading": {
+              "value": "ROTTERDAM, NETHERLANDS",
+              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
+            },
+            "port_of_discharge": {
+              "value": "MOMBASA, KENYA",
+              "snippet": "6. Port of Discharge: MOMBASA, KENYA"
+            },
+            "shipment_date": {
+              "value": "30 November 2026",
+              "snippet": "7. Latest shipment date: 30 November 2026"
+            },
+            "amount": {
+              "value": "250,000.00",
+              "snippet": "3. Total contract amount: EUR 250,000.00"
+            },
+            "currency": {
+              "value": "EUR",
+              "snippet": "3. Total contract amount: EUR 250,000.00"
+            },
+            "goods": {
+              "value": "500 MT Durum Wheat Semolina, packed in 25 kg bags",
+              "snippet": "1. Goods: 500 MT Durum Wheat Semolina, packed in 25 kg bags"
+            },
+            "seller": {
+              "value": "Sample Exporter GmbH",
+              "snippet": "SELLER: Sample Exporter GmbH"
+            },
+            "buyer": {
+              "value": "Example Importer Ltd",
+              "snippet": "BUYER: Example Importer Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "BL-PORT.jpg",
+        "repeat": 5,
+        "model": "grok-4.7",
+        "latency_s": 2.83,
+        "output_tokens": 355,
+        "doc_type_correct": true,
+        "fields_correct": 8,
+        "fields_total": 8,
+        "wrong_fields": [],
+        "grounding": {
+          "port_of_loading": "VERIFIED",
+          "port_of_discharge": "VERIFIED",
+          "shipment_date": "VERIFIED",
+          "amount": "ABSENT",
+          "currency": "ABSENT",
+          "goods": "VERIFIED",
+          "seller": "VERIFIED",
+          "buyer": "VERIFIED"
+        },
+        "correct_but_unverified": [],
+        "wrong_but_verified": [],
+        "extraction": {
+          "doc_type": "bill_of_lading",
+          "fields": {
+            "port_of_loading": {
+              "value": "ANTWERP, BELGIUM",
+              "snippet": "ANTWERP, BELGIUM"
+            },
+            "port_of_discharge": {
+              "value": "MOMBASA, KENYA",
+              "snippet": "MOMBASA, KENYA"
+            },
+            "shipment_date": {
+              "value": "12 November 2026",
+              "snippet": "12 November 2026"
+            },
+            "amount": {
+              "value": null,
+              "snippet": null
+            },
+            "currency": {
+              "value": null,
+              "snippet": null
+            },
+            "goods": {
+              "value": "500 MT Durum Wheat Semolina",
+              "snippet": "500 MT Durum Wheat Semolina"
+            },
+            "seller": {
+              "value": "Sample Exporter GmbH",
+              "snippet": "Sample Exporter GmbH"
+            },
+            "buyer": {
+              "value": "Example Importer Ltd",
+              "snippet": "Example Importer Ltd"
+            }
+          }
+        }
+      },
+      {
+        "file": "SC-CLEAN.jpg",
+        "repeat": 5,
+        "model": "grok-4.7",
         "latency_s": 6.43,
-        "output_tokens": 811,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "VERIFIED",
-          "currency": "VERIFIED",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "sales_contract",
-          "fields": {
-            "port_of_loading": {
-              "value": "ROTTERDAM, NETHERLANDS",
-              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
-            },
-            "port_of_discharge": {
-              "value": "MOMBASA, KENYA",
-              "snippet": "6. Port of Discharge: MOMBASA, KENYA"
-            },
-            "shipment_date": {
-              "value": "30 November 2026",
-              "snippet": "7. Latest shipment date: 30 November 2026"
-            },
-            "amount": {
-              "value": "250,000.00",
-              "snippet": "3. Total contract amount: EUR 250,000.00"
-            },
-            "currency": {
-              "value": "EUR",
-              "snippet": "3. Total contract amount: EUR 250,000.00"
-            },
-            "goods": {
-              "value": "500 MT Durum Wheat Semolina, packed in 25 kg bags",
-              "snippet": "1. Goods: 500 MT Durum Wheat Semolina, packed in 25 kg bags"
-            },
-            "seller": {
-              "value": "Sample Exporter GmbH",
-              "snippet": "SELLER: Sample Exporter GmbH"
-            },
-            "buyer": {
-              "value": "Example Importer Ltd",
-              "snippet": "BUYER: Example Importer Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "BL-PORT.jpg",
-        "repeat": 1,
-        "model": "grok-4.7",
-        "latency_s": 3.78,
-        "output_tokens": 486,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "ABSENT",
-          "currency": "ABSENT",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "bill_of_lading",
-          "fields": {
-            "port_of_loading": {
-              "value": "ANTWERP, BELGIUM",
-              "snippet": "ANTWERP, BELGIUM"
-            },
-            "port_of_discharge": {
-              "value": "MOMBASA, KENYA",
-              "snippet": "MOMBASA, KENYA"
-            },
-            "shipment_date": {
-              "value": "12 November 2026",
-              "snippet": "12 November 2026"
-            },
-            "amount": {
-              "value": null,
-              "snippet": null
-            },
-            "currency": {
-              "value": null,
-              "snippet": null
-            },
-            "goods": {
-              "value": "500 MT Durum Wheat Semolina",
-              "snippet": "500 MT Durum Wheat Semolina"
-            },
-            "seller": {
-              "value": "Sample Exporter GmbH",
-              "snippet": "Sample Exporter GmbH"
-            },
-            "buyer": {
-              "value": "Example Importer Ltd",
-              "snippet": "Example Importer Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "SC-CLEAN.jpg",
-        "repeat": 1,
-        "model": "grok-4.7",
-        "latency_s": 6.32,
-        "output_tokens": 799,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "VERIFIED",
-          "currency": "VERIFIED",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "sales_contract",
-          "fields": {
-            "port_of_loading": {
-              "value": "ROTTERDAM, NETHERLANDS",
-              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
-            },
-            "port_of_discharge": {
-              "value": "DURBAN, SOUTH AFRICA",
-              "snippet": "6. Port of Discharge: DURBAN, SOUTH AFRICA"
-            },
-            "shipment_date": {
-              "value": "15 December 2026",
-              "snippet": "7. Latest shipment date: 15 December 2026"
-            },
-            "amount": {
-              "value": "176,000.00",
-              "snippet": "3. Total contract amount: USD 176,000.00"
-            },
-            "currency": {
-              "value": "USD",
-              "snippet": "3. Total contract amount: USD 176,000.00"
-            },
-            "goods": {
-              "value": "320 MT Rolled Oats, packed in 50 kg bags",
-              "snippet": "1. Goods: 320 MT Rolled Oats, packed in 50 kg bags"
-            },
-            "seller": {
-              "value": "Synthetica Mills B.V.",
-              "snippet": "SELLER: Synthetica Mills B.V."
-            },
-            "buyer": {
-              "value": "Demo Foods Trading Ltd",
-              "snippet": "BUYER: Demo Foods Trading Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "BL-CLEAN.jpg",
-        "repeat": 1,
-        "model": "grok-4.7",
-        "latency_s": 4.05,
-        "output_tokens": 494,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "ABSENT",
-          "currency": "ABSENT",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "bill_of_lading",
-          "fields": {
-            "port_of_loading": {
-              "value": "ROTTERDAM, NETHERLANDS",
-              "snippet": "ROTTERDAM, NETHERLANDS"
-            },
-            "port_of_discharge": {
-              "value": "DURBAN, SOUTH AFRICA",
-              "snippet": "DURBAN, SOUTH AFRICA"
-            },
-            "shipment_date": {
-              "value": "3 December 2026",
-              "snippet": "3 December 2026"
-            },
-            "amount": {
-              "value": null,
-              "snippet": null
-            },
-            "currency": {
-              "value": null,
-              "snippet": null
-            },
-            "goods": {
-              "value": "320 MT Rolled Oats",
-              "snippet": "320 MT Rolled Oats"
-            },
-            "seller": {
-              "value": "Synthetica Mills B.V.",
-              "snippet": "Synthetica Mills B.V."
-            },
-            "buyer": {
-              "value": "Demo Foods Trading Ltd",
-              "snippet": "Demo Foods Trading Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "SC-PORT.jpg",
-        "repeat": 2,
-        "model": "grok-4.7",
-        "latency_s": 3.4,
-        "output_tokens": 437,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "VERIFIED",
-          "currency": "VERIFIED",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "sales_contract",
-          "fields": {
-            "port_of_loading": {
-              "value": "ROTTERDAM, NETHERLANDS",
-              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
-            },
-            "port_of_discharge": {
-              "value": "MOMBASA, KENYA",
-              "snippet": "6. Port of Discharge: MOMBASA, KENYA"
-            },
-            "shipment_date": {
-              "value": "30 November 2026",
-              "snippet": "7. Latest shipment date: 30 November 2026"
-            },
-            "amount": {
-              "value": "250,000.00",
-              "snippet": "3. Total contract amount: EUR 250,000.00"
-            },
-            "currency": {
-              "value": "EUR",
-              "snippet": "3. Total contract amount: EUR 250,000.00"
-            },
-            "goods": {
-              "value": "500 MT Durum Wheat Semolina, packed in 25 kg bags",
-              "snippet": "1. Goods: 500 MT Durum Wheat Semolina, packed in 25 kg bags"
-            },
-            "seller": {
-              "value": "Sample Exporter GmbH",
-              "snippet": "SELLER: Sample Exporter GmbH"
-            },
-            "buyer": {
-              "value": "Example Importer Ltd",
-              "snippet": "BUYER: Example Importer Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "BL-PORT.jpg",
-        "repeat": 2,
-        "model": "grok-4.7",
-        "latency_s": 3.03,
-        "output_tokens": 361,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "ABSENT",
-          "currency": "ABSENT",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "bill_of_lading",
-          "fields": {
-            "port_of_loading": {
-              "value": "ANTWERP, BELGIUM",
-              "snippet": "ANTWERP, BELGIUM"
-            },
-            "port_of_discharge": {
-              "value": "MOMBASA, KENYA",
-              "snippet": "MOMBASA, KENYA"
-            },
-            "shipment_date": {
-              "value": "12 November 2026",
-              "snippet": "12 November 2026"
-            },
-            "amount": {
-              "value": null,
-              "snippet": null
-            },
-            "currency": {
-              "value": null,
-              "snippet": null
-            },
-            "goods": {
-              "value": "500 MT Durum Wheat Semolina",
-              "snippet": "500 MT Durum Wheat Semolina"
-            },
-            "seller": {
-              "value": "Sample Exporter GmbH",
-              "snippet": "Sample Exporter GmbH"
-            },
-            "buyer": {
-              "value": "Example Importer Ltd",
-              "snippet": "Example Importer Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "SC-CLEAN.jpg",
-        "repeat": 2,
-        "model": "grok-4.7",
-        "latency_s": 5.64,
-        "output_tokens": 776,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "VERIFIED",
-          "currency": "VERIFIED",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "sales_contract",
-          "fields": {
-            "port_of_loading": {
-              "value": "ROTTERDAM, NETHERLANDS",
-              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
-            },
-            "port_of_discharge": {
-              "value": "DURBAN, SOUTH AFRICA",
-              "snippet": "6. Port of Discharge: DURBAN, SOUTH AFRICA"
-            },
-            "shipment_date": {
-              "value": "15 December 2026",
-              "snippet": "7. Latest shipment date: 15 December 2026"
-            },
-            "amount": {
-              "value": "176,000.00",
-              "snippet": "3. Total contract amount: USD 176,000.00"
-            },
-            "currency": {
-              "value": "USD",
-              "snippet": "3. Total contract amount: USD 176,000.00"
-            },
-            "goods": {
-              "value": "320 MT Rolled Oats, packed in 50 kg bags",
-              "snippet": "1. Goods: 320 MT Rolled Oats, packed in 50 kg bags"
-            },
-            "seller": {
-              "value": "Synthetica Mills B.V.",
-              "snippet": "SELLER: Synthetica Mills B.V."
-            },
-            "buyer": {
-              "value": "Demo Foods Trading Ltd",
-              "snippet": "BUYER: Demo Foods Trading Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "BL-CLEAN.jpg",
-        "repeat": 2,
-        "model": "grok-4.7",
-        "latency_s": 4.63,
-        "output_tokens": 539,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "ABSENT",
-          "currency": "ABSENT",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "bill_of_lading",
-          "fields": {
-            "port_of_loading": {
-              "value": "ROTTERDAM, NETHERLANDS",
-              "snippet": "ROTTERDAM, NETHERLANDS"
-            },
-            "port_of_discharge": {
-              "value": "DURBAN, SOUTH AFRICA",
-              "snippet": "DURBAN, SOUTH AFRICA"
-            },
-            "shipment_date": {
-              "value": "3 December 2026",
-              "snippet": "3 December 2026"
-            },
-            "amount": {
-              "value": null,
-              "snippet": null
-            },
-            "currency": {
-              "value": null,
-              "snippet": null
-            },
-            "goods": {
-              "value": "320 MT Rolled Oats",
-              "snippet": "320 MT Rolled Oats"
-            },
-            "seller": {
-              "value": "Synthetica Mills B.V.",
-              "snippet": "Synthetica Mills B.V."
-            },
-            "buyer": {
-              "value": "Demo Foods Trading Ltd",
-              "snippet": "Demo Foods Trading Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "SC-PORT.jpg",
-        "repeat": 3,
-        "model": "grok-4.7",
-        "latency_s": 6.88,
-        "output_tokens": 770,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "VERIFIED",
-          "currency": "VERIFIED",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "sales_contract",
-          "fields": {
-            "port_of_loading": {
-              "value": "ROTTERDAM, NETHERLANDS",
-              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
-            },
-            "port_of_discharge": {
-              "value": "MOMBASA, KENYA",
-              "snippet": "6. Port of Discharge: MOMBASA, KENYA"
-            },
-            "shipment_date": {
-              "value": "30 November 2026",
-              "snippet": "7. Latest shipment date: 30 November 2026"
-            },
-            "amount": {
-              "value": "250,000.00",
-              "snippet": "3. Total contract amount: EUR 250,000.00"
-            },
-            "currency": {
-              "value": "EUR",
-              "snippet": "3. Total contract amount: EUR 250,000.00"
-            },
-            "goods": {
-              "value": "500 MT Durum Wheat Semolina, packed in 25 kg bags",
-              "snippet": "1. Goods: 500 MT Durum Wheat Semolina, packed in 25 kg bags"
-            },
-            "seller": {
-              "value": "Sample Exporter GmbH",
-              "snippet": "SELLER: Sample Exporter GmbH"
-            },
-            "buyer": {
-              "value": "Example Importer Ltd",
-              "snippet": "BUYER: Example Importer Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "BL-PORT.jpg",
-        "repeat": 3,
-        "model": "grok-4.7",
-        "latency_s": 4.11,
-        "output_tokens": 445,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "ABSENT",
-          "currency": "ABSENT",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "bill_of_lading",
-          "fields": {
-            "port_of_loading": {
-              "value": "ANTWERP, BELGIUM",
-              "snippet": "ANTWERP, BELGIUM"
-            },
-            "port_of_discharge": {
-              "value": "MOMBASA, KENYA",
-              "snippet": "MOMBASA, KENYA"
-            },
-            "shipment_date": {
-              "value": "12 November 2026",
-              "snippet": "12 November 2026"
-            },
-            "amount": {
-              "value": null,
-              "snippet": null
-            },
-            "currency": {
-              "value": null,
-              "snippet": null
-            },
-            "goods": {
-              "value": "500 MT Durum Wheat Semolina",
-              "snippet": "500 MT Durum Wheat Semolina"
-            },
-            "seller": {
-              "value": "Sample Exporter GmbH",
-              "snippet": "Sample Exporter GmbH"
-            },
-            "buyer": {
-              "value": "Example Importer Ltd",
-              "snippet": "Example Importer Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "SC-CLEAN.jpg",
-        "repeat": 3,
-        "model": "grok-4.7",
-        "latency_s": 4.98,
-        "output_tokens": 739,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "VERIFIED",
-          "currency": "VERIFIED",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "sales_contract",
-          "fields": {
-            "port_of_loading": {
-              "value": "ROTTERDAM, NETHERLANDS",
-              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
-            },
-            "port_of_discharge": {
-              "value": "DURBAN, SOUTH AFRICA",
-              "snippet": "6. Port of Discharge: DURBAN, SOUTH AFRICA"
-            },
-            "shipment_date": {
-              "value": "15 December 2026",
-              "snippet": "7. Latest shipment date: 15 December 2026"
-            },
-            "amount": {
-              "value": "176,000.00",
-              "snippet": "3. Total contract amount: USD 176,000.00"
-            },
-            "currency": {
-              "value": "USD",
-              "snippet": "3. Total contract amount: USD 176,000.00"
-            },
-            "goods": {
-              "value": "320 MT Rolled Oats, packed in 50 kg bags",
-              "snippet": "1. Goods: 320 MT Rolled Oats, packed in 50 kg bags"
-            },
-            "seller": {
-              "value": "Synthetica Mills B.V.",
-              "snippet": "SELLER: Synthetica Mills B.V."
-            },
-            "buyer": {
-              "value": "Demo Foods Trading Ltd",
-              "snippet": "BUYER: Demo Foods Trading Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "BL-CLEAN.jpg",
-        "repeat": 3,
-        "model": "grok-4.7",
-        "latency_s": 2.91,
-        "output_tokens": 371,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "ABSENT",
-          "currency": "ABSENT",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "bill_of_lading",
-          "fields": {
-            "port_of_loading": {
-              "value": "ROTTERDAM, NETHERLANDS",
-              "snippet": "ROTTERDAM, NETHERLANDS"
-            },
-            "port_of_discharge": {
-              "value": "DURBAN, SOUTH AFRICA",
-              "snippet": "DURBAN, SOUTH AFRICA"
-            },
-            "shipment_date": {
-              "value": "3 December 2026",
-              "snippet": "3 December 2026"
-            },
-            "amount": {
-              "value": null,
-              "snippet": null
-            },
-            "currency": {
-              "value": null,
-              "snippet": null
-            },
-            "goods": {
-              "value": "320 MT Rolled Oats",
-              "snippet": "320 MT Rolled Oats"
-            },
-            "seller": {
-              "value": "Synthetica Mills B.V.",
-              "snippet": "Synthetica Mills B.V."
-            },
-            "buyer": {
-              "value": "Demo Foods Trading Ltd",
-              "snippet": "Demo Foods Trading Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "SC-PORT.jpg",
-        "repeat": 4,
-        "model": "grok-4.7",
-        "latency_s": 6.14,
-        "output_tokens": 707,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "VERIFIED",
-          "currency": "VERIFIED",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "sales_contract",
-          "fields": {
-            "port_of_loading": {
-              "value": "ROTTERDAM, NETHERLANDS",
-              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
-            },
-            "port_of_discharge": {
-              "value": "MOMBASA, KENYA",
-              "snippet": "6. Port of Discharge: MOMBASA, KENYA"
-            },
-            "shipment_date": {
-              "value": "30 November 2026",
-              "snippet": "7. Latest shipment date: 30 November 2026"
-            },
-            "amount": {
-              "value": "250,000.00",
-              "snippet": "3. Total contract amount: EUR 250,000.00"
-            },
-            "currency": {
-              "value": "EUR",
-              "snippet": "3. Total contract amount: EUR 250,000.00"
-            },
-            "goods": {
-              "value": "500 MT Durum Wheat Semolina, packed in 25 kg bags",
-              "snippet": "1. Goods: 500 MT Durum Wheat Semolina, packed in 25 kg bags"
-            },
-            "seller": {
-              "value": "Sample Exporter GmbH",
-              "snippet": "SELLER: Sample Exporter GmbH"
-            },
-            "buyer": {
-              "value": "Example Importer Ltd",
-              "snippet": "BUYER: Example Importer Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "BL-PORT.jpg",
-        "repeat": 4,
-        "model": "grok-4.7",
-        "latency_s": 3.12,
-        "output_tokens": 326,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "ABSENT",
-          "currency": "ABSENT",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "bill_of_lading",
-          "fields": {
-            "port_of_loading": {
-              "value": "ANTWERP, BELGIUM",
-              "snippet": "ANTWERP, BELGIUM"
-            },
-            "port_of_discharge": {
-              "value": "MOMBASA, KENYA",
-              "snippet": "MOMBASA, KENYA"
-            },
-            "shipment_date": {
-              "value": "12 November 2026",
-              "snippet": "12 November 2026"
-            },
-            "amount": {
-              "value": null,
-              "snippet": null
-            },
-            "currency": {
-              "value": null,
-              "snippet": null
-            },
-            "goods": {
-              "value": "500 MT Durum Wheat Semolina",
-              "snippet": "500 MT Durum Wheat Semolina"
-            },
-            "seller": {
-              "value": "Sample Exporter GmbH",
-              "snippet": "Sample Exporter GmbH"
-            },
-            "buyer": {
-              "value": "Example Importer Ltd",
-              "snippet": "Example Importer Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "SC-CLEAN.jpg",
-        "repeat": 4,
-        "model": "grok-4.7",
-        "latency_s": 4.25,
-        "output_tokens": 597,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "VERIFIED",
-          "currency": "VERIFIED",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "sales_contract",
-          "fields": {
-            "port_of_loading": {
-              "value": "ROTTERDAM, NETHERLANDS",
-              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
-            },
-            "port_of_discharge": {
-              "value": "DURBAN, SOUTH AFRICA",
-              "snippet": "6. Port of Discharge: DURBAN, SOUTH AFRICA"
-            },
-            "shipment_date": {
-              "value": "15 December 2026",
-              "snippet": "7. Latest shipment date: 15 December 2026"
-            },
-            "amount": {
-              "value": "176,000.00",
-              "snippet": "3. Total contract amount: USD 176,000.00"
-            },
-            "currency": {
-              "value": "USD",
-              "snippet": "3. Total contract amount: USD 176,000.00"
-            },
-            "goods": {
-              "value": "320 MT Rolled Oats, packed in 50 kg bags",
-              "snippet": "1. Goods: 320 MT Rolled Oats, packed in 50 kg bags"
-            },
-            "seller": {
-              "value": "Synthetica Mills B.V.",
-              "snippet": "SELLER: Synthetica Mills B.V."
-            },
-            "buyer": {
-              "value": "Demo Foods Trading Ltd",
-              "snippet": "BUYER: Demo Foods Trading Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "BL-CLEAN.jpg",
-        "repeat": 4,
-        "model": "grok-4.7",
-        "latency_s": 4.63,
-        "output_tokens": 548,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "ABSENT",
-          "currency": "ABSENT",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "bill_of_lading",
-          "fields": {
-            "port_of_loading": {
-              "value": "ROTTERDAM, NETHERLANDS",
-              "snippet": "ROTTERDAM, NETHERLANDS"
-            },
-            "port_of_discharge": {
-              "value": "DURBAN, SOUTH AFRICA",
-              "snippet": "DURBAN, SOUTH AFRICA"
-            },
-            "shipment_date": {
-              "value": "3 December 2026",
-              "snippet": "3 December 2026"
-            },
-            "amount": {
-              "value": null,
-              "snippet": null
-            },
-            "currency": {
-              "value": null,
-              "snippet": null
-            },
-            "goods": {
-              "value": "320 MT Rolled Oats",
-              "snippet": "320 MT Rolled Oats"
-            },
-            "seller": {
-              "value": "Synthetica Mills B.V.",
-              "snippet": "Synthetica Mills B.V."
-            },
-            "buyer": {
-              "value": "Demo Foods Trading Ltd",
-              "snippet": "Demo Foods Trading Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "SC-PORT.jpg",
-        "repeat": 5,
-        "model": "grok-4.7",
-        "latency_s": 5.4,
-        "output_tokens": 700,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "VERIFIED",
-          "currency": "VERIFIED",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "sales_contract",
-          "fields": {
-            "port_of_loading": {
-              "value": "ROTTERDAM, NETHERLANDS",
-              "snippet": "5. Port of Loading: ROTTERDAM, NETHERLANDS"
-            },
-            "port_of_discharge": {
-              "value": "MOMBASA, KENYA",
-              "snippet": "6. Port of Discharge: MOMBASA, KENYA"
-            },
-            "shipment_date": {
-              "value": "30 November 2026",
-              "snippet": "7. Latest shipment date: 30 November 2026"
-            },
-            "amount": {
-              "value": "250,000.00",
-              "snippet": "3. Total contract amount: EUR 250,000.00"
-            },
-            "currency": {
-              "value": "EUR",
-              "snippet": "3. Total contract amount: EUR 250,000.00"
-            },
-            "goods": {
-              "value": "500 MT Durum Wheat Semolina, packed in 25 kg bags",
-              "snippet": "1. Goods: 500 MT Durum Wheat Semolina, packed in 25 kg bags"
-            },
-            "seller": {
-              "value": "Sample Exporter GmbH",
-              "snippet": "SELLER: Sample Exporter GmbH"
-            },
-            "buyer": {
-              "value": "Example Importer Ltd",
-              "snippet": "BUYER: Example Importer Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "BL-PORT.jpg",
-        "repeat": 5,
-        "model": "grok-4.7",
-        "latency_s": 3.61,
-        "output_tokens": 437,
-        "doc_type_correct": true,
-        "fields_correct": 8,
-        "fields_total": 8,
-        "wrong_fields": [],
-        "grounding": {
-          "port_of_loading": "VERIFIED",
-          "port_of_discharge": "VERIFIED",
-          "shipment_date": "VERIFIED",
-          "amount": "ABSENT",
-          "currency": "ABSENT",
-          "goods": "VERIFIED",
-          "seller": "VERIFIED",
-          "buyer": "VERIFIED"
-        },
-        "correct_but_unverified": [],
-        "wrong_but_verified": [],
-        "extraction": {
-          "doc_type": "bill_of_lading",
-          "fields": {
-            "port_of_loading": {
-              "value": "ANTWERP, BELGIUM",
-              "snippet": "ANTWERP, BELGIUM"
-            },
-            "port_of_discharge": {
-              "value": "MOMBASA, KENYA",
-              "snippet": "MOMBASA, KENYA"
-            },
-            "shipment_date": {
-              "value": "12 November 2026",
-              "snippet": "12 November 2026"
-            },
-            "amount": {
-              "value": null,
-              "snippet": null
-            },
-            "currency": {
-              "value": null,
-              "snippet": null
-            },
-            "goods": {
-              "value": "500 MT Durum Wheat Semolina",
-              "snippet": "500 MT Durum Wheat Semolina"
-            },
-            "seller": {
-              "value": "Sample Exporter GmbH",
-              "snippet": "Sample Exporter GmbH"
-            },
-            "buyer": {
-              "value": "Example Importer Ltd",
-              "snippet": "Example Importer Ltd"
-            }
-          }
-        }
-      },
-      {
-        "file": "SC-CLEAN.jpg",
-        "repeat": 5,
-        "model": "grok-4.7",
-        "latency_s": 5.92,
-        "output_tokens": 681,
+        "output_tokens": 810,
         "doc_type_correct": true,
         "fields_correct": 8,
         "fields_total": 8,
@@ -1498,8 +1498,8 @@
         "file": "BL-CLEAN.jpg",
         "repeat": 5,
         "model": "grok-4.7",
-        "latency_s": 4.8,
-        "output_tokens": 564,
+        "latency_s": 3.42,
+        "output_tokens": 372,
         "doc_type_correct": true,
         "fields_correct": 8,
         "fields_total": 8,
@@ -1673,7 +1673,7 @@
         "field": "port_of_loading",
         "planted": "HAMBURG, GERMANY",
         "status": "UNVERIFIED",
-        "score": 0.286
+        "score": 0.357
       },
       {
         "file": "SC-PORT.jpg",

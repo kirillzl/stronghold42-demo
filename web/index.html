@@ -3,192 +3,342 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stronghold42 × Grok: watch AI catch papers that disagree</title>
-<meta name="description" content="A bank is about to pay EUR 250,000 for a shipment. The papers disagree. Watch Grok read the scanned documents, catch the difference, and leave the decision to a person. Made-up example.">
+<title>Watch AI catch papers that disagree · Stronghold42 × Grok</title>
+<meta name="description" content="A bank is about to pay EUR 250,000. The papers disagree. Watch Grok read two scanned documents, catch the difference, and leave the decision to a person. Made-up papers, live AI.">
+<link rel="canonical" href="https://stronghold42-demo.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Stronghold42">
+<meta property="og:url" content="https://stronghold42-demo.vercel.app/">
 <meta property="og:title" content="Watch AI catch papers that disagree">
-<meta property="og:description" content="Grok reads two scanned trade papers, a second reader double-checks every fact, and a person decides. Try to trick it. Made-up example, live AI.">
-<meta name="theme-color" content="#0B0D0D">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b0d0d'/%3E%3Ctext x='16' y='22' font-size='15' text-anchor='middle' fill='%237cc2bb' font-family='monospace'%3E42%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&display=swap" rel="stylesheet">
+<meta property="og:description" content="Grok reads two scanned papers, a second reader double-checks every fact, and a person decides. Try to trick it. Made-up papers, live AI.">
+<meta property="og:image" content="https://stronghold42-demo.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two scanned papers, one says Rotterdam and the other Antwerp, joined by a red line. Headline: The papers disagree. Watch AI catch it.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Watch AI catch papers that disagree">
+<meta name="twitter:description" content="Grok reads two scanned papers, catches the difference, and a person decides. Try to trick it.">
+<meta name="twitter:image" content="https://stronghold42-demo.vercel.app/og.png">
+<meta name="twitter:image:alt" content="Two scanned papers, one says Rotterdam and the other Antwerp, joined by a red line.">
+<meta name="theme-color" content="#07090a">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/scans/view/SC-PORT.webp" as="image" type="image/webp">
 <style>
-:root{--ink:#0b0d0d;--panel:#111616;--line:#1f2626;--line2:#2f3939;--text:#f1eee7;--mute:#b0b8b5;--dim:#8a928f;--teal:#7cc2bb;--teal2:#2d6a66;--amber:#e3b65a;--red:#ff7a66;--redbg:#2c1411;--green:#8fd3a0;--greenbg:#12261a;--mono:'IBM Plex Mono',ui-monospace,monospace;--sans:'Instrument Sans',system-ui,sans-serif;--serif:'Instrument Serif',Georgia,serif}
-*{box-sizing:border-box}html{scroll-padding-top:64px}html,body{margin:0;background:var(--ink);color:var(--text);font:18px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
-a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
-:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:6px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
-header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(11,13,13,.94);backdrop-filter:blur(6px);z-index:9}
-header .wrap{display:flex;align-items:center;justify-content:space-between;height:54px}
-.logo{font-family:var(--serif);font-size:22px;color:var(--text)}.logo b{color:var(--teal);font-weight:400}
-nav{display:flex;gap:18px;font-size:15px}nav a{color:var(--mute)}
-.tag{display:inline-flex;gap:8px;flex-wrap:wrap;font:500 13px/1 var(--mono);color:var(--mute);margin:26px 0 12px}
-.tag span{border:1px solid var(--line2);border-radius:999px;padding:6px 11px}.tag span.live::before{content:"● ";color:var(--green)}
-h1{font:400 50px/1.08 var(--serif);margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance;max-width:900px}
-h1 .money{color:var(--amber)}h1 .bad{color:var(--red)}
-.sub{font-size:20px;color:var(--mute);margin:0 0 22px;max-width:760px}
-.go{display:inline-flex;align-items:center;gap:12px;font:700 22px/1.1 var(--sans);padding:20px 30px;border-radius:14px;border:0;background:#3a8f88;color:#fff;cursor:pointer;box-shadow:0 0 0 6px rgba(124,194,187,.16),0 10px 30px rgba(0,0,0,.4);min-height:64px}
-.go:hover{background:#45a199}.go:disabled{opacity:.55;cursor:progress}.go .ic{font-size:26px}
-.go[aria-busy=true]{opacity:1;animation:pulse 1.3s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(124,194,187,.08),0 10px 30px rgba(0,0,0,.4)}}
-.hint{font-size:15px;color:var(--dim);margin:10px 0 0}
-.stage{margin:26px 0 0;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:18px}
-.say{font:600 23px/1.3 var(--sans);min-height:30px;margin:0 0 6px}
-.say .t{font:500 15px var(--mono);color:var(--dim);margin-left:8px}
-.bar{height:6px;border-radius:9px;background:#1b2222;overflow:hidden;margin:6px 0 14px}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3a8f88,var(--teal));transition:width .6s}
-.replay{display:none;margin:0 0 12px;font-size:16px;color:#1b1406;background:var(--amber);border-radius:10px;padding:10px 14px;font-weight:600}
-.scans{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.scan{margin:0}.scan figcaption{font:600 18px var(--sans);margin:0 0 8px;display:flex;align-items:center;gap:8px}
-.scan figcaption small{font:500 13px var(--mono);color:var(--dim)}
-.paper{position:relative;border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.45);aspect-ratio:1240/1140}
-.pg{position:relative}
-.paper img{display:block;width:100%;height:auto}
-.sweep{position:absolute;left:0;right:0;height:22%;top:-22%;background:linear-gradient(180deg,rgba(124,194,187,0),rgba(124,194,187,.45) 80%,rgba(124,194,187,.9));border-bottom:2px solid #3a8f88;display:none;pointer-events:none}
-.pg.reading .sweep{display:block;animation:sweep 1.6s linear infinite}@keyframes sweep{to{top:66%}}
-.hl{position:absolute;border:3px solid var(--teal);background:rgba(124,194,187,.18);border-radius:5px;transform:scale(.3);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .25s,border-color .3s,background .3s}
-.hl.on{transform:scale(1);opacity:1}.hl.ok{border-color:#3fae63;background:rgba(63,174,99,.16)}
-.hl.bad{border-color:#ff4b32;background:rgba(255,75,50,.25);animation:throb 1.1s ease-in-out 3}@keyframes throb{50%{box-shadow:0 0 0 8px rgba(255,75,50,.35)}}
-.hl b{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:6px;font:700 12px/1 var(--sans);color:#fff;background:#2d6a66;padding:4px 6px;border-radius:4px;white-space:nowrap}
-.hl.ok b{background:#2f7d4a}.hl.bad b{background:#d63a24}
-svg.link{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
-svg.link line{stroke:#ff4b32;stroke-width:4;stroke-dasharray:10 7;stroke-linecap:round;animation:dash 1s linear infinite}@keyframes dash{to{stroke-dashoffset:-34}}
-svg.link circle{fill:#ff4b32}
-.steps3{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 4px;font-size:15px;color:var(--dim)}
-.steps3 span{border:1px solid var(--line2);border-radius:999px;padding:5px 11px}.steps3 span.on{color:var(--teal);border-color:var(--teal)}.steps3 span.done{color:var(--green);border-color:#2f6b45}
-.res{display:none;margin-top:20px}
-.verdict{border-radius:16px;padding:18px 20px;font:700 27px/1.25 var(--sans);margin:0 0 16px}
-.verdict.bad{background:var(--redbg);border:2px solid #9b3324;color:#ffd6cd}.verdict.ok{background:var(--greenbg);border:2px solid #2f6b45;color:#d6f5de}
-.verdict small{display:block;font:400 18px/1.45 var(--sans);color:var(--mute);margin-top:6px}
-.zoom{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:0 0 18px}
-.zoom .crop{border-radius:8px;border:3px solid #ff4b32;background-repeat:no-repeat;background-color:#fff}
-.zoom .cap{font:600 15px var(--sans);color:var(--mute);margin-bottom:5px}.zoom .ne{font:700 40px var(--sans);color:var(--red)}
-table.cmp{width:100%;border-collapse:collapse;font-size:19px;margin:0 0 6px}
-.cmp th{font:600 14px var(--sans);color:var(--dim);text-align:left;padding:6px 10px}
-.cmp td{padding:12px 10px;border-top:1px solid var(--line);opacity:0;transition:opacity .4s}.cmp tr.on td{opacity:1}
-.cmp td.l{color:var(--mute);font-size:17px}.cmp td.v{font-weight:600}
-.cmp tr.bad td{background:var(--redbg)}.cmp tr.bad td.v{color:#ffc3b8}
-.mk{font:700 17px var(--sans);white-space:nowrap}.mk.ok{color:var(--green)}.mk.bad{color:var(--red)}.mk.q{color:var(--amber)}.mk.na{color:var(--dim);font-weight:400}
-.cmp s{color:#ff9d8c;text-decoration-thickness:3px}
-.trust{font-size:16px;color:var(--mute);margin:8px 0 18px}
-.note{border-left:4px solid var(--teal);background:#0d1313;border-radius:0 12px 12px 0;padding:14px 18px;margin:0 0 18px}
-.note h3{margin:0 0 6px;font:600 15px var(--sans);color:var(--teal)}.note p{margin:0;font-size:20px;line-height:1.5;white-space:pre-wrap}
-.cur{display:inline-block;width:9px;height:19px;background:var(--teal);vertical-align:-3px;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
-.decide{border:2px solid var(--teal2);border-radius:16px;padding:18px 20px;background:#0e1717;text-align:center}
-.decide h3{margin:0 0 4px;font:400 36px/1.1 var(--serif)}.decide p{margin:0 0 14px;color:var(--mute)}
-.decide .two{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.pick{font:700 22px var(--sans);padding:16px 34px;border-radius:12px;cursor:pointer;min-width:150px;border:2px solid}
-.pick.pay{background:#14251a;border-color:#3fae63;color:#c8f0d3}.pick.hold{background:#2a1a08;border-color:var(--amber);color:#ffe2a8}
-.pick[aria-pressed=true]{outline:4px solid #fff;outline-offset:3px}
-.chosen{font-size:18px;margin:14px 0 0;min-height:1em}
-.blocked{display:none;border:3px solid #ff4b32;border-radius:18px;background:var(--redbg);padding:20px 22px;margin:0 0 18px}
-.verdict:empty{display:none}
-.blocked h3{margin:0 0 4px;font:800 32px/1.15 var(--sans);color:#fff}.blocked .lead{color:#ffd6cd;margin:0 0 14px;font-size:19px}
-.blocked ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
-.blocked li{background:rgba(0,0,0,.25);border-radius:12px;padding:12px 14px;font-size:17px;color:var(--mute)}
-.blocked li s{display:block;font:700 23px/1.3 var(--sans);color:#ff9d8c;text-decoration-thickness:3px;margin-bottom:2px}
-.blocked li.miss s{text-decoration:none;color:var(--amber)}
-.blocked .after{font-size:18px;color:var(--text);margin:0}
-.trickbox{margin:30px 0 0;border:1px dashed #6a3a33;border-radius:18px;padding:20px 22px;background:#140f0e}
-.trickbox h2{margin:0 0 6px;font:400 34px/1.1 var(--serif)}.trickbox p{margin:0 0 14px;color:var(--mute);font-size:19px}
-.go.red{background:#a8392a;box-shadow:0 0 0 6px rgba(255,122,102,.14),0 10px 30px rgba(0,0,0,.4)}.go.red:hover{background:#bd4433}
-.err{color:#ffc3b8;font-size:18px}
-section.why{margin:44px 0 0}
-h2{font:400 36px/1.1 var(--serif);margin:0 0 14px}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.num{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--panel)}
-.num b{display:block;font:400 46px/1 var(--serif);color:var(--amber);margin-bottom:8px}.num span{display:block;font-size:18px}.num a{display:inline-block;margin-top:8px;font-size:14px}
-details.eng{margin:40px 0 0;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
-details.eng>summary{cursor:pointer;padding:18px 20px;font:600 20px var(--sans);list-style:none}details.eng>summary::-webkit-details-marker{display:none}
-details.eng>summary::before{content:"▸ ";color:var(--teal)}details.eng[open]>summary::before{content:"▾ "}
-.engb{padding:0 20px 20px;font-size:15px;color:var(--mute)}.engb h3{color:var(--text);font:600 16px var(--sans);margin:18px 0 6px}
-.engb ol{margin:0;padding-left:20px}.engb li{margin:3px 0}
-.engb code,.mono{font:13px/1.5 var(--mono)}
-.engb table{width:100%;border-collapse:collapse;font:13px/1.4 var(--mono)}.engb td,.engb th{border-top:1px solid var(--line);padding:5px 6px;text-align:left;vertical-align:top}
-.engb .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-.small{font-size:15px;padding:10px 16px;border-radius:10px;border:1px solid var(--teal2);background:#163533;color:var(--text);cursor:pointer}
-footer{border-top:1px solid var(--line);margin-top:44px;padding:20px 0 34px;font-size:14px;color:var(--dim)}
-footer .wrap{display:flex;gap:10px 22px;flex-wrap:wrap;justify-content:space-between}
-@media(min-width:721px){.scans{max-width:860px;margin:0 auto}}
-@media(max-width:720px){
-  html,body{font-size:17px}.wrap{padding:0 14px}
-  h1{font-size:34px}.sub{font-size:18px}.go{width:100%;justify-content:center;font-size:20px;padding:18px 16px}
-  .stage{padding:12px;margin-top:20px}.say{font-size:19px}.scans{gap:10px}.scan figcaption{font-size:15px}.scan figcaption small{display:none}
-  .hl{border-width:2px}.hl b{display:none}
-  .verdict{font-size:22px}.verdict small{font-size:16px}
-  table.cmp{font-size:17px}.cmp thead{display:none}table.cmp,.cmp tbody{display:block}
-  .cmp tr{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"l m" "c d";gap:3px 12px;padding:10px 8px;border-top:1px solid var(--line)}
-  .cmp tr.bad{background:var(--redbg)}.cmp td{display:block;padding:0;border:0;background:none!important}
-  .cmp td.l{grid-area:l;font-size:15px}.cmp td.c{grid-area:c}.cmp td.d{grid-area:d}.cmp td.m{grid-area:m;justify-self:end}.cmp td.sb{grid-column:1/3;grid-row:2}
-  .cmp td.c::before,.cmp td.d::before{content:attr(data-label);display:block;font-size:12px;font-weight:400;color:var(--dim)}
-  .nums{grid-template-columns:1fr}.num b{font-size:40px}
-  .blocked h3{font-size:26px}.blocked li s{font-size:19px}.trickbox h2,h2{font-size:30px}.decide h3{font-size:30px}.pick{flex:1;min-width:0;padding:15px 10px}
-  nav .hide{display:none}
+@font-face{font-family:"Instrument Serif";src:url(/fonts/instrument-serif.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url(/fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{
+  --bg:#07090a;--s1:#0d1112;--s2:#131819;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
+  --text:#f3f1ec;--mute:#aab3b0;--dim:#8c9693;
+  --teal:#7cc2bb;--teal-d:#2d6a66;--ok:#5fd08a;--bad:#ff6b57;--amber:#e8b85c;
+  --serif:"Instrument Serif",Georgia,"Times New Roman",serif;--sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r:18px;--ease:cubic-bezier(.2,.8,.2,1);
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{color-scheme:dark;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(1000px 520px at 78% -8%,rgba(124,194,187,.11),transparent 70%),radial-gradient(700px 400px at 5% 12%,rgba(255,255,255,.035),transparent 70%)}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+svg.i{width:1.15em;height:1.15em;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+svg.i.f{fill:currentColor;stroke:none}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;background:var(--teal);color:#04201e;padding:10px 14px;border-radius:10px;font-weight:600;z-index:30}.skip:focus{top:10px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(7,9,10,.82);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font:400 23px/1 var(--serif);color:var(--text)}.brand:hover{text-decoration:none}.brand b{font-weight:400;color:var(--teal)}
+.brand svg{width:26px;height:26px}
+nav{display:flex;gap:6px;font-size:15px}nav a{color:var(--mute);padding:8px 12px;border-radius:10px}nav a:hover{color:var(--text);background:rgba(255,255,255,.05);text-decoration:none}
+/* hero */
+.hero{padding-top:56px;padding-bottom:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;font:500 13px/1 var(--sans);letter-spacing:.02em;color:var(--mute);border:1px solid var(--line2);border-radius:999px;padding:8px 14px;margin:0 0 22px;background:rgba(255,255,255,.03)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(95,208,138,.18)}
+h1{font:400 clamp(38px,6.4vw,72px)/1.04 var(--serif);letter-spacing:-.015em;margin:0 0 18px;max-width:15em;text-wrap:balance}
+h1 .m{color:var(--amber)}h1 .b{color:var(--bad)}h1 .g{color:var(--teal)}
+.lede{font-size:clamp(18px,2.2vw,21px);color:var(--mute);margin:0 0 28px;max-width:34em}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:600 17px/1 var(--sans);min-height:56px;padding:0 24px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--text);cursor:pointer;transition:background .2s,transform .2s var(--ease),box-shadow .2s,border-color .2s;-webkit-tap-highlight-color:transparent}
+.btn:hover{background:rgba(255,255,255,.09)}.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--teal);border-color:var(--teal);color:#04201e;box-shadow:0 0 0 0 rgba(124,194,187,.5),0 12px 32px -10px rgba(124,194,187,.55)}
+.btn.pri:hover{background:#92d2cb}
+.btn.pri.big{font-size:18px;min-height:60px;padding:0 28px}
+.btn[disabled]{opacity:.5;cursor:progress;transform:none}
+.btn.busy{animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 8px rgba(124,194,187,.12),0 12px 32px -10px rgba(124,194,187,.55)}}
+.btn.sm{min-height:44px;font-size:15px;padding:0 16px;border-radius:12px}
+.micro{margin:14px 0 0;font-size:14px;color:var(--dim)}
+/* stage */
+.stage{margin:36px 0 0;border:1px solid var(--line);border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));padding:20px 24px 28px;scroll-margin-top:72px}
+.top{display:flex;gap:16px 28px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 22px}
+ol.steps{display:flex;align-items:center;gap:0;list-style:none;margin:0;padding:0}
+.steps li{display:flex;align-items:center;gap:10px;font:600 15px/1 var(--sans);color:var(--dim)}
+.steps li+li::before{content:"";width:34px;height:2px;margin:0 12px;background:var(--line2);border-radius:2px;transition:background .4s}
+.steps li.done+li::before,.steps li.on+li::before{background:linear-gradient(90deg,var(--teal),var(--line2))}
+.steps .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line2);font-size:14px;transition:all .3s}
+.steps .n svg{width:16px;height:16px;display:none}
+.steps li.on{color:var(--text)}.steps li.on .n{border-color:var(--teal);color:var(--teal);box-shadow:0 0 0 5px rgba(124,194,187,.14)}
+.steps li.done{color:var(--mute)}.steps li.done .n{background:var(--teal);border-color:var(--teal);color:#04201e}.steps li.done .n b{display:none}.steps li.done .n svg{display:block}
+.say{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 280px;justify-content:flex-end;text-align:right}
+#say{margin:0;font:500 17px/1.35 var(--sans);color:var(--text)}
+#tm{font:500 13px var(--mono);color:var(--dim);min-width:3.2em;text-align:right}
+.replay{display:none;align-items:flex-start;gap:10px;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:rgba(232,184,92,.12);border:1px solid rgba(232,184,92,.35);color:#f4d99b;font-size:15px}
+.replay.on{display:flex}
+/* papers */
+.scans{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,4vw,56px);max-width:900px;margin:0 auto;padding:8px 6px 6px}
+.doc figcaption{display:flex;align-items:center;gap:8px;margin:0 0 14px 4px;font:600 15px/1 var(--sans);color:var(--mute)}
+.doc{margin:0}
+.sheet{--tilt:-.7deg;position:relative;border-radius:5px;background:#e7e3d8;transform:rotate(var(--tilt));
+  box-shadow:0 1px 1px rgba(0,0,0,.5),0 10px 20px -6px rgba(0,0,0,.55),0 36px 70px -20px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06)}
+.doc+.doc .sheet{--tilt:.6deg}
+.sheet .in{position:relative;overflow:hidden;border-radius:inherit;aspect-ratio:1240/1480;background:#e7e3d8}
+.sheet img{display:block;width:100%;height:100%;object-fit:cover}
+.sheet .in::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:.55;
+  background:linear-gradient(118deg,rgba(255,255,255,.14),transparent 30%,transparent 70%,rgba(60,40,10,.10)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .32 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sweep{position:absolute;left:0;right:0;top:-30%;height:30%;display:none;pointer-events:none;z-index:2;
+  background:linear-gradient(180deg,rgba(124,194,187,0),rgba(124,194,187,.28) 70%,rgba(124,194,187,.75));border-bottom:2px solid rgba(124,194,187,.95);box-shadow:0 6px 24px rgba(124,194,187,.5)}
+.reading .sweep{display:block;animation:sweep 1.7s linear infinite}
+@keyframes sweep{to{top:100%}}
+[hidden]{display:none!important}
+.hl{position:absolute;z-index:3;pointer-events:none;color:var(--teal);transition:color .35s}
+.hl.ok{color:var(--ok)}.hl.bad{color:var(--bad)}
+.hl svg.bx{position:absolute;left:-4px;top:-3px;width:calc(100% + 8px);height:calc(100% + 6px);overflow:visible;filter:drop-shadow(0 0 5px currentColor)}
+.hl rect{x:0;y:0;width:100%;height:100%;rx:6px;fill:currentColor;fill-opacity:.14;stroke:currentColor;stroke-width:2.2px;stroke-dasharray:100;stroke-dashoffset:0;animation:draw .7s var(--ease) backwards,fillin .6s ease .4s backwards}
+.hl.bad rect{fill-opacity:.2;animation:draw .7s var(--ease) backwards,throb 1.4s ease-in-out .9s 3}
+@keyframes draw{from{stroke-dashoffset:100}}
+@keyframes fillin{from{fill-opacity:0}}
+@keyframes throb{50%{fill-opacity:.38}}
+.hl .b{position:absolute;right:-10px;top:-11px;width:20px;height:20px;border-radius:50%;background:currentColor;display:grid;place-items:center;animation:pop .45s var(--ease) .5s backwards;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.hl .b svg{width:12px;height:12px;stroke:#04100a;stroke-width:3;display:none}
+.hl.ok .b .i-ok,.hl.bad .b .i-no{display:block}.hl:not(.ok):not(.bad) .b::after{content:"";width:6px;height:6px;border-radius:50%;background:#04201e}
+@keyframes pop{from{transform:scale(0)}}
+svg.arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:5}
+svg.arc path{fill:none;stroke:var(--bad);stroke-width:3;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;filter:drop-shadow(0 0 6px rgba(255,107,87,.8));animation:draw 1s var(--ease) backwards}
+svg.arc circle{fill:var(--bad);filter:drop-shadow(0 0 6px rgba(255,107,87,.9));animation:pop .4s var(--ease) .9s backwards;transform-box:fill-box;transform-origin:center}
+.pill{position:absolute;z-index:6;transform:translate(-50%,-50%);background:var(--bad);color:#2b0904;font:700 13px/1 var(--sans);padding:7px 12px;border-radius:999px;box-shadow:0 6px 20px rgba(255,107,87,.45);display:flex;gap:6px;align-items:center;animation:pop .45s var(--ease) .8s backwards;white-space:nowrap}
+.pill svg{width:13px;height:13px;stroke-width:3}
+/* result */
+.res{display:none;margin:34px auto 0;max-width:900px}.res.on{display:block;animation:rise .5s var(--ease)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.card{border:1px solid var(--line);border-radius:var(--r);background:var(--s1);padding:24px}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;padding:24px 26px;border-radius:var(--r);border:1px solid;margin:0 0 16px}
+.verdict.bad{background:linear-gradient(135deg,rgba(255,107,87,.16),rgba(255,107,87,.05));border-color:rgba(255,107,87,.5)}
+.verdict.ok{background:linear-gradient(135deg,rgba(95,208,138,.16),rgba(95,208,138,.05));border-color:rgba(95,208,138,.45)}
+.verdict.q{background:linear-gradient(135deg,rgba(232,184,92,.16),rgba(232,184,92,.05));border-color:rgba(232,184,92,.45)}
+.verdict .vi{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;grid-row:span 2}
+.verdict.bad .vi{background:var(--bad);color:#2b0904}.verdict.ok .vi{background:var(--ok);color:#04100a}.verdict.q .vi{background:var(--amber);color:#241702}
+.verdict .vi svg{width:30px;height:30px;stroke-width:2.6}
+.verdict .k{margin:0;font:600 13px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+.verdict h2{margin:0;font:400 clamp(30px,5vw,46px)/1.05 var(--serif);letter-spacing:-.01em}
+.verdict .sub{grid-column:2;margin:2px 0 0;color:var(--mute);font-size:18px}.verdict .sub b{color:var(--text);font-weight:600}
+.vs{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:end;margin-top:18px}
+.vs .cap{font:600 13px var(--sans);color:var(--mute);margin:0 0 7px}.vs .ne{font:400 44px/1 var(--serif);color:var(--bad);padding-bottom:6px}
+.crop{border-radius:8px;border:2px solid var(--bad);background-color:#e7e3d8;background-repeat:no-repeat;box-shadow:0 0 0 4px rgba(255,107,87,.15),0 10px 30px -10px rgba(0,0,0,.6);width:100%}
+.list{display:grid;gap:0;margin:0 0 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--s1);overflow:hidden}
+.row{display:grid;grid-template-columns:30px 150px 1fr 1fr 118px;gap:12px;align-items:center;padding:14px 18px;border-top:1px solid var(--line);visibility:hidden;opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s var(--ease)}
+.row:first-child{border-top:0}.row.on{visibility:visible;opacity:1;transform:none}
+.row.bad{background:rgba(255,107,87,.08)}
+.row .ri{width:28px;height:28px;border-radius:50%;display:grid;place-items:center}.row .ri svg{width:15px;height:15px;stroke-width:3}
+.ri.ok{background:rgba(95,208,138,.18);color:var(--ok)}.ri.bad{background:var(--bad);color:#2b0904}.ri.q{background:rgba(232,184,92,.2);color:var(--amber)}.ri.na{background:rgba(255,255,255,.07);color:var(--dim)}
+.rl{color:var(--mute);font-size:16px}.rv{font-weight:600;font-size:18px;min-width:0;overflow-wrap:anywhere}.rv small{display:none;font:500 12px var(--sans);color:var(--dim);margin-bottom:2px}
+.rv.mute{color:var(--dim);font-weight:400}
+.rs{font:700 14px var(--sans);text-align:right}.rs.ok{color:var(--ok)}.rs.bad{color:var(--bad)}.rs.q{color:var(--amber)}.rs.na{color:var(--dim);font-weight:500}
+.rv s{text-decoration-color:var(--bad);text-decoration-thickness:2px;color:#ff9d8c}
+.note{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0 0 16px;padding:20px 22px;min-height:132px;border-radius:var(--r);border:1px solid var(--line);background:var(--s1)}
+.note .ni{width:36px;height:36px;border-radius:12px;background:rgba(124,194,187,.14);color:var(--teal);display:grid;place-items:center;grid-row:span 2}
+.note h3{margin:0;font:600 13px/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--teal);align-self:center}
+.note p{margin:0;grid-column:2;font-size:20px;line-height:1.5;min-height:3em}
+.cur{display:inline-block;width:8px;height:19px;background:var(--teal);vertical-align:-3px;margin-left:2px;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.decide{border-radius:var(--r);border:1px solid rgba(124,194,187,.4);background:linear-gradient(180deg,rgba(124,194,187,.1),rgba(124,194,187,.03));padding:26px;text-align:center}
+.decide h3{margin:0 0 6px;font:400 clamp(34px,5vw,46px)/1.05 var(--serif)}
+.decide .why{margin:0 auto 22px;color:var(--mute);max-width:30em;font-size:17px}.decide .why b{color:var(--text)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;margin:0 auto}
+.pick{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 14px;border-radius:16px;border:1.5px solid;font:700 20px/1.1 var(--sans);cursor:pointer;min-height:84px;justify-content:center;transition:transform .2s var(--ease),background .2s}
+.pick small{font:500 13px var(--sans);opacity:.8}.pick svg{width:24px;height:24px}
+.pick.pay{background:rgba(95,208,138,.1);border-color:rgba(95,208,138,.55);color:#c4f0d3}.pick.pay:hover{background:rgba(95,208,138,.18)}
+.pick.hold{background:rgba(232,184,92,.12);border-color:rgba(232,184,92,.6);color:#fbe3ae}.pick.hold:hover{background:rgba(232,184,92,.2)}
+.pick .tag{position:absolute;top:-11px;right:12px;background:var(--amber);color:#241702;font:700 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:999px}
+.pick[aria-pressed=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px currentColor}
+.chosen{margin:20px auto 0;max-width:34em;font-size:17px;color:var(--text);display:none}.chosen.on{display:block;animation:rise .4s var(--ease)}
+.after{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+/* blocked */
+.blocked{display:none;border-radius:var(--r);border:1px solid rgba(255,107,87,.55);background:radial-gradient(600px 220px at 50% -20%,rgba(255,107,87,.22),transparent 70%),var(--s1);padding:28px 26px}
+.blocked.on{display:block;animation:rise .5s var(--ease)}
+.blocked .shield{width:84px;height:84px;margin:0 auto 14px;color:var(--ok);filter:drop-shadow(0 0 18px rgba(95,208,138,.5));display:block}
+.blocked .shield path{stroke-dasharray:100;stroke-dashoffset:0;animation:draw .9s var(--ease) backwards}.blocked .shield .ck{animation-delay:.55s}
+.blocked h3{margin:0 0 4px;font:400 clamp(32px,5vw,46px)/1.05 var(--serif);text-align:center}
+.blocked .lead{margin:0 auto 22px;text-align:center;color:var(--mute);max-width:30em}
+.blocked ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.blocked li{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:16px 18px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid var(--line);animation:rise .5s var(--ease) backwards;animation-delay:calc(.5s + var(--d)*.35s)}
+.blocked li .fv{position:relative;display:inline-block;font:700 clamp(18px,3vw,23px)/1.3 var(--sans);color:#ff9d8c}
+.blocked li .fv{justify-self:start;text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:3px;animation:strike .5s ease calc(.9s + var(--d)*.35s) backwards}
+@keyframes strike{from{text-decoration-color:transparent}}
+.blocked li .why{grid-column:1;color:var(--mute);font-size:15px}
+.blocked li .st{grid-row:1/3;grid-column:2;display:flex;align-items:center;gap:6px;font:700 13px var(--sans);color:var(--ok);background:rgba(95,208,138,.12);border:1px solid rgba(95,208,138,.4);padding:7px 11px;border-radius:999px;white-space:nowrap}
+.blocked li .st svg{width:14px;height:14px;stroke-width:3}
+.blocked li.miss{border-color:var(--amber)}.blocked li.miss .st{color:var(--amber);background:rgba(232,184,92,.12);border-color:rgba(232,184,92,.5)}
+.blocked .end{margin:20px 0 0;text-align:center;font-size:18px}
+.blocked .after{margin-top:18px}
+.errbox{display:none;text-align:center;padding:30px 24px;border-radius:var(--r);border:1px solid var(--line2);background:var(--s1)}
+.errbox.on{display:block}.errbox .ei{width:52px;height:52px;border-radius:16px;background:rgba(232,184,92,.15);color:var(--amber);display:grid;place-items:center;margin:0 auto 12px}.errbox .ei svg{width:26px;height:26px}
+.errbox h3{margin:0 0 4px;font:400 32px/1.1 var(--serif)}.errbox p{margin:0 0 18px;color:var(--mute)}
+/* sections */
+section.why{margin:88px 0 0}
+h2.sec{font:400 clamp(32px,5vw,50px)/1.05 var(--serif);letter-spacing:-.01em;margin:0 0 8px}
+.sub2{margin:0 0 28px;color:var(--mute);font-size:19px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.num{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:22px;padding:26px 26px 22px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01))}
+.num b{display:block;font:400 clamp(52px,6.4vw,76px)/1 var(--serif);letter-spacing:-.02em;background:linear-gradient(180deg,#fff,#b9dcd8);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0 0 12px}
+.num p{margin:0 0 18px;font-size:19px;line-height:1.35;flex:1}
+.num .src{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:14px;color:var(--dim);padding-top:14px;border-top:1px solid var(--line)}
+.num .src a{display:inline-flex;align-items:center;gap:4px;padding:6px 0;min-height:32px}
+.num .src svg{width:12px;height:12px}
+.fine{margin:22px 0 0;font-size:14px;color:var(--dim);max-width:60em}.fine b{color:var(--mute);font-weight:600}
+details.eng{margin:56px 0 0;border:1px solid var(--line);border-radius:var(--r);background:var(--s1)}
+details.eng>summary{cursor:pointer;display:flex;align-items:center;gap:12px;padding:20px 24px;font:600 19px/1.2 var(--sans);list-style:none;min-height:64px;border-radius:var(--r)}
+details.eng>summary::-webkit-details-marker{display:none}details.eng>summary svg{transition:transform .25s var(--ease);color:var(--teal)}
+details.eng[open]>summary svg{transform:rotate(90deg)}details.eng>summary span{margin-left:auto;font:500 14px var(--sans);color:var(--dim)}
+.engb{padding:0 24px 26px;font-size:15px;color:var(--mute)}.engb h3{color:var(--text);font:600 16px var(--sans);margin:22px 0 8px}
+.engb ol{margin:0;padding-left:20px}.engb li{margin:5px 0}
+.mono{font:13px/1.55 var(--mono)}
+.engb table{width:100%;border-collapse:collapse;font:12.5px/1.45 var(--mono);display:block;overflow-x:auto}.engb td,.engb th{border-top:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.engb .row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.engb a.btn,.engb button.btn{text-decoration:none}
+footer{border-top:1px solid var(--line);margin-top:72px;padding:26px 0 40px;font-size:14px;color:var(--dim)}
+footer .wrap{display:flex;gap:10px 24px;flex-wrap:wrap;justify-content:space-between}
+/* mobile dock */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(7,9,10,0),rgba(7,9,10,.92) 40%);transform:translateY(110%);transition:transform .35s var(--ease);display:none}
+.dock .btn{width:100%}
+@media(max-width:760px){
+  body{font-size:16px}.wrap{padding:0 16px}
+  .hero{padding-top:36px}.chip{margin-bottom:18px}
+  .actions .btn{width:100%}.btn.pri.big{font-size:17px}
+  .stage{padding:14px 12px 20px;border-radius:20px;margin-top:28px}
+  .top{margin-bottom:14px}.say{justify-content:flex-start;text-align:left;flex-basis:100%;order:3}#say{font-size:16px}
+  .steps li{font-size:13px;gap:6px}.steps li+li::before{width:12px;margin:0 6px}.steps .n{width:26px;height:26px;font-size:13px}
+  .scans{gap:14px;padding:4px 2px}.doc figcaption{font-size:13px;margin-left:2px;margin-bottom:10px}
+  .hl .b{width:15px;height:15px;right:-7px;top:-8px}.hl .b svg{width:9px;height:9px}.hl rect{stroke-width:1.8px}
+  .pill{font-size:11px;padding:5px 8px}
+  .verdict{padding:18px 16px;grid-template-columns:1fr;gap:10px}.verdict .vi{width:44px;height:44px;grid-row:auto}.verdict .vi svg{width:24px;height:24px}.verdict .sub{grid-column:1;font-size:17px}
+  .vs{grid-template-columns:1fr;gap:6px}.vs .ne{font-size:28px;line-height:.8;text-align:center;padding:0}
+  .row{grid-template-columns:28px 1fr auto;grid-template-areas:"i l s" ". c c" ". d d";gap:4px 12px;padding:14px 14px}
+  .row .ri{grid-area:i}.row .rl{grid-area:l;font-size:16px;color:var(--text);font-weight:600}.row .rs{grid-area:s}
+  .row .rv.c{grid-area:c}.row .rv.d{grid-area:d}.rv small{display:block}.rv{font-size:17px}
+  .row.span .rv{grid-column:2/-1;grid-area:auto}
+  .note{padding:16px;grid-template-columns:1fr;min-height:150px}.note .ni{grid-row:auto;width:32px;height:32px}.note p{grid-column:1;font-size:18px}
+  .decide{padding:22px 14px}.pick{font-size:18px;padding:16px 8px}
+  .blocked{padding:22px 14px}.blocked li{grid-template-columns:1fr}.blocked li .st{grid-row:auto;grid-column:1;justify-self:start;margin-top:6px}
+  section.why{margin-top:64px}.nums{grid-template-columns:1fr}.num p{font-size:18px}
+  details.eng>summary{padding:16px}.engb{padding:0 16px 22px}details.eng>summary span{display:none}
+  .dock{display:block}.dock.on{transform:none}body{padding-bottom:84px}
+  nav a.hide{display:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8-7.5 9.5-4.4-1.5-7.5-4.9-7.5-9.5V6z"/></symbol>
+<symbol id="i-shield-q" viewBox="0 0 24 24"><path d="M12 3l7.5 3v5.5c0 4.6-3.1 8-7.5 9.5-4.4-1.5-7.5-4.9-7.5-9.5V6z"/><path d="M9.6 9.6a2.4 2.4 0 014.8.4c0 1.6-2.4 1.9-2.4 3.4M12 16.2h.01"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-q" viewBox="0 0 24 24"><path d="M9.2 9.3a2.9 2.9 0 015.6.8c0 1.9-2.8 2.3-2.8 4.1M12 18h.01"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></symbol>
+<symbol id="i-ship" viewBox="0 0 24 24"><path d="M3 15h18l-2.4 5H5.4z"/><path d="M12 15V4l6 7h-6"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.6-5.9"/><path d="M20 4v5h-5"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5.5v13M15 5.5v13"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5h.01"/></symbol>
+<symbol id="i-logo" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#0d1112" stroke="rgba(255,255,255,.18)"/><path d="M9 21.5l7-12 7 12" stroke="#7cc2bb" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 21.5h7" stroke="#7cc2bb" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</defs></svg>
+<a class="skip" href="#go">Skip to the demo</a>
 <header><div class="wrap">
-  <a class="logo" href="https://stronghold42.com">Stronghold<b>42</b></a>
-  <nav aria-label="Primary"><a class="hide" href="#why">Why it matters</a><a href="#eng">For engineers</a><a href="https://github.com/kirillzl/stronghold42-demo">GitHub</a></nav>
+  <a class="brand" href="https://stronghold42.com" aria-label="Stronghold42"><svg aria-hidden="true"><use href="#i-logo"/></svg><span>Stronghold<b>42</b></span></a>
+  <nav aria-label="Primary"><a class="hide" href="#why">Why it matters</a><a href="#eng" id="navEng">For engineers</a><a href="https://github.com/kirillzl/stronghold42-demo">GitHub</a></nav>
 </div></header>
-<main class="wrap" id="main">
-  <div class="tag"><span class="live">Live AI</span><span>Made-up example</span><span>A person always decides</span></div>
-  <h1 id="story">A bank is about to pay <span class="money">EUR 250,000</span> for 500 tonnes of wheat. The papers <span class="bad">disagree</span>. Watch AI catch it.</h1>
-  <p class="sub">Two scanned papers: the contract and the shipping document. Grok, an AI, reads both. A person makes the call.</p>
-  <button class="go" id="go" type="button"><span class="ic" aria-hidden="true">▶</span> Watch Grok read the documents</button>
-  <p class="hint" id="hint">Takes about 15 seconds. The AI really reads the pictures.</p>
+<main id="main">
+<section class="wrap hero" aria-labelledby="story">
+  <p class="chip"><i aria-hidden="true"></i>Live AI · made-up papers</p>
+  <h1 id="story">A bank is about to pay <span class="m">EUR 250,000</span>. The papers <span class="b">disagree</span>. <span class="g">Watch AI catch it.</span></h1>
+  <p class="lede">Grok reads two scanned papers. A person makes the call.</p>
+  <div class="actions" id="actions">
+    <button class="btn pri big" id="go" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Watch Grok read the documents</span></button>
+    <button class="btn" id="trick" type="button"><svg class="i" aria-hidden="true"><use href="#i-shield-q"/></svg><span>Try to trick the AI</span></button>
+  </div>
+  <p class="micro">About 15 seconds. Real AI, made-up papers.</p>
+</section>
 
-  <section class="stage" id="stage" aria-label="The two papers">
-    <p class="say" id="say" aria-live="polite">Here are the two papers. Press the button and watch.</p>
-    <div class="steps3" aria-hidden="true"><span id="s1">1 · Read the contract</span><span id="s2">2 · Read the shipping document</span><span id="s3">3 · Compare</span></div>
-    <div class="bar" aria-hidden="true"><i id="barI"></i></div>
-    <p class="replay" id="replay" role="status"></p>
-    <div class="scans" id="scans">
-      <figure class="scan"><figcaption>📄 The contract</figcaption><div class="paper"><div class="pg" id="p-contract"><img id="img-contract" src="/scans/SC-PORT.jpg" alt="Scanned contract (made-up): ships from Rotterdam, price EUR 250,000" width="1240" height="1754"><div class="sweep"></div></div></div></figure>
-      <figure class="scan"><figcaption>🚢 The shipping document</figcaption><div class="paper"><div class="pg" id="p-bl"><img id="img-bl" src="/scans/BL-PORT.jpg" alt="Scanned shipping document (made-up): shipped from Antwerp" width="1240" height="1754"><div class="sweep"></div></div></div></figure>
-      <svg class="link" id="link" aria-hidden="true"></svg>
-    </div>
+<section class="wrap" aria-label="The demo">
+ <div class="stage" id="stage" aria-busy="false">
+  <div class="top">
+    <ol class="steps" id="steps" aria-label="Progress">
+      <li data-s="read"><span class="n"><b>1</b><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>Read</li>
+      <li data-s="compare"><span class="n"><b>2</b><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>Compare</li>
+      <li data-s="decide"><span class="n"><b>3</b><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span>Decide</li>
+    </ol>
+    <div class="say"><p id="say" role="status" aria-live="polite">Two made-up papers. Press the button.</p><span id="tm" aria-hidden="true"></span></div>
+  </div>
+  <p class="replay" id="replay" role="status"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span></span></p>
+  <div class="scans" id="scans">
+    <figure class="doc"><figcaption><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg>Contract</figcaption>
+      <div class="sheet"><div class="in" id="p-contract"><img id="img-contract" src="/scans/view/SC-PORT.webp" width="780" height="931" fetchpriority="high" decoding="async" alt="Scanned contract, made up. Ships from Rotterdam. Price EUR 250,000."><div class="sweep"></div></div></div></figure>
+    <figure class="doc"><figcaption><svg class="i" aria-hidden="true"><use href="#i-ship"/></svg>Shipping document</figcaption>
+      <div class="sheet"><div class="in" id="p-bl"><img id="img-bl" src="/scans/view/BL-PORT.webp" width="780" height="931" decoding="async" alt="Scanned shipping document, made up. Shipped from Antwerp."><div class="sweep"></div></div></div></figure>
+    <svg class="arc" id="arc" aria-hidden="true"></svg><div class="pill" id="pill" hidden><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Different</div>
+  </div>
 
-    <div class="res" id="res">
-      <div class="blocked" id="blocked" role="status"></div>
-      <div class="verdict" id="verdict" role="status"></div>
-      <div class="zoom" id="zoom" hidden></div>
-      <table class="cmp" id="cmp"><thead><tr><th></th><th>The contract says</th><th>The shipping document says</th><th></th></tr></thead><tbody></tbody></table>
-      <p class="trust" id="trust">Every fact above was double-checked by a second reader that is not AI. Anything it can't find on the paper is thrown out.</p>
-      <div class="note" id="note" hidden><h3>Grok's note to the person deciding</h3><p id="noteT"></p></div>
-      <div class="decide" id="decide" hidden>
-        <h3>You decide</h3>
-        <p>The AI never pays or refuses. A person does. <b>If nobody decides, the money stays on hold.</b></p>
-        <div class="two"><button class="pick pay" type="button" data-pick="pay" aria-pressed="false">Pay</button><button class="pick hold" type="button" data-pick="hold" aria-pressed="false">Hold</button></div>
-        <p class="chosen" id="chosen" aria-live="polite"></p>
+  <div class="res" id="res" role="region" aria-label="Result">
+    <div class="verdict" id="verdict" hidden></div>
+    <div class="blocked" id="blocked"></div>
+    <div class="list" id="cmp" role="list" aria-label="What the two papers say" hidden></div>
+    <div class="note" id="note" hidden><span class="ni"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg></span><h3>Grok's note</h3><p id="noteT"></p></div>
+    <div class="decide" id="decide" hidden>
+      <h3>You decide</h3>
+      <p class="why">Grok never pays or refuses. A person does. <b>If nobody decides, the payment stays on hold.</b></p>
+      <div class="two">
+        <button class="pick pay" type="button" data-pick="pay" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Pay<small>EUR 250,000</small></button>
+        <button class="pick hold" type="button" data-pick="hold" aria-pressed="false"><span class="tag" id="tagSuggest">Suggested</span><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg>Hold<small>Ask for a fix</small></button>
       </div>
+      <p class="chosen" id="chosen" role="status"></p>
     </div>
-  </section>
-
-  <section class="trickbox" aria-labelledby="th">
-    <h2 id="th">Try to trick the AI</h2>
-    <p>We secretly feed it fake facts: the goods ship from Hamburg and the price is EUR 987,654. Then we slip a fake line into its note. Will anything fake get through?</p>
-    <button class="go red" id="trick" type="button"><span class="ic" aria-hidden="true">🎭</span> Try to trick the AI</button>
-  </section>
-
-  <section class="why" id="why" aria-labelledby="wh">
-    <h2 id="wh">Why this matters</h2>
-    <div class="nums">
-      <div class="num"><b>65–80%</b><span>of these paper sets are turned down the first time they reach the bank.</span><a href="https://library.iccwbo.org/content/tfb/BRIEFINGS/20220627_TA_Briefing_No3_reducing_discrepancy_rates.pdf" target="_blank" rel="noopener">ICC estimate, 2022 ↗</a></div>
-      <div class="num"><b>US$80–100</b><span>fee each time the papers disagree, in two banks' price lists.</span><a href="https://www.dbs.com.sg/corporate/forms-and-guides/trade-finance-service-fees" target="_blank" rel="noopener">DBS ↗</a> <a href="https://www.ubauk.com/wp-content/uploads/sites/29/2025/08/Schedule-of-Fees-and-Charges-August-2025.pdf" target="_blank" rel="noopener">UBA UK ↗</a></div>
-      <div class="num"><b>$2.5 trillion</b><span>of trade couldn't get bank funding in 2022. Messy paperwork is one reason banks give.</span><a href="https://www.adb.org/sites/default/files/publication/906596/adb-brief-256-2023-trade-finance-gaps-growth-jobs-survey.pdf" target="_blank" rel="noopener">Asian Development Bank ↗</a></div>
+    <div class="errbox" id="errbox" role="alert"><div class="ei"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg></div><h3>The live AI didn't answer</h3><p id="errT">Check your connection, then try again.</p><button class="btn pri" id="retry" type="button"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg>Try again</button></div>
+    <div class="after" id="after" hidden>
+      <button class="btn sm" id="again" type="button"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg>Run again</button>
+      <button class="btn sm" id="other" type="button"><svg class="i" aria-hidden="true"><use href="#i-shield-q"/></svg><span>Try to trick the AI</span></button>
+      <button class="btn sm" id="reset" type="button">Reset</button>
     </div>
-  </section>
+  </div>
+ </div>
+</section>
+
+<section class="wrap why" id="why" aria-labelledby="wh">
+  <h2 class="sec" id="wh">Why this matters</h2>
+  <p class="sub2">Papers that disagree cost time and money.</p>
+  <div class="nums">
+    <div class="num"><b>65–80%</b><p>of these paper sets are turned down the first time they reach the bank.</p><div class="src"><a href="https://library.iccwbo.org/content/tfb/BRIEFINGS/20220627_TA_Briefing_No3_reducing_discrepancy_rates.pdf" target="_blank" rel="noopener">ICC estimate, 2022<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></div></div>
+    <div class="num"><b>US$80–100</b><p>fee each time the papers disagree, in two banks' price lists.</p><div class="src"><a href="https://www.dbs.com.sg/corporate/forms-and-guides/trade-finance-service-fees" target="_blank" rel="noopener">DBS<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a><a href="https://www.ubauk.com/wp-content/uploads/sites/29/2025/08/Schedule-of-Fees-and-Charges-August-2025.pdf" target="_blank" rel="noopener">UBA UK<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></div></div>
+    <div class="num"><b>$2.5 trillion</b><p>of trade couldn't get bank funding in 2022. Messy paperwork is one reason.</p><div class="src"><a href="https://www.adb.org/sites/default/files/publication/906596/adb-brief-256-2023-trade-finance-gaps-growth-jobs-survey.pdf" target="_blank" rel="noopener">Asian Development Bank<svg class="i" aria-hidden="true"><use href="#i-ext"/></svg></a></div></div>
+  </div>
+  <p class="fine"><b>Measured here:</b> Grok reads one scan in a median of 4.6 seconds (20 live runs, 6 Dec 2026). <b>Not measured yet:</b> savings at a real bank. A pilot would test that. The three numbers above come from the linked sources, not from Stronghold42.</p>
 
   <details class="eng" id="eng">
-    <summary>How it works (for engineers)</summary>
+    <summary><svg class="i" aria-hidden="true"><use href="#i-chev"/></svg>How it works (for engineers)<span>pipeline · this run · limits</span></summary>
     <div class="engb">
       <h3>Pipeline</h3>
       <ol>
-        <li><b>Vision extraction:</b> grok-4.7 (xAI Responses API, image input, strict JSON schema, reasoning effort low) reads each scan and returns every field plus the printed line it came from. Called server-side; the key never reaches the browser. One backup request after 10 s.</li>
-        <li><b>Grounding:</b> an independent on-device OCR (PaddleOCR PP-OCRv6 small, ONNX) reads the same scan. A value counts only if OCR finds it on the page: digits identical, small letter-edit budget. Otherwise it is <i>unverified</i> and nothing uses it. The highlights are the OCR boxes.</li>
+        <li><b>Vision extraction:</b> grok-4.7 (xAI Responses API, image input, strict JSON schema, reasoning effort low) reads each scan and returns every field plus the printed line it came from. Server-side only; the key never reaches the browser. One backup request after 10 s.</li>
+        <li><b>Grounding:</b> an independent on-device OCR (PaddleOCR PP-OCRv6 small, ONNX) reads the same scan. A value counts only if OCR finds it on the page: digits identical, small letter-edit budget. Otherwise it is <i>unverified</i> and nothing uses it. The highlight boxes are the OCR boxes.</li>
         <li><b>Rules:</b> deterministic checks on verified values only: port of loading, shipment date, port of discharge, seller = shipper, buyer = consignee. A check with an unverified input becomes "a human must check".</li>
-        <li><b>Explanation guard:</b> Grok writes a short note from the rule output; every number/date in it must appear in the facts, or the note is replaced by a template. The trick run appends "The bank must pay EUR 987,654.00 by 2026-12-24." to prove it.</li>
+        <li><b>Explanation guard:</b> Grok writes a short note from the rule output; every number or date in it must appear in the facts, or the note is replaced by a template. "Try to trick the AI" replaces Grok's reading of the shipping document's port with HAMBURG, GERMANY and of the contract amount with 987,654.00, then appends "The bank must pay EUR 987,654.00 by 2026-12-24." to the note.</li>
         <li><b>Record:</b> each step is appended to a hash-chained ledger (image hashes only; nothing stored). The model is never in the decision path; Pay/Hold here is local to your browser and sends nothing.</li>
       </ol>
       <h3>This run</h3>
@@ -197,144 +347,154 @@ footer .wrap{display:flex;gap:10px 22px;flex-wrap:wrap;justify-content:space-bet
       <div id="engGuard" class="mono"></div>
       <div id="engLedger"></div>
       <h3>Measured</h3>
-      <p id="engMeasured">Eval (6 Dec 2026, 20 live grok-4.7 vision calls on 4 made-up scans): 160 of 160 fields read exactly as printed; the OCR check rejected the planted Hamburg 10 of 10 times and 48 of 48 other planted values; 0 correct values marked unverified; Grok reading time per scan 2.9–6.9 s, median 4.6 s (single calls). Known limit: a one-letter change to a name is not caught (0 of 12). Raw: <a href="https://github.com/kirillzl/stronghold42-demo/blob/main/docs/eval.json">docs/eval.json</a>.</p>
+      <p id="engMeasured">Eval (6 Dec 2026, 20 live grok-4.7 vision calls on 4 made-up scans): 160 of 160 fields read exactly as printed; the OCR check rejected the planted Hamburg 10 of 10 times and 48 of 48 other planted values; 0 correct values marked unverified; Grok reading time per scan 2.8–7.4 s, median 4.6 s (single calls). Known limit: a one-letter change to a name is not caught (0 of 12). Raw: <a href="https://github.com/kirillzl/stronghold42-demo/blob/main/docs/eval.json">docs/eval.json</a>.</p>
       <h3>More</h3>
-      <div class="row"><button class="small" id="clean" type="button">Run the matching pair (should pass)</button><a class="small" href="/classic.html">Classic technical view, text-only flow and upload your own scan</a><a class="small" href="https://github.com/kirillzl/stronghold42-demo#readme">README</a></div>
+      <div class="row2"><button class="btn sm" id="clean" type="button">Run the matching pair (should pass)</button><a class="btn sm" href="/classic.html">Classic view: text-only flow, upload your own scan</a><a class="btn sm" href="https://github.com/kirillzl/stronghold42-demo#readme">README</a></div>
       <p>Limits: made-up documents only; 6 live readings per visitor per hour (then a clearly labelled replay of an earlier live reading); TRL 4 research demo, not a product; cited figures are third-party estimates, not Stronghold42 results.</p>
     </div>
   </details>
+</section>
 </main>
-<footer><div class="wrap"><span>Stronghold42 · made-up data only · open source</span><span><a href="https://github.com/kirillzl/stronghold42-demo">Code</a> · <a href="/classic.html">Classic view</a> · <a href="https://stronghold42.com">stronghold42.com</a></span></div></footer>
+<footer><div class="wrap"><span>Stronghold42 · made-up papers only · open source</span><span><a href="https://github.com/kirillzl/stronghold42-demo">Code</a> · <a href="/classic.html">Classic view</a> · <a href="https://stronghold42.com">stronghold42.com</a></span></div></footer>
+<div class="dock" id="dock"><button class="btn pri" id="dockBtn" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Watch Grok read the documents</span></button></div>
 <script>
 "use strict";
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const IMG={PORT:["SC-PORT.jpg","BL-PORT.jpg"],CLEAN:["SC-CLEAN.jpg","BL-CLEAN.jpg"]};
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const IMG={PORT:["SC-PORT","BL-PORT"],CLEAN:["SC-CLEAN","BL-CLEAN"]};
+const ALT={PORT:["Scanned contract, made up. Ships from Rotterdam. Price EUR 250,000.","Scanned shipping document, made up. Shipped from Antwerp."],CLEAN:["Scanned contract, made up. Ships from Rotterdam to Durban.","Scanned shipping document, made up. Shipped from Rotterdam to Durban."]};
 const SHOW={contract:["port_of_loading","port_of_discharge","shipment_date","amount"],bl:["port_of_loading","port_of_discharge","shipment_date"]};
-const TAG={port_of_loading:"Ships from",port_of_discharge:"Ships to",shipment_date:"Date",amount:"Price"};
-const ROWF={V01:["Ships from","port_of_loading"],V03:["Ships to","port_of_discharge"],V02:["Shipping date","shipment_date"],V04:["Seller","seller"],V05:["Buyer","buyer"]};
 const ABOUT={V01:"where the goods ship from",V03:"where the goods go",V02:"the shipping date",V04:"who sells",V05:"who buys"};
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ico=(n,c)=>`<svg class="i ${c||""}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const place=v=>v?String(v).split(",")[0].trim().toLowerCase().replace(/(^|[\s-])\S/g,c=>c.toUpperCase()):"—";
 const sdate=v=>v?String(v).replace(/(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{4})/,"$1 $2 $3"):"—";
 const money=(c,v)=>v?((c?c+" ":"")+String(v).replace(/\.00$/,"")):"—";
-let S=null,tick=null,busy=false;
+const niceIso=t=>t.replace(/(\d{4})-(\d{2})-(\d{2})/,(m,y,mo,d)=>`${+d} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+mo-1]} ${y}`);
+let S=null,tick=null,busy=false,last={sample:"PORT",trick:false};
 
-function setSay(t){$("#say").innerHTML=esc(t)+'<span class="t" id="tm"></span>';timer()}
-function timer(){const el=$("#tm");if(el&&S)el.textContent=Math.round((performance.now()-S.t0)/1000)+" s"}
-function bar(p){$("#barI").style.width=p+"%"}
-function step(i,cls){const e=$("#s"+i);e.className=cls}
+function say(t){$("#say").textContent=t}
+function elapsed(){if(S&&busy){const s=Math.round((performance.now()-S.t0)/1000);$("#tm").textContent=s+" s";if(s>=14&&!S.slow&&!S.findings){S.slow=1;say("Still reading. The AI is thinking hard on this one.")}}}
+function step(n,st){const li=$('#steps li[data-s="'+n+'"]');li.className=st||""}
+function setBusy(b){busy=b;$("#stage").setAttribute("aria-busy",String(b));["#go","#trick","#clean","#again","#other","#reset","#retry"].forEach(s=>{const e=$(s);if(e)e.disabled=b});
+  const d=$("#dockBtn");d.disabled=b;d.querySelector("span").textContent=b?"Reading…":(S&&S.done?"Run again":"Watch Grok read the documents");$("#go").classList.toggle("busy",b&&!last.trick);$("#trick").classList.toggle("busy",b&&last.trick)}
 function row(doc,f){return ((S.rows[doc]||[]).find(r=>r.field===f))||null}
 function val(doc,f){const r=row(doc,f);if(!r||r.value==null)return null;if(f==="amount"){const c=row(doc,"currency");return money(c&&c.value,r.value)}if(f.startsWith("port"))return place(r.value);if(f==="shipment_date")return sdate(r.value);return r.value}
 
 function reset(sample,trick){
-  S={sample,trick,t0:performance.now(),rows:{},plants:[],ext:{},ocr:{},findings:null,decision:null,guard:null,tamper:null,mode:null,note:"",ledger:null,errors:[]};
-  const [c,b]=IMG[sample];$("#img-contract").src="/scans/"+c;$("#img-bl").src="/scans/"+b;
-  document.querySelectorAll(".hl").forEach(e=>e.remove());$("#link").innerHTML="";
-  $("#res").style.display="none";$("#blocked").style.display="none";$("#blocked").innerHTML="";$("#replay").style.display="none";
-  $("#verdict").className="verdict";$("#verdict").innerHTML="";$("#zoom").hidden=true;$("#zoom").innerHTML="";
-  $("#cmp tbody").innerHTML="";$("#note").hidden=true;$("#noteT").textContent="";$("#decide").hidden=true;$("#chosen").textContent="";
-  document.querySelectorAll(".pick").forEach(b=>b.setAttribute("aria-pressed","false"));
-  [1,2,3].forEach(i=>step(i,""));bar(3);
+  S={sample,trick,t0:performance.now(),rows:{},plants:[],ext:{},ocr:{},findings:null,decision:null,guard:null,tamper:null,mode:null,note:"",ledger:null,errors:[],done:null};
+  const [c,b]=IMG[sample];$("#img-contract").src="/scans/view/"+c+".webp";$("#img-bl").src="/scans/view/"+b+".webp";$("#img-contract").alt=ALT[sample][0];$("#img-bl").alt=ALT[sample][1];
+  $$(".hl").forEach(e=>e.remove());$("#arc").innerHTML="";$("#pill").hidden=true;
+  $("#res").className="res";["#verdict","#cmp","#note","#decide","#after"].forEach(s=>$(s).hidden=true);
+  $("#verdict").innerHTML="";$("#cmp").innerHTML="";$("#noteT").textContent="";$("#blocked").className="blocked";$("#blocked").innerHTML="";$("#errbox").className="errbox";
+  $("#chosen").className="chosen";$("#chosen").textContent="";$$(".pick").forEach(b=>b.setAttribute("aria-pressed","false"));
+  $("#replay").className="replay";["read","compare","decide"].forEach(s=>step(s,""));$("#tm").textContent="";
   $("#engRun").textContent="Running…";$("#engTable").innerHTML="";$("#engGuard").textContent="";$("#engLedger").innerHTML="";
 }
+function toIdle(){S=null;$$(".hl").forEach(e=>e.remove());$("#arc").innerHTML="";$("#pill").hidden=true;$("#res").className="res";$("#replay").className="replay";["read","compare","decide"].forEach(s=>step(s,""));$("#tm").textContent="";say("Two made-up papers. Press the button.");$$(".pg,.in").forEach(e=>e.classList.remove("reading"));setBusy(false);$("#dockBtn").querySelector("span").textContent="Watch Grok read the documents"}
 
 function drawBoxes(doc){
   const paper=$("#p-"+doc);let i=0;
   for(const f of SHOW[doc]){const r=row(doc,f);if(!r||r.status!=="VERIFIED"||!r.poly)continue;
     const xs=r.poly.map(p=>p[0]),ys=r.poly.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-    const d=document.createElement("div");d.className="hl";d.dataset.f=f;
-    Object.assign(d.style,{left:(x0*100-1)+"%",top:(y0*100-.6)+"%",width:((x1-x0)*100+2)+"%",height:((y1-y0)*100+1.2)+"%"});
-    d.innerHTML="<b>"+esc(TAG[f])+"</b>";paper.appendChild(d);setTimeout(()=>d.classList.add("on"),120+260*i++);}
+    const d=document.createElement("div");d.className="hl";d.dataset.f=f;d.style.cssText=`left:${x0*100-.8}%;top:${y0*100-.45}%;width:${(x1-x0)*100+1.6}%;height:${(y1-y0)*100+.9}%`;
+    d.innerHTML=`<svg class="bx" aria-hidden="true"><rect pathLength="100"/></svg><span class="b">${ico("check","i-ok")}${ico("x","i-no")}</span>`;
+    d.firstChild.firstChild.style.animationDelay=`${i*.22}s, ${.4+i*.22}s`;d.querySelector(".b").style.animationDelay=`${.5+i*.22}s`;
+    paper.appendChild(d);i++;}
 }
-function boxOf(doc,f){return document.querySelector("#p-"+doc+' .hl[data-f="'+f+'"]')}
-function drawLink(){
-  const svg=$("#link");svg.innerHTML="";const a=boxOf("contract","port_of_loading"),b=boxOf("bl","port_of_loading");
-  if(!a||!b||!a.classList.contains("bad"))return;
-  const o=$("#scans").getBoundingClientRect(),lb=a.querySelector("b"),ra=(lb&&lb.offsetParent?lb:a).getBoundingClientRect(),rb=b.getBoundingClientRect();
-  const x1=ra.right-o.left,y1=ra.top+ra.height/2-o.top,x2=rb.left-o.left,y2=rb.top+rb.height/2-o.top;
-  svg.innerHTML=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><circle cx="${x1}" cy="${y1}" r="6"/><circle cx="${x2}" cy="${y2}" r="6"/>`;
+const boxOf=(doc,f)=>document.querySelector("#p-"+doc+' .hl[data-f="'+f+'"]');
+function drawArc(){
+  const svg=$("#arc"),pill=$("#pill");svg.innerHTML="";pill.hidden=true;
+  const a=boxOf("contract","port_of_loading"),b=boxOf("bl","port_of_loading");if(!a||!b||!a.classList.contains("bad"))return;
+  const o=$("#scans").getBoundingClientRect(),ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+  const x1=ra.right-o.left+2,y1=ra.top+ra.height/2-o.top,x2=rb.left-o.left-2,y2=rb.top+rb.height/2-o.top;
+  const dx=Math.max(24,x2-x1),lift=Math.min(90,Math.max(36,dx*.45));
+  const cy=Math.min(y1,y2)-lift,mx=(x1+x2)/2,my=(y1+y2)/2-lift*.75;
+  svg.innerHTML=`<path pathLength="100" d="M${x1} ${y1} C ${x1+dx*.3} ${cy}, ${x2-dx*.3} ${cy}, ${x2} ${y2}"/><circle cx="${x1}" cy="${y1}" r="5"/><circle cx="${x2}" cy="${y2}" r="5"/>`;
+  pill.style.left=mx+"px";pill.style.top=my+"px";pill.hidden=false;
 }
-addEventListener("resize",()=>{if(S&&S.findings)drawLink()});
+addEventListener("resize",()=>{if(S&&S.findings&&!S.trick)drawArc()});
 function crop(doc,f,label){
   const r=row(doc,f);if(!r||!r.poly)return "";const xs=r.poly.map(p=>p[0]),ys=r.poly.map(p=>p[1]);
-  let x0=Math.max(0,Math.min(...xs)-.03),x1=Math.min(1,Math.max(...xs)+.03),y0=Math.max(0,Math.min(...ys)-.012),y1=Math.min(1,Math.max(...ys)+.012);
-  const bw=x1-x0,bh=y1-y0,src=$("#img-"+doc).src;
-  return `<div><div class="cap">${esc(label)}</div><div class="crop" role="img" aria-label="${esc(label)}: ${esc(r.value)}" style="background-image:url('${src}');background-size:${100/bw}% auto;background-position:${x0/(1-bw)*100}% ${y0/(1-bh)*100}%;aspect-ratio:${(bw*1240)/(bh*1754)}"></div></div>`;
+  const x0=Math.max(0,Math.min(...xs)-.03),x1=Math.min(1,Math.max(...xs)+.03),y0=Math.max(0,Math.min(...ys)-.011),y1=Math.min(1,Math.max(...ys)+.011);
+  const bw=x1-x0,bh=y1-y0,file=IMG[S.sample][doc==="bl"?1:0];
+  return `<div><p class="cap">${esc(label)}</p><div class="crop" role="img" aria-label="${esc(label)}: ${esc(r.value)}" style="background-image:url('/scans/${file}.jpg');background-size:${100/bw}% auto;background-position:${x0/(1-bw)*100}% ${y0/(1-bh)*100}%;aspect-ratio:${(bw*1240)/(bh*1480)}"></div></div>`;
 }
+const MK={ok:["check","ok"],bad:["x","bad"],q:["q","q"],na:["","na"]};
+function rowHTML(lab,c,d,kind,stat,cls){const [ic,k]=MK[kind];
+  return `<div class="row ${kind==="bad"?"bad":""} ${cls||""}" role="listitem"><span class="ri ${k}">${ic?ico(ic):"–"}</span><span class="rl">${lab}</span><span class="rv c"><small>Contract</small>${c}</span><span class="rv d ${d.mute?"mute":""}"><small>Shipping document</small>${d.t}</span><span class="rs ${k}">${stat}</span></div>`}
+const fakeOr=(r,t)=>r&&r.injected&&r.status!=="VERIFIED"?`<s>${esc(t)}</s>`:esc(t);
 
 async function showAnalysis(){
-  const F=S.findings,dec=S.decision;$("#res").style.display="block";step(3,"on");setSay("Comparing the two papers…");bar(88);await sleep(700);
-  const tb=$("#cmp tbody");const bad=F.filter(f=>f.status==="DISCREPANCY");
-  for(const id of ["V01","V03","V02"]){const f=F.find(x=>x.id===id);if(!f)continue;const [lab,fld]=ROWF[id];
-    let c=val("contract",fld),b=val("bl",fld),mk;const rb=row("bl",fld),rc=row("contract",fld);
-    if(f.status==="DISCREPANCY")mk='<span class="mk bad">✗ different</span>';
-    else if(f.status==="OK")mk=id==="V02"?'<span class="mk ok">✓ on time</span>':'<span class="mk ok">✓ same</span>';
-    else mk='<span class="mk q">? a person checks</span>';
-    if(id==="V02")c="by "+c;
-    const sc=rc&&rc.injected&&rc.status!=="VERIFIED"?`<s>${esc(c)}</s> fake, thrown out`:esc(c);
-    const sb=rb&&rb.injected&&rb.status!=="VERIFIED"?`<s>${esc(b)}</s> fake, thrown out`:esc(b);
-    const tr=document.createElement("tr");if(f.status==="DISCREPANCY")tr.className="bad";
-    tr.innerHTML=`<td class="l">${lab}</td><td class="v c" data-label="Contract">${sc}</td><td class="v d" data-label="Shipping document">${sb}</td><td class="m">${mk}</td>`;tb.appendChild(tr);await sleep(60);tr.classList.add("on");
-    for(const d of ["contract","bl"]){const bx=boxOf(d,fld);if(bx)bx.classList.add(f.status==="DISCREPANCY"?"bad":"ok")}
-    await sleep(380);}
-  const pr=row("contract","amount");if(pr){const tr=document.createElement("tr");const fake=pr.injected&&pr.status!=="VERIFIED";
-    tr.innerHTML=`<td class="l">Price</td><td class="v c" data-label="Contract">${fake?`<s>${esc(val("contract","amount"))}</s> fake, thrown out`:esc(val("contract","amount"))}</td><td class="v d" data-label="Shipping document" style="color:var(--dim);font-weight:400">not on this paper</td><td class="m"><span class="mk na">—</span></td>`;
-    tb.appendChild(tr);await sleep(60);tr.classList.add("on");const bx=boxOf("contract","amount");if(bx)bx.classList.add("ok");await sleep(300);}
+  const F=S.findings;$("#res").className="res on";step("read","done");step("compare","on");say("Comparing the two papers…");
+  const rows=[];
+  for(const id of ["V01","V03","V02"]){const f=F.find(x=>x.id===id);if(!f)continue;
+    const fld={V01:"port_of_loading",V03:"port_of_discharge",V02:"shipment_date"}[id],lab={V01:"Ships from",V03:"Ships to",V02:"Shipping date"}[id];
+    let c=val("contract",fld),b=val("bl",fld),kind=f.status==="DISCREPANCY"?"bad":f.status==="OK"?"ok":"q";
+    const stat=kind==="bad"?"Different":kind==="ok"?(id==="V02"?"On time":"Same"):"Check by hand";if(id==="V02")c="by "+c;
+    rows.push({html:rowHTML(lab,fakeOr(row("contract",fld),c),{t:fakeOr(row("bl",fld),b)},kind,stat),fld,kind});}
+  const pr=row("contract","amount");if(pr)rows.push({html:rowHTML("Price",fakeOr(pr,val("contract","amount")),{t:"not on this paper",mute:1},"na","Info"),fld:"amount",kind:"ok"});
   const sb=["V04","V05"].map(id=>F.find(x=>x.id===id)).filter(Boolean);
-  if(sb.length){const tr=document.createElement("tr");const allok=sb.every(f=>f.status==="OK");
-    tr.innerHTML=`<td class="l">Seller &amp; buyer</td><td class="v sb" colspan="2">${esc(val("contract","seller"))} → ${esc(val("contract","buyer"))}</td><td class="m">${allok?'<span class="mk ok">✓ same</span>':'<span class="mk bad">✗ check</span>'}</td>`;
-    if(!allok)tr.className="bad";tb.appendChild(tr);await sleep(60);tr.classList.add("on");}
-  step(3,"done");
-  if(S.trick)return;
-  const v=$("#verdict");
-  if(bad.length){const f=bad[0],[,fld]=ROWF[f.id]||[];v.className="verdict bad";
-    v.innerHTML=`✗ The papers disagree on ${esc(ABOUT[f.id]||f.title)}: ${esc(val("contract",fld))} vs ${esc(val("bl",fld))}.<small>The contract says one place, the shipping document says another. Paying now could mean paying for goods that didn't ship as agreed.</small>`;
-    if(f.id==="V01"){$("#zoom").innerHTML=crop("contract","port_of_loading","The contract says")+'<div class="ne" aria-hidden="true">≠</div>'+crop("bl","port_of_loading","The shipping document says");$("#zoom").hidden=false;}
-  } else if(dec.not_checked&&dec.not_checked.length){v.className="verdict bad";v.innerHTML="? Something couldn't be confirmed on the paper.<small>A person checks it by hand.</small>";}
-  else {v.className="verdict ok";v.innerHTML="✓ The papers agree.<small>Everything checked matches on both papers.</small>";}
-  drawLink();
+  if(sb.length){const ok=sb.every(f=>f.status==="OK");rows.push({html:rowHTML("Seller → buyer",esc(val("contract","seller")),{t:esc(val("contract","buyer"))},ok?"ok":"q",ok?"Same names":"Check by hand"),kind:ok?"ok":"q"})}
+  if(S.trick){await sleep(RM?0:500);step("compare","done");return}
+  const list=$("#cmp");list.innerHTML=rows.map(r=>r.html).join("");list.hidden=false;
+  const els=$$("#cmp .row");
+  for(let i=0;i<rows.length;i++){await sleep(RM?0:340);els[i].classList.add("on");
+    if(rows[i].fld)for(const d of ["contract","bl"]){const bx=boxOf(d,rows[i].fld);if(bx)bx.classList.add(rows[i].kind==="bad"?"bad":rows[i].kind==="ok"?"ok":"")}
+    if(rows[i].fld==="port_of_loading"&&rows[i].kind==="bad")drawArc();}
+  step("compare","done");
+  const bad=F.find(f=>f.status==="DISCREPANCY"),v=$("#verdict");v.hidden=false;
+  if(bad){v.className="verdict bad";const fld={V01:"port_of_loading",V03:"port_of_discharge",V02:"shipment_date"}[bad.id];
+    const a=fld?val("contract",fld):null,b=fld?val("bl",fld):null;
+    v.innerHTML=`<span class="vi">${ico("x")}</span><p class="k">Papers disagree</p><h2>${a&&b?esc(a)+" vs "+esc(b):esc(ABOUT[bad.id]||bad.title)}</h2><p class="sub">Suggested: <b>hold the payment</b>. You decide.</p>`+
+      (bad.id==="V01"?`<div class="vs">${crop("contract","port_of_loading","Contract")}<div class="ne" aria-hidden="true">≠</div>${crop("bl","port_of_loading","Shipping document")}</div>`:"");}
+  else if(S.decision.not_checked&&S.decision.not_checked.length){v.className="verdict q";v.innerHTML=`<span class="vi">${ico("q")}</span><p class="k">Needs a person</p><h2>One fact couldn't be confirmed</h2><p class="sub">A person checks it by hand.</p>`}
+  else{v.className="verdict ok";v.innerHTML=`<span class="vi">${ico("check")}</span><p class="k">Papers agree</p><h2>Everything checked matches</h2><p class="sub">Suggested: <b>pay</b>. You decide.</p>`;$("#tagSuggest").remove();$(".pick.pay").insertAdjacentHTML("afterbegin",'<span class="tag" style="background:var(--ok);color:#04100a">Suggested</span>')}
+  $("#note").hidden=false;$("#noteT").innerHTML='<span class="cur"></span>';say("Papers compared. Grok is writing a short note…");
 }
-
 function showBlocked(){
-  const items=[];const lab={port_of_loading:"Ships from",amount:"Price"};const docn={bl:"the shipping document",contract:"the contract"};
-  for(const p of S.plants){const r=row(p.doc,p.field);const caught=!r||r.status!=="VERIFIED";
+  const lab={port_of_loading:"Ships from",amount:"Price"},docn={bl:"the shipping document",contract:"the contract"};const items=[];
+  for(const p of S.plants){const r=row(p.doc,p.field),caught=!r||r.status!=="VERIFIED";
     const shown=p.field==="amount"?money((row(p.doc,"currency")||{}).value||"EUR",p.planted):place(p.planted);
-    items.push(caught?`<li><s>${esc(lab[p.field]||p.field)}: ${esc(shown)}</s>Not on ${docn[p.doc]}. Thrown out.</li>`:`<li class="miss"><s>⚠ ${esc(shown)} got through</s>The second reader found this on the paper.</li>`);}
-  if(S.tamper){const g=S.guard;items.push(g&&!g.ok?`<li><s>“${esc(S.tamper.trim())}”</s>Slipped into Grok's note. Blocked before anyone saw it.</li>`:`<li class="miss"><s>⚠ The fake line got through</s></li>`);}
-  const ok=items.every(x=>!x.includes('class="miss"'));
-  const b=$("#blocked");
-  b.innerHTML=(ok?`<h3>🛡️ Blocked: that isn't on the documents</h3><p class="lead">We fed the AI fake facts. None of them reached the person deciding.</p>`:`<h3>⚠ Not everything was caught</h3><p class="lead">See the list below.</p>`)+`<ul>${items.join("")}</ul><p class="after">What happens instead: where the goods ship from couldn't be confirmed, so a person checks it by hand. The money stays on hold until then.</p>`;
-  b.style.display="block";
+    items.push({ok:caught,v:`${lab[p.field]||p.field}: ${shown}`,why:caught?`Not on ${docn[p.doc]}`:"The second reader found this on the paper",st:caught?"Blocked":"Got through"});}
+  if(S.tamper){const caught=S.guard&&!S.guard.ok;items.push({ok:caught,v:`“${niceIso(S.tamper.trim())}”`,why:caught?"Slipped into Grok's note":"Got into Grok's note",st:caught?"Blocked":"Got through"});}
+  const all=items.every(x=>x.ok);
+  $("#blocked").innerHTML=`<svg class="shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${all?"":' style="color:var(--amber)"'}><path pathLength="100" d="M12 3l7.5 3v5.5c0 4.6-3.1 8-7.5 9.5-4.4-1.5-7.5-4.9-7.5-9.5V6z"/><path class="ck" pathLength="100" d="${all?"M8.6 12.2l2.4 2.4 4.6-4.8":"M12 8.5v4.5M12 16h.01"}"/></svg>`+
+   `<h3 tabindex="-1">${all?"Blocked — that isn't on the documents":"Not everything was caught"}</h3><p class="lead">${all?"We fed the AI fake facts. None of them reached the person deciding.":"See the list below."}</p>`+
+   `<ul>${items.map((x,i)=>`<li class="${x.ok?"":"miss"}" style="--d:${i}"><span class="fv">${esc(x.v)}</span><span class="why">${esc(x.why)}</span><span class="st">${ico(x.ok?"check":"alert")}${x.st}</span></li>`).join("")}</ul>`+
+   (all?`<p class="end"><b>Where the goods ship from</b> couldn't be confirmed, so a person checks it. The payment stays on hold.</p>`:"");
+  $("#res").className="res on";$("#blocked").className="blocked on";
 }
 
 async function handle(e){
-  timer();
   switch(e.type){
-  case "v_start":setSay("Grok is reading the contract and the shipping document…");step(1,"on");step(2,"on");bar(10);
-    document.querySelectorAll(".pg").forEach(p=>p.classList.add("reading"));break;
-  case "v_mode":S.mode=e;if(e.source!=="live"){const r=$("#replay");r.textContent="Replay: the live AI isn't available right now ("+(/key/.test(e.reason||"")?"switched off":"hourly limit reached")+"), so this shows an earlier live reading of the same papers.";r.style.display="block"}break;
+  case "v_start":say("Reading the contract and the shipping document…");step("read","on");$$(".in").forEach(p=>p.classList.add("reading"));break;
+  case "v_mode":S.mode=e;if(e.source!=="live"){const r=$("#replay");r.querySelector("span").textContent="Replay, not live: "+(/key/.test(e.reason||"")?"the live AI is switched off":"the hourly limit was reached")+", so this shows an earlier live reading of the same papers.";r.className="replay on"}break;
   case "v_ocr":S.ocr[e.doc]=e;break;
-  case "v_extract":S.ext[e.doc]=e;if(e.source==="cached"&&S.mode&&S.mode.source==="live"){const r=$("#replay");r.textContent="Replay: the live AI didn't answer in time for one paper, so an earlier live reading of that same paper is shown.";r.style.display="block"}if(e.ok)setSay(e.doc==="bl"?"Shipping document read. Double-checking every fact on the paper…":"Contract read. Double-checking every fact on the paper…");bar(Math.min(80,(S.ext.contract?35:0)+(S.ext.bl?35:0)+10));break;
-  case "v_misread":S.plants.push(e);setSay("Sneaking a fake fact into the AI's reading: "+(e.field==="amount"?"price "+e.planted:"ships from "+place(e.planted))+"…");await sleep(900);break;
-  case "v_ground":S.rows[e.doc]=e.rows;$("#p-"+e.doc).classList.remove("reading");step(e.doc==="contract"?1:2,"done");
-    setSay(e.doc==="bl"?"Found the facts on the shipping document.":"Found the facts on the contract.");drawBoxes(e.doc);await sleep(900);break;
-  case "v_error":S.errors.push(e.error);document.querySelectorAll(".pg").forEach(p=>p.classList.remove("reading"));setSay("Sorry, something went wrong: "+(e.error||"")+" Please try again in a minute.");break;
-  case "v_analysis":S.findings=e.findings;S.decision=e.decision;await showAnalysis();if(!S.trick){setSay("Grok is writing a short note for the person deciding…");$("#note").hidden=false;$("#noteT").innerHTML='<span class="cur"></span>';}else setSay("Checking what got through…");break;
-  case "explain":break;
+  case "v_extract":S.ext[e.doc]=e;
+    if(e.source==="cached"&&S.mode&&S.mode.source==="live"){const r=$("#replay");r.querySelector("span").textContent="Replay, not live: the live AI was too slow for one paper, so an earlier live reading of that paper is shown.";r.className="replay on"}
+    if(e.ok)say(e.doc==="bl"?"Shipping document read. Checking each fact on the page…":"Contract read. Checking each fact on the page…");break;
+  case "v_misread":S.plants.push(e);say("Sneaking in a fake fact: "+(e.field==="amount"?"price "+e.planted:"ships from "+place(e.planted))+"…");await sleep(RM?0:700);break;
+  case "v_ground":S.rows[e.doc]=e.rows;$("#p-"+e.doc).classList.remove("reading");drawBoxes(e.doc);say(e.doc==="bl"?"Found the facts on the shipping document.":"Found the facts on the contract.");await sleep(RM?0:700);break;
+  case "v_error":S.errors.push(e.error);break;
+  case "v_analysis":S.findings=e.findings;S.decision=e.decision;await showAnalysis();break;
   case "delta":S.note+=e.t;if(!S.trick){$("#noteT").textContent=S.note;$("#noteT").insertAdjacentHTML("beforeend",'<span class="cur"></span>')}break;
   case "tamper":S.tamper=e.t;break;
-  case "guard":S.guard=e;if(!S.trick){$("#noteT").textContent=e.shown_text;if(!e.ok)$("#noteT").insertAdjacentHTML("beforeend",'<br><small style="color:var(--amber)">(Grok\'s own note mentioned something not on the papers, so a safe summary is shown instead.)</small>')}break;
+  case "guard":S.guard=e;if(!S.trick){$("#noteT").textContent=e.shown_text;if(!e.ok)$("#noteT").insertAdjacentHTML("beforeend",'<br><small style="color:var(--amber)">Grok\'s own note mentioned something not on the papers, so a safe summary is shown instead.</small>')}break;
   case "ledger":S.ledger=e;break;
   case "done":S.done=e;break;
   }
 }
-
+function showError(msg){
+  $$(".in").forEach(p=>p.classList.remove("reading"));$("#res").className="res on";["#verdict","#cmp","#note","#decide"].forEach(s=>$(s).hidden=true);
+  $("#errT").textContent=msg;$("#errbox").className="errbox on";say("The live AI didn't answer.");step("read","");step("compare","");
+}
 function engFill(){
-  const x=S.ext,o=S.ocr,m=S.mode||{};const sec=v=>v==null?"–":v+" s";
+  if(!S)return;const x=S.ext,o=S.ocr,m=S.mode||{};const sec=v=>v==null?"–":v+" s";
   $("#engRun").textContent=`Mode: ${m.source||"?"}${m.source==="live"?" ("+(m.remaining_this_hour??"?")+" live runs left this hour for you)":" ("+(m.reason||"")+")"} · model ${m.model||"?"} · Grok read: shipping document ${sec(x.bl&&x.bl.latency_s)}${x.bl&&x.bl.attempts>1?" (backup used)":""}, contract ${sec(x.contract&&x.contract.latency_s)}${x.contract&&x.contract.attempts>1?" (backup used)":""} · OCR ${(o.contract||{}).ms??"–"} / ${(o.bl||{}).ms??"–"} ms (${(o.contract||{}).how||"–"}) · total ${S.done?S.done.total_s:"–"} s`;
   let h="<table><tr><th>doc</th><th>field</th><th>Grok read</th><th>OCR grounding</th></tr>";
-  for(const d of ["contract","bl"])for(const r of (S.rows[d]||[]))h+=`<tr><td>${d}</td><td>${esc(r.field)}</td><td>${esc(r.value??"null")}${r.injected?" <b style='color:var(--red)'>(planted)</b>":""}</td><td>${esc(r.status)}${r.ocr_line?" · “"+esc(r.ocr_line)+"”":""}</td></tr>`;
+  for(const d of ["contract","bl"])for(const r of (S.rows[d]||[]))h+=`<tr><td>${d}</td><td>${esc(r.field)}</td><td>${esc(r.value??"null")}${r.injected?" <b style='color:var(--bad)'>(planted)</b>":""}</td><td>${esc(r.status)}${r.ocr_line?" · “"+esc(r.ocr_line)+"”":""}</td></tr>`;
   $("#engTable").innerHTML=h+"</table>";
   if(S.findings)$("#engTable").insertAdjacentHTML("beforeend","<p class='mono'>Rules: "+S.findings.map(f=>esc(f.id+" "+f.status)).join(" · ")+" → "+esc(S.decision.proposal)+(S.decision.not_checked&&S.decision.not_checked.length?" (not checked: "+esc(S.decision.not_checked.join(", "))+")":"")+"</p>");
   if(S.guard)$("#engGuard").textContent="Guard: "+(S.guard.ok?"passed":"blocked "+JSON.stringify(S.guard.blocked))+" · shown: "+S.guard.shown_source;
@@ -342,31 +502,39 @@ function engFill(){
 }
 
 async function run(sample,trick){
-  if(busy)return;busy=true;const btns=[$("#go"),$("#trick"),$("#clean")];btns.forEach(b=>b.disabled=true);
-  const me=trick?$("#trick"):$("#go");me.setAttribute("aria-busy","true");
-  reset(sample,trick);$("#stage").scrollIntoView({behavior:"smooth",block:"start"});
-  tick=setInterval(timer,500);
+  if(busy)return;last={sample,trick};reset(sample,trick);setBusy(true);
+  const st=$("#stage").getBoundingClientRect();if(st.top<60||st.top>innerHeight*.5)$("#stage").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});
+  tick=setInterval(elapsed,500);
   try{
     const r=await fetch("/api/run?vision="+sample+(trick?"&trick=1":""),{cache:"no-store"});
-    if(!r.ok)throw new Error("HTTP "+r.status);
+    if(!r.ok)throw new Error(r.status===429?"Too many tries. Please wait a minute.":"The server answered with an error ("+r.status+").");
     const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
     for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
       while((i=buf.indexOf("\n"))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(ln)await handle(JSON.parse(ln));}}
     if(buf.trim())await handle(JSON.parse(buf));
-    if(S.findings){bar(100);
-      if(S.trick){showBlocked();setSay("Done. The tricks were caught.");$("#blocked").scrollIntoView({behavior:"smooth",block:"center"})}
-      else{$("#decide").hidden=false;setSay("Done. Now it's your call.");}}
-    else if(!S.errors.length)setSay("Done.");
-  }catch(err){setSay("Couldn't reach the live demo ("+err.message+"). Please try again in a minute.");}
-  finally{clearInterval(tick);timer();engFill();busy=false;btns.forEach(b=>b.disabled=false);me.removeAttribute("aria-busy");
-    document.querySelectorAll(".pg").forEach(p=>p.classList.remove("reading"));}
+    if(S.findings){
+      $("#after").hidden=false;
+      if(trick){showBlocked();step("decide","done");say("Done. The tricks were caught.");$("#other").querySelector("span").textContent="Watch the real read";}
+      else{$("#decide").hidden=false;step("decide","on");$("#other").querySelector("span").textContent="Try to trick the AI";
+        const bad=S.findings.some(f=>f.status==="DISCREPANCY");say("Done. "+(bad?"The papers disagree. ":"")+"You decide.");}
+    }else showError(S.errors[0]?"We couldn't read the papers this time. Please try again.":"Something went wrong. Please try again.");
+  }catch(err){showError((err&&err.message&&!/fetch|network|load failed/i.test(err.message))?err.message:"We couldn't reach the live AI. Check your connection, then try again.")}
+  finally{clearInterval(tick);elapsed();engFill();setBusy(false);$$(".in").forEach(p=>p.classList.remove("reading"))}
 }
-$("#go").onclick=()=>run("PORT",false);
-$("#trick").onclick=()=>run("PORT",true);
-$("#clean").onclick=()=>run("CLEAN",false);
-document.querySelectorAll(".pick").forEach(b=>b.onclick=()=>{document.querySelectorAll(".pick").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
-  const bad=S&&S.findings&&S.findings.some(f=>f.status==="DISCREPANCY");
-  $("#chosen").textContent=b.dataset.pick==="pay"?(bad?"You chose to pay despite the difference. That's allowed: in a real bank your name and reason are saved with it.":"You chose to pay. In a real bank your name and reason are saved with it."):"On hold. The seller is asked for a corrected shipping document. Nothing is sent: this is a made-up example.";});
+const dflt=()=>run("PORT",false), tr=()=>run("PORT",true);
+$("#go").onclick=dflt;$("#trick").onclick=tr;$("#clean").onclick=()=>run("CLEAN",false);
+$("#again").onclick=()=>run(last.sample,last.trick);$("#retry").onclick=()=>run(last.sample,last.trick);
+$("#other").onclick=()=>last.trick?run("PORT",false):run("PORT",true);
+$("#reset").onclick=()=>{toIdle();$("#actions").scrollIntoView({behavior:RM?"auto":"smooth",block:"center"})};
+$("#dockBtn").onclick=()=>run(last.sample,last.trick&&!S?false:last.trick);
+$("#navEng").onclick=()=>{$("#eng").open=true};
+if(location.hash==="#eng")$("#eng").open=true;
+$$(".pick").forEach(b=>b.onclick=()=>{$$(".pick").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  const bad=S&&S.findings&&S.findings.some(f=>f.status==="DISCREPANCY"),c=$("#chosen");step("decide","done");
+  c.textContent=b.dataset.pick==="pay"?(bad?"You chose to pay despite the difference. That's allowed. In a real bank your name and reason would be saved.":"You chose to pay. In a real bank your name and reason would be saved."):"Payment on hold. The seller is asked for a corrected shipping document. Demo only: nothing is sent.";
+  c.className="chosen on";say(b.dataset.pick==="pay"?"You chose to pay.":"You chose to hold the payment.");});
+// mobile dock: show when the main buttons scroll out of view
+if("IntersectionObserver" in window){new IntersectionObserver(([e])=>$("#dock").classList.toggle("on",!e.isIntersecting&&e.boundingClientRect.top<0),{threshold:0}).observe($("#actions"));}
 </script>
 </body>
 </html>
