@@ -16,6 +16,8 @@ Then press **Try to trick the AI**: the demo feeds Grok's reading a fake port (H
 
 ![Grok reads two synthetic scans, the Rotterdam/Antwerp difference lights up red, and a person decides](docs/vision.gif)
 
+<sub>Desktop and mobile views of the live page (6 Dec 2026): [`docs/screen-desktop.png`](docs/screen-desktop.png), [`docs/screen-mobile.png`](docs/screen-mobile.png). Lighthouse on the hosted page: performance, accessibility, best practices and SEO all 100 on mobile and desktop.</sub>
+
 How it is safe, in one line each:
 
 1. **Grok reads the scans** (live `grok-4.7` vision, strict JSON output), copying each value and the line it came from.
