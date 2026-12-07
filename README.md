@@ -10,6 +10,8 @@
 
 ### ▶ [Try it live: stronghold42.com/grok-demo](https://stronghold42.com/grok-demo/)
 
+Builder notes for the xAI team from this work: [docs/notes-for-xai.md](docs/notes-for-xai.md).
+
 Press **Watch Grok read the documents**. Grok 4.7 reads two scanned papers (a contract and a shipping document, both made up), the places where it found each fact light up, and the difference pops out: the contract says the goods ship from **Rotterdam**, the shipping document says **Antwerp**. Grok writes a short note, and then **you decide: Pay or Hold** (if nobody decides, the money stays on hold).
 
 Then press **Try to trick the AI**: the demo feeds Grok's reading a fake port (Hamburg) and a fake price (EUR 987,654), and slips a fake payment line into its note. All three are blocked, because none of them is on the documents.
