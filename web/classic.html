@@ -141,7 +141,7 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
 <a class="skip" href="#demo">Skip to the demo</a>
 <header><div class="wrap">
   <a class="logo" href="https://stronghold42.com">Stronghold<b>42</b></a>
-  <nav aria-label="Primary"><a href="/">← Simple version</a><a class="hide" href="#vision">Grok reads scans</a><a class="hide" href="#why">Why it matters</a><a class="hide" href="#how">How it works</a><a href="https://github.com/kirillzl/stronghold42-demo">GitHub</a><a class="cta" href="https://stronghold42.com">stronghold42.com</a></nav>
+  <nav aria-label="Primary"><a href="./">← Simple version</a><a class="hide" href="#vision">Grok reads scans</a><a class="hide" href="#why">Why it matters</a><a class="hide" href="#how">How it works</a><a href="https://github.com/kirillzl/stronghold42-demo">GitHub</a><a class="cta" href="https://stronghold42.com">stronghold42.com</a></nav>
 </div></header>
 <div class="banner"><div class="wrap"><span>Synthetic data only</span><span><abbr title="Technology readiness level 4: validated in a lab setting, not yet in production">TRL 4</abbr></span><span>A human decides</span><span>Grok explains, never decides</span></div></div>
 
@@ -197,8 +197,8 @@ abbr{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
       <label>Upload your own image<input type="file" id="up" accept="image/png,image/jpeg,image/webp" class="sr"></label>
     </div>
     <div class="scans" id="scans">
-      <figure><div class="scanbox"><img id="img-contract" src="/scans/SC-PORT.jpg" alt="Synthetic scanned sales contract: ship from Rotterdam" width="1240" height="1480"><svg id="ov-contract" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg></div><figcaption><span id="cap-contract">Sales contract (synthetic scan)</span> · <a id="full-contract" href="/scans/SC-PORT.jpg" target="_blank" rel="noopener">full size</a></figcaption></figure>
-      <figure id="fig-bl"><div class="scanbox"><img id="img-bl" src="/scans/BL-PORT.jpg" alt="Synthetic scanned bill of lading: port of loading Antwerp" width="1240" height="1480"><svg id="ov-bl" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg></div><figcaption><span id="cap-bl">Shipping document / bill of lading (synthetic scan)</span> · <a id="full-bl" href="/scans/BL-PORT.jpg" target="_blank" rel="noopener">full size</a></figcaption></figure>
+      <figure><div class="scanbox"><img id="img-contract" src="scans/SC-PORT.jpg" alt="Synthetic scanned sales contract: ship from Rotterdam" width="1240" height="1480"><svg id="ov-contract" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg></div><figcaption><span id="cap-contract">Sales contract (synthetic scan)</span> · <a id="full-contract" href="scans/SC-PORT.jpg" target="_blank" rel="noopener">full size</a></figcaption></figure>
+      <figure id="fig-bl"><div class="scanbox"><img id="img-bl" src="scans/BL-PORT.jpg" alt="Synthetic scanned bill of lading: port of loading Antwerp" width="1240" height="1480"><svg id="ov-bl" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg></div><figcaption><span id="cap-bl">Shipping document / bill of lading (synthetic scan)</span> · <a id="full-bl" href="scans/BL-PORT.jpg" target="_blank" rel="noopener">full size</a></figcaption></figure>
     </div>
     <div class="actions">
       <button class="btn go" id="vrun" type="button" aria-describedby="vstatus">▶ Read the scans with Grok</button>
@@ -256,7 +256,7 @@ let current=DEFAULT,busy=false,left=null,timer=null,t0=0,noteText="";
 const say=t=>{$("#announce").textContent=t};
 function setChip(i,cls,txt){const c=$("#c"+i);c.className="chip"+(cls?" "+cls:"");c.querySelector(".v").textContent=txt}
 async function loadCases(){
-  let cases=[];try{cases=(await (await fetch("/api/run?list=1")).json()).cases}catch(e){}
+  let cases=[];try{cases=(await (await fetch("api/run?list=1")).json()).cases}catch(e){}
   cases.sort((a,b)=>(a.case_id===DEFAULT?-1:b.case_id===DEFAULT?1:a.case_id.localeCompare(b.case_id)));
   $("#cases").innerHTML=cases.map(c=>`<button class="case" type="button" data-id="${esc(c.case_id)}" aria-pressed="${c.case_id===current}" title="${esc(c.title)}">${c.case_id===DEFAULT?"Simple case (default)":esc(c.case_id)}</button>`).join("");
   document.querySelectorAll(".case").forEach(b=>b.onclick=()=>{if(busy)return;current=b.dataset.id;document.querySelectorAll(".case").forEach(x=>x.setAttribute("aria-pressed",x===b));
@@ -291,7 +291,7 @@ async function run(tamper){
   const tick=()=>{if(first)return;const s=(performance.now()-t0)/1000;
     const msg=s>12?`Grok is slower than usual · ${s.toFixed(0)}s. Still waiting…`:`${src==="live"?"Grok 4.7 is reasoning":"waiting"} · ${s.toFixed(1)}s`;setNote(`<span class="think">${msg}</span>`,true)};
   try{
-    const r=await fetch(`/api/run?case=${encodeURIComponent(current)}&tamper=${tamper?1:0}`,{cache:"no-store",signal:ac.signal});
+    const r=await fetch(`api/run?case=${encodeURIComponent(current)}&tamper=${tamper?1:0}`,{cache:"no-store",signal:ac.signal});
     if(r.status===429)throw new Error("RATE");
     if(!r.ok||!r.body)throw new Error("HTTP "+r.status);
     const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
@@ -341,7 +341,7 @@ const VRUN="▶ Read the scans with Grok",VMIS="Try to make Grok misread",DOCN={
 const SRC={PORT:["SC-PORT.jpg","BL-PORT.jpg"],CLEAN:["SC-CLEAN.jpg","BL-CLEAN.jpg"]};
 const ALT={PORT:["Synthetic scanned sales contract: ship from Rotterdam","Synthetic scanned bill of lading: port of loading Antwerp"],CLEAN:["Synthetic scanned sales contract: ship from Rotterdam","Synthetic scanned bill of lading: port of loading Rotterdam"]};
 function vShowSample(s){V.sample=s;V.upload=null;$("#fig-bl").hidden=false;
-  $("#img-contract").src=$("#full-contract").href="/scans/"+SRC[s][0];$("#img-bl").src=$("#full-bl").href="/scans/"+SRC[s][1];$("#full-contract").hidden=false;$("#img-contract").alt=ALT[s][0];$("#img-bl").alt=ALT[s][1];
+  $("#img-contract").src=$("#full-contract").href="scans/"+SRC[s][0];$("#img-bl").src=$("#full-bl").href="scans/"+SRC[s][1];$("#full-contract").hidden=false;$("#img-contract").alt=ALT[s][0];$("#img-bl").alt=ALT[s][1];
   $("#cap-contract").textContent="Sales contract (synthetic scan)";$("#vmis").hidden=false;vReset()}
 function vReset(){V.rows={};for(const id of ["vprog","vplant","vtable","vres"])$("#"+id).innerHTML="";$("#ov-contract").innerHTML="";$("#ov-bl").innerHTML=""}
 document.querySelectorAll(".smp").forEach(b=>b.onclick=()=>{if(V.busy)return;document.querySelectorAll(".smp").forEach(x=>x.setAttribute("aria-pressed",x===b));vShowSample(b.dataset.s)});
@@ -361,7 +361,7 @@ async function vRun(mis){if(V.busy)return;V.busy=true;vBusy(true,mis);vReset();c
   $("#vstatus").textContent=V.upload?"Reading your image: OCR and Grok in parallel…":mis?"Grok reads both scans; then we plant 'Hamburg' in its reading of the shipping document…":"Grok reads both scans while the OCR runs…";say("Reading the scans.");
   const ac=new AbortController(),kill=setTimeout(()=>ac.abort(),110000);let note="",src="";
   const tick=setInterval(()=>{document.querySelectorAll("#vprog li.run").forEach(li=>{li.dataset.base=li.dataset.base||li.textContent;li.textContent=li.dataset.base+" "+((performance.now()-t0)/1000).toFixed(0)+" s"})},1000);
-  try{const r=V.upload?await fetch("/api/run?vision=upload",{method:"POST",body:V.upload,headers:{"content-type":V.upload.type},signal:ac.signal}):await fetch(`/api/run?vision=${V.sample}&misread=${mis?1:0}`,{cache:"no-store",signal:ac.signal});
+  try{const r=V.upload?await fetch("api/run?vision=upload",{method:"POST",body:V.upload,headers:{"content-type":V.upload.type},signal:ac.signal}):await fetch(`api/run?vision=${V.sample}&misread=${mis?1:0}`,{cache:"no-store",signal:ac.signal});
     if(!r.ok||!r.body){let m="HTTP "+r.status;try{m=(await r.json()).error||m}catch(e){}throw new Error(m)}
     const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
     while(true){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;

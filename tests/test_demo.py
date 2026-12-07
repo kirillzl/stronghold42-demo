@@ -430,9 +430,22 @@ class SimplePageTests(unittest.TestCase):
     """The front page is for non-specialists: one story, one main button, technical detail behind one expander."""
     html = (Path(__file__).resolve().parent.parent / "web" / "index.html").read_text(encoding="utf-8")
 
+    def test_works_under_a_base_path(self):
+        """The page is served at / and at https://stronghold42.com/grok-demo/, so no root-absolute URLs."""
+        import re
+        for name in ("index.html", "classic.html"):
+            h = (Path(__file__).resolve().parent.parent / "web" / name).read_text(encoding="utf-8")
+            h = re.sub(r"data:[a-z/+-]+;base64,[A-Za-z0-9+/=]+", "data:", h)
+            self.assertFalse(re.findall(r"""(?:src|href|action)=["']/(?!/)""", h), name)
+            self.assertFalse(re.findall(r"""(?:fetch\(|url\()\s*[`"']?/(?!/)""", h), name)
+            self.assertFalse(re.findall(r"""["'`]/(?:api|scans)/""", h), name)
+        self.assertIn('<link rel="canonical" href="https://stronghold42.com/grok-demo/">', self.html)
+        self.assertIn('content="https://stronghold42.com/grok-demo/og.png"', self.html)
+        self.assertIn('href="https://stronghold42.com/"', self.html)  # link back to the main site
+
     def test_story_and_buttons(self):
         for needle in ("EUR 250,000", "Watch Grok read the documents", "Try to trick the AI", "You decide",
-                       "If nobody decides, the payment stays on hold", "How it works (for engineers)", 'href="/classic.html"',
+                       "If nobody decides, the payment stays on hold", "How it works (for engineers)", 'href="classic.html"',
                        "&trick=1", 'aria-live="polite"', "prefers-reduced-motion", 'lang="en-GB"'):
             self.assertIn(needle, self.html)
 
@@ -453,7 +466,7 @@ class VisionPageTests(unittest.TestCase):
     def test_vision_section(self):
         html = (Path(__file__).resolve().parent.parent / "web" / "classic.html").read_text(encoding="utf-8")
         for needle in ('id="vision"', 'id="vrun"', 'id="vmis"', 'accept="image/png,image/jpeg,image/webp"',
-                       "never stored or logged", "/scans/SC-PORT.jpg"):
+                       "never stored or logged", "scans/SC-PORT.jpg"):
             self.assertIn(needle, html)
         for f in vz.TRUTH:
             self.assertTrue((vz.SCANS / f).exists())

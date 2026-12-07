@@ -8,7 +8,7 @@
 
 **A bank is about to pay EUR 250,000 for a shipment. The papers disagree. Watch AI catch it.**
 
-### ▶ [Try it live: stronghold42-demo.vercel.app](https://stronghold42-demo.vercel.app)
+### ▶ [Try it live: stronghold42.com/grok-demo](https://stronghold42.com/grok-demo/)
 
 Press **Watch Grok read the documents**. Grok 4.7 reads two scanned papers (a contract and a shipping document, both made up), the places where it found each fact light up, and the difference pops out: the contract says the goods ship from **Rotterdam**, the shipping document says **Antwerp**. Grok writes a short note, and then **you decide: Pay or Hold** (if nobody decides, the money stays on hold).
 
@@ -26,7 +26,7 @@ How it is safe, in one line each:
 4. **A guard checks Grok's note**: any number or date that is not in the facts gets the note replaced.
 5. **A person decides**, and every step goes into a tamper-evident log.
 
-No install, no key. All the technical detail is behind "How it works (for engineers)" on the page. The earlier text-only flow (letter-of-credit field 44E, MT707 amendments, "Try to make Grok lie") and image upload are on the [classic view](https://stronghold42-demo.vercel.app/classic.html).
+No install, no key. All the technical detail is behind "How it works (for engineers)" on the page. The earlier text-only flow (letter-of-credit field 44E, MT707 amendments, "Try to make Grok lie") and image upload are on the [classic view](https://stronghold42.com/grok-demo/classic.html).
 
 ### Why this matters (sourced)
 
@@ -239,7 +239,7 @@ Released under the MIT License (see `LICENSE`).
 
 ## Hosted demo (`web/`, `api/run.py`)
 
-The page at <https://stronghold42-demo.vercel.app> is `web/index.html` (plain-language front page; `web/classic.html` is the technical view) plus one Vercel Python function, `api/run.py`
+The page at <https://stronghold42.com/grok-demo/> (also served from its own Vercel project at <https://stronghold42-demo.vercel.app>; the stronghold42 project proxies `/grok-demo/*` to it with a routing rule, and every URL in the page is relative so both addresses work) is `web/index.html` (plain-language front page; `web/classic.html` is the technical view) plus one Vercel Python function, `api/run.py`
 (plain ASGI, no web framework). It reuses the same `s42demo` engine and guard and streams NDJSON events: deterministic
 findings and proposal, the Grok note token by token (`stream: true` on the Responses API), the guard verdict, and a
 hash-chained ledger for the run. The xAI key is a Vercel sensitive environment variable, used server-side only.
