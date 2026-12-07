@@ -684,11 +684,6 @@ async def app(scope, receive, send):
         return await _send_json(send, 200, await asyncio.to_thread(_diag))
     if qs.get("list"):
         return await _send_json(send, 200, {"cases": _cases()})
-    if (qs.get("whoami") or [""])[0] == "tmp-diag":  # TEMPORARY: compares which IP headers survive the stronghold42.com proxy
-        h8 = lambda v: hashlib.sha256(v.encode()).hexdigest()[:8] if v else None
-        return await _send_json(send, 200, {k: h8(headers.get(k, "").split(",")[0].strip()) for k in
-                                            ("x-real-ip", "x-forwarded-for", "x-vercel-forwarded-for", "forwarded")} |
-                                {"xff_hops": len([x for x in headers.get("x-forwarded-for", "").split(",") if x.strip()])})
     case_id = (qs.get("case") or ["TC-SYN-PORT-01"])[0]
     if not CASE_RE.match(case_id) or case_id not in {c["case_id"] for c in _cases()}:
         return await _send_json(send, 404, {"error": "unknown case"})
