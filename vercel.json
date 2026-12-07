@@ -6,7 +6,7 @@
   "functions": {
     "api/run.py": {
       "maxDuration": 120,
-      "excludeFiles": "{docs/*.mp4,docs/*.gif,docs/*.png,tests/**,runs/**,examples/**,tools/**,web/*.html,web/*.png,web/*.svg,web/fonts/**,web/scans/view/**,.github/**}"
+      "excludeFiles": "{docs/*.mp4,docs/*.gif,docs/*.png,tests/**,runs/**,examples/**,tools/**,web/*.html,web/*.png,web/*.jpg,web/*.jpeg,web/*.webp,web/*.mp4,web/*.svg,web/fonts/**,web/scans/view/**,.github/**}"
     }
   },
   "headers": [

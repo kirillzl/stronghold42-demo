@@ -75,6 +75,11 @@ h1 .m{color:var(--amber)}h1 .b{color:var(--bad)}h1 .g{color:var(--teal)}
 @keyframes glow{50%{box-shadow:0 0 0 8px rgba(124,194,187,.12),0 12px 32px -10px rgba(124,194,187,.55)}}
 .btn.sm{min-height:44px;font-size:15px;padding:0 16px;border-radius:12px}
 .micro{margin:14px 0 0;font-size:14px;color:var(--dim)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:32px 48px;align-items:center}
+.hero-copy h1{max-width:16em}
+.walk{margin:0;min-width:0}
+.walk video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--line);border-radius:16px;background:var(--ink);box-shadow:0 28px 56px -32px rgba(11,13,13,.55);vertical-align:middle}
+.walk figcaption{margin:10px 2px 0;font:500 13px/1.3 var(--mono);letter-spacing:.02em;color:var(--mute)}
 /* keep in-page targets clear of the sticky header */
 #res,#verdict,#blocked,#note,#decide,#errbox,#why,#eng,#actions,#go{scroll-margin-top:var(--hdr)}
 section.why,details.eng{scroll-margin-top:var(--hdr)}
@@ -220,6 +225,8 @@ details.eng[open]>summary svg{transform:rotate(90deg)}details.eng>summary span{m
 @media(max-width:760px){
   body{font-size:16px}.wrap{padding:0 16px}
   .hero{padding-top:36px}.chip{margin-bottom:18px}
+  .hero-grid{grid-template-columns:1fr;gap:22px}
+  .walk video{border-radius:12px}
   .actions .btn{width:100%}.btn.pri.big{font-size:17px}
   .stage{padding:14px 12px 20px;border-radius:20px;margin-top:28px}
   .top{margin-bottom:14px}.say{justify-content:flex-start;text-align:left;flex-basis:100%;order:3}#say{font-size:16px}
@@ -317,14 +324,24 @@ details.eng>summary{border-radius:12px}
 </div></header>
 <main id="main">
 <section class="wrap hero" aria-labelledby="story">
-  <p class="chip"><i aria-hidden="true"></i>Live AI · made-up papers</p>
-  <h1 id="story">A bank is about to pay <span class="m">EUR 250,000</span>. The papers <span class="b">disagree</span>. <span class="g">Watch AI catch it.</span></h1>
-  <p class="lede">Grok reads two scanned papers. A person makes the call.</p>
-  <div class="actions" id="actions">
-    <button class="btn pri big" id="go" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Watch Grok read the documents</span></button>
-    <button class="btn" id="trick" type="button"><svg class="i" aria-hidden="true"><use href="#i-shield-q"/></svg><span>Try to trick the AI</span></button>
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <p class="chip"><i aria-hidden="true"></i>Live AI · made-up papers</p>
+      <h1 id="story">A bank is about to pay <span class="m">EUR 250,000</span>. The papers <span class="b">disagree</span>. <span class="g">Watch AI catch it.</span></h1>
+      <p class="lede">Grok reads two scanned papers. A person makes the call.</p>
+      <div class="actions" id="actions">
+        <button class="btn pri big" id="go" type="button"><svg class="i" aria-hidden="true"><use href="#i-play"/></svg><span>Watch Grok read the documents</span></button>
+        <button class="btn" id="trick" type="button"><svg class="i" aria-hidden="true"><use href="#i-shield-q"/></svg><span>Try to trick the AI</span></button>
+      </div>
+      <p class="micro">About 15 seconds. Real AI, made-up papers.</p>
+    </div>
+    <figure class="walk">
+      <video controls playsinline preload="metadata" poster="walkthrough.jpg" width="1920" height="1080" aria-label="55-second walkthrough of the Stronghold42 demo">
+        <source src="stronghold42-demo.mp4" type="video/mp4">
+      </video>
+      <figcaption>55-second walkthrough</figcaption>
+    </figure>
   </div>
-  <p class="micro">About 15 seconds. Real AI, made-up papers.</p>
 </section>
 
 <section class="wrap" aria-label="The demo">

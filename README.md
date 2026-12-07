@@ -6,6 +6,10 @@
 ![CLI dependencies: 0](https://img.shields.io/badge/CLI%20dependencies-0-brightgreen)
 ![data: synthetic](https://img.shields.io/badge/data-100%25%20synthetic-lightgrey)
 
+[![Rotterdam vs Antwerp: Grok catches the mismatch in a 55-second walkthrough](docs/walkthrough.jpg)](https://stronghold42.com/grok-demo/stronghold42-demo.mp4)
+
+[Watch the 55-second walkthrough](https://stronghold42.com/grok-demo/stronghold42-demo.mp4)
+
 **A bank is about to pay EUR 250,000 for a shipment. The papers disagree. Watch AI catch it.**
 
 ### ▶ [Try it live: stronghold42.com/grok-demo](https://stronghold42.com/grok-demo/)
