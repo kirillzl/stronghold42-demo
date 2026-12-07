@@ -36,9 +36,10 @@
   --serif:"Instrument Serif",Georgia,"Times New Roman",serif;--sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --r:18px;--ease:cubic-bezier(.2,.8,.2,1);
+  --hdr:76px; /* sticky header (61px) + gap, used by scroll-padding/margin */
 }
 *{box-sizing:border-box}
-html{color-scheme:dark;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+html{color-scheme:dark;scroll-padding-top:var(--hdr);-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased;
   background-image:radial-gradient(1000px 520px at 78% -8%,rgba(124,194,187,.11),transparent 70%),radial-gradient(700px 400px at 5% 12%,rgba(255,255,255,.035),transparent 70%)}
 a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
@@ -72,8 +73,11 @@ h1 .m{color:var(--amber)}h1 .b{color:var(--bad)}h1 .g{color:var(--teal)}
 @keyframes glow{50%{box-shadow:0 0 0 8px rgba(124,194,187,.12),0 12px 32px -10px rgba(124,194,187,.55)}}
 .btn.sm{min-height:44px;font-size:15px;padding:0 16px;border-radius:12px}
 .micro{margin:14px 0 0;font-size:14px;color:var(--dim)}
+/* keep in-page targets clear of the sticky header */
+#res,#verdict,#blocked,#note,#decide,#errbox,#why,#eng,#actions,#go{scroll-margin-top:var(--hdr)}
+section.why,details.eng{scroll-margin-top:var(--hdr)}
 /* stage */
-.stage{margin:36px 0 0;border:1px solid var(--line);border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));padding:20px 24px 28px;scroll-margin-top:72px}
+.stage{margin:36px 0 0;border:1px solid var(--line);border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.012));padding:20px 24px 28px;scroll-margin-top:var(--hdr)}
 .top{display:flex;gap:16px 28px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 22px}
 ol.steps{display:flex;align-items:center;gap:0;list-style:none;margin:0;padding:0}
 .steps li{display:flex;align-items:center;gap:10px;font:600 15px/1 var(--sans);color:var(--dim)}
@@ -371,6 +375,10 @@ const sdate=v=>v?String(v).replace(/(\d{1,2}) ([A-Za-z]{3})[a-z]* (\d{4})/,"$1 $
 const money=(c,v)=>v?((c?c+" ":"")+String(v).replace(/\.00$/,"")):"—";
 const niceIso=t=>t.replace(/(\d{4})-(\d{2})-(\d{2})/,(m,y,mo,d)=>`${+d} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+mo-1]} ${y}`);
 let S=null,tick=null,busy=false,last={sample:"PORT",trick:false};
+function headY(){const h=document.querySelector("header");return (h?h.getBoundingClientRect().height:60)+16}
+function goTo(sel){const el=typeof sel==="string"?$(sel):sel;if(!el)return;const y=scrollY+el.getBoundingClientRect().top-headY();scrollTo({top:Math.max(0,y),behavior:RM?"auto":"smooth"})}
+function goToSoon(sel){requestAnimationFrame(()=>requestAnimationFrame(()=>goTo(sel)))}
+
 
 function say(t){$("#say").textContent=t}
 function elapsed(){if(S&&busy){const s=Math.round((performance.now()-S.t0)/1000);$("#tm").textContent=s+" s";if(s>=14&&!S.slow&&!S.findings){S.slow=1;say("Still reading. The AI is thinking hard on this one.")}}}
@@ -450,6 +458,7 @@ async function showAnalysis(){
   else if(S.decision.not_checked&&S.decision.not_checked.length){v.className="verdict q";v.innerHTML=`<span class="vi">${ico("q")}</span><p class="k">Needs a person</p><h2>One fact couldn't be confirmed</h2><p class="sub">A person checks it by hand.</p>`}
   else{v.className="verdict ok";v.innerHTML=`<span class="vi">${ico("check")}</span><p class="k">Papers agree</p><h2>Everything checked matches</h2><p class="sub">Suggested: <b>pay</b>. You decide.</p>`;$("#tagSuggest").remove();$(".pick.pay").insertAdjacentHTML("afterbegin",'<span class="tag" style="background:var(--ok);color:#04100a">Suggested</span>')}
   $("#note").hidden=false;$("#noteT").innerHTML='<span class="cur"></span>';say("Papers compared. Grok is writing a short note…");
+  goToSoon("#verdict");
 }
 function showBlocked(){
   const lab={port_of_loading:"Ships from",amount:"Price"},docn={bl:"the shipping document",contract:"the contract"};const items=[];
@@ -501,7 +510,7 @@ function engFill(){
 
 async function run(sample,trick){
   if(busy)return;last={sample,trick};reset(sample,trick);setBusy(true);
-  const st=$("#stage").getBoundingClientRect();if(st.top<60||st.top>innerHeight*.5)$("#stage").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});
+  const st=$("#stage").getBoundingClientRect();if(st.top<headY()||st.top>innerHeight*.5)goTo("#stage");
   tick=setInterval(elapsed,500);
   try{
     const r=await fetch("/api/run?vision="+sample+(trick?"&trick=1":""),{cache:"no-store"});
@@ -512,10 +521,11 @@ async function run(sample,trick){
     if(buf.trim())await handle(JSON.parse(buf));
     if(S.findings){
       $("#after").hidden=false;
-      if(trick){showBlocked();step("decide","done");say("Done. The tricks were caught.");$("#other").querySelector("span").textContent="Watch the real read";}
+      if(trick){showBlocked();step("decide","done");say("Done. The tricks were caught.");$("#other").querySelector("span").textContent="Watch the real read";goToSoon("#blocked");}
       else{$("#decide").hidden=false;step("decide","on");$("#other").querySelector("span").textContent="Try to trick the AI";
-        const bad=S.findings.some(f=>f.status==="DISCREPANCY");say("Done. "+(bad?"The papers disagree. ":"")+"You decide.");}
-    }else showError(S.errors[0]?"We couldn't read the papers this time. Please try again.":"Something went wrong. Please try again.");
+        const bad=S.findings.some(f=>f.status==="DISCREPANCY");say("Done. "+(bad?"The papers disagree. ":"")+"You decide.");
+        goToSoon("#verdict");}
+    }else{showError(S.errors[0]?"We couldn't read the papers this time. Please try again.":"Something went wrong. Please try again.");goToSoon("#errbox");}
   }catch(err){showError((err&&err.message&&!/fetch|network|load failed/i.test(err.message))?err.message:"We couldn't reach the live AI. Check your connection, then try again.")}
   finally{clearInterval(tick);elapsed();engFill();setBusy(false);$$(".in").forEach(p=>p.classList.remove("reading"))}
 }
@@ -523,9 +533,9 @@ const dflt=()=>run("PORT",false), tr=()=>run("PORT",true);
 $("#go").onclick=dflt;$("#trick").onclick=tr;$("#clean").onclick=()=>run("CLEAN",false);
 $("#again").onclick=()=>run(last.sample,last.trick);$("#retry").onclick=()=>run(last.sample,last.trick);
 $("#other").onclick=()=>last.trick?run("PORT",false):run("PORT",true);
-$("#reset").onclick=()=>{toIdle();$("#actions").scrollIntoView({behavior:RM?"auto":"smooth",block:"center"})};
+$("#reset").onclick=()=>{toIdle();goTo("#actions")};
 $("#dockBtn").onclick=()=>run(last.sample,last.trick&&!S?false:last.trick);
-$("#navEng").onclick=()=>{$("#eng").open=true};
+$("#navEng").onclick=()=>{$("#eng").open=true;goToSoon("#eng")};
 if(location.hash==="#eng")$("#eng").open=true;
 $$(".pick").forEach(b=>b.onclick=()=>{$$(".pick").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
   const bad=S&&S.findings&&S.findings.some(f=>f.status==="DISCREPANCY"),c=$("#chosen");step("decide","done");
