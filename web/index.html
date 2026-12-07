@@ -390,7 +390,10 @@ function val(doc,f){const r=row(doc,f);if(!r||r.value==null)return null;if(f==="
 
 function reset(sample,trick){
   S={sample,trick,t0:performance.now(),rows:{},plants:[],ext:{},ocr:{},findings:null,decision:null,guard:null,tamper:null,mode:null,note:"",ledger:null,errors:[],done:null};
-  const [c,b]=IMG[sample];$("#img-contract").src="/scans/view/"+c+".webp";$("#img-bl").src="/scans/view/"+b+".webp";$("#img-contract").alt=ALT[sample][0];$("#img-bl").alt=ALT[sample][1];
+  const [c,b]=IMG[sample],cs="/scans/view/"+c+".webp",bs="/scans/view/"+b+".webp";
+  if(!$("#img-contract").src.endsWith(cs))$("#img-contract").src=cs;
+  if(!$("#img-bl").src.endsWith(bs))$("#img-bl").src=bs;
+  $("#img-contract").alt=ALT[sample][0];$("#img-bl").alt=ALT[sample][1];
   $$(".hl").forEach(e=>e.remove());$("#arc").innerHTML="";$("#pill").hidden=true;
   $("#res").className="res";["#verdict","#cmp","#note","#decide","#after"].forEach(s=>$(s).hidden=true);
   $("#verdict").innerHTML="";$("#cmp").innerHTML="";$("#noteT").textContent="";$("#blocked").className="blocked";$("#blocked").innerHTML="";$("#errbox").className="errbox";
