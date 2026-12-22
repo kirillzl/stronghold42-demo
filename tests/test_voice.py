@@ -454,6 +454,8 @@ class VoiceApiTests(unittest.TestCase):
         status, payload, headers = self._token_call("GET", "/api/voice")
         self.assertEqual(status, 200)
         self.assertEqual(payload, {"token": "webrtc-token-test", "agent_id": "agent-test-1"})
+        self.assertNotIn("origin", payload)
+        self.assertNotIn("livekit_url", payload)
         self.assertEqual(headers.get("cache-control"), "no-store")
         self.assertEqual(len(_ElevenMock.token_calls), 1)
         call = _ElevenMock.token_calls[0]
@@ -502,6 +504,34 @@ class VoiceApiTests(unittest.TestCase):
         self.assertNotIn("upstream boom", blob)
         self.assertIn("error", payload)
 
+    def test_token_eu_residency_includes_region_endpoints(self):
+        self.assertIsNone(self.m.region_endpoints({**self.env, "ELEVENLABS_BASE_URL": "https://api.elevenlabs.io"}))
+        self.assertIsNone(self.m.region_endpoints(self.env))  # local mock host is not a residency region
+        seen = {}
+
+        def fake_http(method, url, headers, body, timeout):
+            seen["url"] = url
+            seen["key"] = headers.get("xi-api-key")
+            return 200, json.dumps({"token": "webrtc-token-test"}).encode(), "application/json"
+
+        old = self.m._http
+        self.m._http = fake_http
+        try:
+            out = self.m.mint_conversation_token({
+                **self.env,
+                "ELEVENLABS_BASE_URL": "https://api.eu.residency.elevenlabs.io",
+            })
+        finally:
+            self.m._http = old
+        self.assertEqual(out["token"], "webrtc-token-test")
+        self.assertEqual(out["agent_id"], "agent-test-1")
+        self.assertEqual(out["origin"], "https://api.eu.residency.elevenlabs.io")
+        self.assertEqual(out["livekit_url"], "wss://livekit.rtc.eu.residency.elevenlabs.io")
+        self.assertIn("/v1/convai/conversation/token?agent_id=agent-test-1", seen["url"])
+        self.assertEqual(seen["key"], "test-el-key")
+        us = self.m.mint_conversation_token(self.env)
+        self.assertEqual(set(us), {"token", "agent_id"})
+
 
 class VoicePageTests(unittest.TestCase):
     html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
@@ -511,12 +541,30 @@ class VoicePageTests(unittest.TestCase):
                        'api/voice?action=brief', 'api/voice?action=signoff', 'api/voice?action=token',
                        "MediaRecorder", "getUserMedia", "highlightScanField", "openCleanUploadModal",
                        "conversationToken", 'connectionType:"webrtc"',
-                       "https://esm.sh/@elevenlabs/client@0.12.2"):
+                       "https://esm.sh/@elevenlabs/client@1.44.1"):
             self.assertIn(needle, self.html)
         self.assertNotIn('"/api/voice', self.html)
         self.assertNotIn("'/api/voice", self.html)
         self.assertNotIn("`/api/voice", self.html)
         self.assertNotIn('"/api/run?vision=upload', self.html)
+        self.assertNotIn("@elevenlabs/client@0.12.2", self.html)
+
+    def test_live_call_timeout_cancel_and_error_reset_guards(self):
+        for needle in (
+            "MIC_TIMEOUT_MS=10000",
+            "SESSION_TIMEOUT_MS=15000",
+            "Promise.race",
+            "The live call could not connect (timed out). You can still decide below.",
+            "Cancel call",
+            "endLiveCall(true)",
+            "session.endSession()",
+            "resetCallAfterError",
+            "livekitUrl",
+            "j.origin",
+        ):
+            self.assertIn(needle, self.html)
+        self.assertNotIn('btn.disabled=true;btn.textContent="Connecting…"', self.html)
+        self.assertIn("if(callBusy||callSession)endLiveCall(true)", self.html)
 
     def test_vercel_single_python_function_and_voice_rewrite(self):
         cfg = json.loads((ROOT / "vercel.json").read_text())

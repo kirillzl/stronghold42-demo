@@ -23,7 +23,7 @@ import urllib.request
 from collections import defaultdict, deque
 from email.parser import BytesParser
 from email.policy import HTTP
-from urllib.parse import parse_qs, urlencode
+from urllib.parse import parse_qs, urlencode, urlparse
 
 from .brief import keyterms_for, render_brief
 from .ledger import chain_entry, verify_link
@@ -123,6 +123,30 @@ def agent_id(env=None) -> str:
 
 def base_url(env=None) -> str:
     return (_env(env).get("ELEVENLABS_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
+
+
+# Official docs use https origins; the JS SDK also accepts these residency hosts.
+_REGION_ENDPOINTS = {
+    "api.eu.residency.elevenlabs.io": {
+        "origin": "https://api.eu.residency.elevenlabs.io",
+        "livekit_url": "wss://livekit.rtc.eu.residency.elevenlabs.io",
+    },
+    "api.in.residency.elevenlabs.io": {
+        "origin": "https://api.in.residency.elevenlabs.io",
+        "livekit_url": "wss://livekit.rtc.in.residency.elevenlabs.io",
+    },
+    "api.sg.residency.elevenlabs.io": {
+        "origin": "https://api.sg.residency.elevenlabs.io",
+        "livekit_url": "wss://livekit.rtc.sg.residency.elevenlabs.io",
+    },
+}
+
+
+def region_endpoints(env=None) -> dict | None:
+    """Return origin/livekit_url for isolated residency hosts; omit on default US."""
+    host = (urlparse(base_url(env)).hostname or "").lower()
+    region = _REGION_ENDPOINTS.get(host)
+    return dict(region) if region else None
 
 
 def zrm_enabled(env=None) -> bool:
@@ -330,7 +354,11 @@ def mint_conversation_token(env=None) -> dict:
     token = str((data or {}).get("token") or "").strip() if isinstance(data, dict) else ""
     if not token:
         raise VoiceError(502, "The live counterparty voice agent returned an empty token.")
-    return {"token": token, "agent_id": aid}
+    out = {"token": token, "agent_id": aid}
+    region = region_endpoints(env)
+    if region:
+        out.update(region)
+    return out
 
 
 def transcribe(audio: bytes, mime: str, keyterms: list[str], env=None) -> dict:

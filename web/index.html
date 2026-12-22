@@ -768,7 +768,14 @@ async function finishSign(head,mime){
   finally{btn.disabled=false}
 }
 
-let callSession=null,callBusy=false,ConversationSDK=null,spotTimer=null;
+let callSession=null,callBusy=false,ConversationSDK=null,spotTimer=null,callEpoch=0;
+const MIC_TIMEOUT_MS=10000,SESSION_TIMEOUT_MS=15000;
+const SESSION_TIMEOUT_MSG="The live call could not connect (timed out). You can still decide below.";
+function withTimeout(promise,ms,message){
+  let timer;
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),ms)});
+  return Promise.race([promise,timeout]).finally(()=>clearTimeout(timer));
+}
 const FIELD_LAB={port_of_loading:"Port of Loading",port_of_discharge:"Port of Discharge",shipment_date:"Shipment date",amount:"Amount",seller:"Seller",buyer:"Buyer"};
 function rawVal(doc,f){const r=row(doc,f);return r&&r.value!=null?String(r.value):""}
 function chaseVars(){
@@ -842,7 +849,7 @@ async function openCleanUploadModal({reason}={}){
 async function loadConversationSDK(){
   if(ConversationSDK)return ConversationSDK;
   try{
-    const mod=await import("https://esm.sh/@elevenlabs/client@0.12.2");
+    const mod=await import("https://esm.sh/@elevenlabs/client@1.44.1");
     ConversationSDK=mod.Conversation||(mod.default&&mod.default.Conversation);
     if(!ConversationSDK||typeof ConversationSDK.startSession!=="function")throw new Error("missing startSession");
     return ConversationSDK;
@@ -851,30 +858,52 @@ async function loadConversationSDK(){
   }
 }
 async function endLiveCall(silent){
+  callEpoch++;
   const sess=callSession;callSession=null;callBusy=false;
   if(sess){try{await sess.endSession()}catch(e){}}
   const box=$("#callBox");
-  if(box){box.className="call";if(!silent)box.hidden=true;else{box.hidden=true;$("#callLog").innerHTML=""}}
+  if(box){box.className="call";box.hidden=true;if(silent)$("#callLog").innerHTML=""}
   const btn=$("#callParty");if(btn){btn.disabled=false;btn.textContent="Call counterparty (Live)"}
   if(!silent){clearAgentMarks();say("Call ended.")}
 }
+function resetCallAfterError(msg){
+  voiceErr(msg);
+  if(callBusy||callSession)endLiveCall(true);
+  else{
+    const btn=$("#callParty");if(btn){btn.disabled=false;btn.textContent="Call counterparty (Live)"}
+    const box=$("#callBox");if(box){box.className="call";box.hidden=true}
+  }
+}
 async function startLiveCall(){
-  if(!S||!S.findings||callBusy)return;
-  if(callSession)return;
-  const btn=$("#callParty");btn.disabled=true;btn.textContent="Connecting…";voiceErr("");
-  callBusy=true;$("#callLog").innerHTML="";setCallState("Connecting…");
+  if(!S||!S.findings)return;
+  if(callBusy||callSession){await endLiveCall();return}
+  const epoch=++callEpoch;
+  const btn=$("#callParty");btn.disabled=false;btn.textContent="Cancel call";voiceErr("");
+  callBusy=true;$("#callLog").innerHTML="";
+  const box=$("#callBox");if(box){box.hidden=true;box.className="call"}
   try{
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("This browser cannot use the microphone. You can still decide below.");
     const r=await fetch("api/voice?action=token",{cache:"no-store"});
     const j=await r.json().catch(()=>({}));
+    if(epoch!==callEpoch)return;
     if(r.status===503)throw new Error(j.error||"Live counterparty voice agent is not configured on this demo.");
     if(r.status===429)throw new Error(j.error||"Too many live calls. Please wait a minute.");
     if(!r.ok||!j.token)throw new Error(j.error||"The live counterparty call could not start.");
-    try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});stream.getTracks().forEach(t=>t.stop())}
-    catch(e){throw new Error("Microphone access was denied. You can still decide with the buttons below.")}
+    const micReq=navigator.mediaDevices.getUserMedia({audio:true});
+    micReq.then(stream=>{if(epoch!==callEpoch)stream.getTracks().forEach(t=>t.stop())}).catch(()=>{});
+    let stream;
+    try{stream=await withTimeout(micReq,MIC_TIMEOUT_MS,"Microphone permission timed out. You can still decide below.")}
+    catch(e){
+      if(epoch!==callEpoch)return;
+      if(e&&/timed out/i.test(e.message||""))throw e;
+      throw new Error("Microphone access was denied. You can still decide with the buttons below.");
+    }
+    if(epoch!==callEpoch){stream.getTracks().forEach(t=>t.stop());return}
+    stream.getTracks().forEach(t=>t.stop());
     const Conversation=await loadConversationSDK();
+    if(epoch!==callEpoch)return;
     const vars=chaseVars();
-    callSession=await Conversation.startSession({
+    const sessionOpts={
       conversationToken:j.token,
       connectionType:"webrtc",
       dynamicVariables:vars,
@@ -883,12 +912,13 @@ async function startLiveCall(){
         openCleanUploadModal:async (p)=>openCleanUploadModal(p||{}),
       },
       onStatusChange:(s)=>{
+        if(epoch!==callEpoch)return;
         const st=(s&&s.status)||s;
-        if(st==="connecting")setCallState("Connecting…");
-        else if(st==="connected")setCallState("Listening","listening");
+        if(st==="connected")setCallState("Listening","listening");
         else if(st==="disconnected")endLiveCall();
       },
       onModeChange:(m)=>{
+        if(epoch!==callEpoch||!callSession)return;
         const mode=(m&&m.mode)||m;
         if(mode==="speaking")setCallState("Agent speaking","speaking");
         else setCallState("Listening","listening");
@@ -898,12 +928,33 @@ async function startLiveCall(){
         const src=(m&&(m.source||m.role))||"agent";
         addCallLine(/user|caller/i.test(src)?"You":"Agent",text);
       },
-      onError:(err)=>{voiceErr((err&&err.message)||String(err||"The live call hit an error."));},
-      onDisconnect:()=>endLiveCall(),
-    });
-    btn.textContent="Call in progress";btn.disabled=true;callBusy=false;setCallState("Listening","listening");
+      onError:(err)=>{
+        const msg=(err&&err.message)||String(err||"The live call hit an error.");
+        resetCallAfterError(msg);
+      },
+      onDisconnect:()=>{if(epoch===callEpoch)endLiveCall()},
+    };
+    if(j.origin)sessionOpts.origin=j.origin;
+    if(j.livekit_url)sessionOpts.livekitUrl=j.livekit_url;
+    const sessionPromise=Conversation.startSession(sessionOpts);
+    sessionPromise.then(session=>{
+      if(epoch!==callEpoch&&session&&session.endSession)session.endSession().catch(()=>{});
+    }).catch(()=>{});
+    let session;
+    try{session=await withTimeout(sessionPromise,SESSION_TIMEOUT_MS,SESSION_TIMEOUT_MSG)}
+    catch(e){
+      sessionPromise.then(late=>{if(late&&late.endSession)late.endSession().catch(()=>{})}).catch(()=>{});
+      throw e;
+    }
+    if(epoch!==callEpoch){
+      try{await session.endSession()}catch(e){}
+      return;
+    }
+    callSession=session;callBusy=false;
+    btn.textContent="End call";btn.disabled=false;setCallState("Listening","listening");
     say("Live counterparty call connected.");
   }catch(err){
+    if(epoch!==callEpoch)return;
     callSession=null;callBusy=false;btn.disabled=false;btn.textContent="Call counterparty (Live)";
     $("#callBox").className="call";$("#callBox").hidden=true;
     voiceErr(err.message||"The live counterparty call could not start.");
