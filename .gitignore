@@ -6,6 +6,7 @@ runs/
 # secrets / key files
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 api_key

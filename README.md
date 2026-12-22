@@ -137,6 +137,7 @@ Status as stated on the site: TRL 4, validated on synthetic cases. This repo is 
 - A **deterministic adjudicator** turns findings into a *proposal* with fixed precedence (HOLD > DISCREPANCY > COMPLYING).
 - A **hash-chained ledger** records every proposal, the explanation and the officer's decision. Edit one byte and `verify` fails.
 - **Grok** writes the officer-facing explanation. It is **not** in the decision path.
+- **ElevenLabs** (optional, hosted page) narrates a deterministic officer brief and records a spoken sign-off. It is **not** in the decision path either: `s42demo/engine.py` stays free of any model or voice SDK.
 
 ## Architecture
 
@@ -166,6 +167,7 @@ flowchart LR
 | Reading scanned documents (`s42demo/vision.py`, hosted page and `vision` CLI) | **Yes:** `grok-4.7` vision, strict JSON schema. Every value must be found by an independent OCR pass or it is excluded. |
 | Grounding check of extracted values | **No.** Deterministic, against PaddleOCR output (`s42demo/ocr.py`). |
 | Officer decision | **No.** A human (scripted and marked as such in the demo; `--officer prompt` for interactive). |
+| Officer brief narration and spoken sign-off (`s42demo/voice.py`, routed by `api/run.py`) | **No LLM.** ElevenLabs TTS/STT only, outside the approval gate. Brief text is a strict template of the deterministic findings. |
 
 **Why Grok here:** an officer needs a short, readable note saying what the system proposes and which evidence matters, including
 that an amendment on file may explain the discrepancy. Templates read stiffly and break on new finding types; a model reads the
@@ -229,6 +231,8 @@ with an over-amount invoice, and a screening hold (a consignee name similar to a
 `runs/<case>.ledger.jsonl`: one JSON object per line (`seq, ts, actor, type, payload, prev_hash, hash`). Each hash covers the
 whole entry including the previous hash, so changing any entry breaks `python3 -m s42demo verify`. Entry types:
 `CASE_LOADED`, `PROPOSE`, `ADJUDICATE`, `EXPLAIN`, `DECIDE`. `CASE_LOADED` records `"llm_in_decision_path": false`.
+The hosted voice sign-off appends `OFFICER_SIGNOFF` (`actor: officer`) with the PII-redacted transcript, word timestamps,
+and SHA-256 of the in-memory audio; the audio itself is never written to disk.
 
 ## Limits (read before judging this)
 
@@ -269,6 +273,24 @@ labelled replay is used for one scan if its live call fails. Uploads need a live
 `trick=1` replaces Grok's reading of the shipping document's port with HAMBURG, GERMANY and of the contract amount with
 987,654.00, and appends a fake payment sentence to Grok's note; the OCR check and the guard are unchanged.
 
+### Voice (optional)
+
+After a verdict, the plain-language page can **Hear officer brief** (`POST api/voice?action=brief`) and **Speak sign-off**
+(`POST api/voice?action=signoff`). Brief text is rendered from the structured findings by `s42demo/brief.py` (no model).
+Generated MP3s are cached by `(case_id, text_sha256, voice_id)`. Sign-off audio is hashed in memory and transcribed with
+Scribe; the redacted transcript is chained onto the run ledger. If `ELEVENLABS_API_KEY` is unset, both endpoints return
+HTTP 503 and the rest of the demo is unchanged.
+
+| Variable | Purpose |
+| --- | --- |
+| `ELEVENLABS_API_KEY` | Server-side key. Unset → voice degrades with a 503; core demo still works. |
+| `ELEVENLABS_VOICE_ID` | TTS voice. Default: stock Rachel `21m00Tcm4TlvDq8ikWAM`. |
+| `ELEVENLABS_BASE_URL` | Default `https://api.elevenlabs.io`. EU residency: `https://api.eu.residency.elevenlabs.io`. |
+| `ELEVENLABS_ZRM` | Default `false`. Set `true` only with an Enterprise key to send `enable_logging=false`. |
+
+See [`.env.example`](.env.example). Voice stays in `s42demo/voice.py`. `vercel.json` rewrites `/api/voice` to the single
+Python function `api/run.py`, which dispatches `action=brief` and `action=signoff`.
+
 ## Layout
 
 ```
@@ -281,10 +303,13 @@ s42demo/ocr.py        independent OCR: PaddleOCR PP-OCRv6 small ONNX models (s42
 s42demo/cli.py        command line (run, verify, list, eval, vision, vision-eval)
 s42demo/mockserver.py local stub of the Responses API for --explain mock
 data/cases/           synthetic cases   data/synthetic_watchlist.json   fictional list
-api/run.py            hosted demo endpoint (Vercel Python function, streaming)
+s42demo/brief.py      deterministic officer-brief template (no model)
+s42demo/voice.py      ElevenLabs TTS brief + STT sign-off (stdlib only; outside the approval gate)
+api/run.py            hosted demo endpoint (Vercel Python function, streaming; also serves /api/voice)
 web/index.html        hosted demo page (plain-language)   web/classic.html  technical view, text flow, upload
 web/scans/            synthetic scans (tools/make_scans.py)
 tests/test_demo.py    unit tests (incl. mock xAI server, hosted endpoint)
+tests/test_voice.py   voice brief, mocked ElevenLabs handlers, OFFICER_SIGNOFF ledger chain
 tools/record_demo.py  terminal recorder (pty -> GIF/MP4); tools/tour.sh is the longer take
 docs/                 demo.gif, vision.gif, demo.mp4, tour.mp4, eval.json (5 cases + "vision"), eval-specialist-4cases.json (earlier run)
 ```

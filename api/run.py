@@ -16,6 +16,10 @@ GET  /api/run?vision=PORT|CLEAN[&misread=1|&trick=1]  -> NDJSON stream for the s
 POST /api/run?vision=upload  (raw image body, PNG/JPEG/WebP, max 4 MB)  -> v_start, v_ocr, v_extract, v_ground, done
     Uploaded images are processed in memory only: not stored, not logged, not cached.
 
+POST /api/voice?action=brief|signoff  -> ElevenLabs officer brief / spoken sign-off (s42demo.voice).
+    Vercel rewrites /api/voice to this single function; the handler also accepts path ending in /voice
+    or action=brief|signoff after the rewrite.
+
 The xAI key is read from the XAI_API_KEY environment variable on the server only and is never sent to the client.
 Cost protection: per-IP and per-instance rate limits, max_output_tokens cap, last-good cache per case, mock fallback.
 """
@@ -38,6 +42,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from s42demo import engine, explain as ex, pipeline, vision as vz  # noqa: E402
+from s42demo import voice as voice_mod  # noqa: E402
 from s42demo.ledger import Ledger, sha256_json  # noqa: E402
 from s42demo.mockserver import MOCK_MODEL, stub_text  # noqa: E402
 
@@ -368,7 +373,8 @@ async def run_events(case_id: str, tamper: bool, ip: str, env=None):
         entries = [json.loads(line) for line in (Path(d) / "run.jsonl").read_text().splitlines()]
     yield {"type": "ledger", "officer": ({**off, "scripted": True} if off else None),
            "entries": [{"seq": e["seq"], "actor": e["actor"], "type": e["type"], "hash": e["hash"][:16],
-                        "prev": e["prev_hash"][:16]} for e in entries]}
+                        "prev": e["prev_hash"][:16], "hash_full": e["hash"], "prev_full": e["prev_hash"]}
+                       for e in entries]}
     yield {"type": "done", "source": source, "model": model, "latency_s": latency, "ttft_s": ttft,
            "total_s": round(time.monotonic() - t0, 2), "tamper": tamper}
 
@@ -578,7 +584,8 @@ async def vision_events(sample: str | None, misread: bool, ip: str, env=None, up
         entries = [json.loads(line) for line in (Path(d) / "run.jsonl").read_text().splitlines()]
     yield {"type": "ledger", "officer": officer,
            "entries": [{"seq": e["seq"], "actor": e["actor"], "type": e["type"], "hash": e["hash"][:16],
-                        "prev": e["prev_hash"][:16]} for e in entries]}
+                        "prev": e["prev_hash"][:16], "hash_full": e["hash"], "prev_full": e["prev_hash"]}
+                       for e in entries]}
     yield {"type": "done", "total_s": round(time.monotonic() - t0, 2), "source": source}
 
 
@@ -656,6 +663,10 @@ async def app(scope, receive, send):
         return
     qs = parse_qs(scope.get("query_string", b"").decode())
     headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
+    path = (scope.get("path") or "").rstrip("/")
+    action = (qs.get("action") or [""])[0]
+    if path.endswith("/voice") or action in ("brief", "signoff"):
+        return await voice_mod.app(scope, receive, send)
     vision = (qs.get("vision") or [""])[0]
     if scope.get("method") == "POST" and vision == "upload":
         ctype = headers.get("content-type", "").split(";")[0].strip().lower()
