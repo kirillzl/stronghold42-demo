@@ -49,6 +49,26 @@ DECISIONS = {"HOLD", "PAY", "ESCALATE"}
 HASH_RE = re.compile(r"^[0-9a-f]{64}$")
 CASE_RE = re.compile(r"^(TC-SYN-[A-Z0-9-]{1,20}|SCAN-(PORT|CLEAN|UPLOAD))$")
 
+# Personal-identity and financial-account labels only. The broad "pii" category
+# also redacts trade-finance evidence (location_city, occupation, date, money).
+SIGNOFF_PII_ENTITIES = (
+    "name",
+    "email_address",
+    "phone_number",
+    "dob",
+    "ssn",
+    "passport_number",
+    "driver_license",
+    "bank_account",
+    "account_number",
+    "credit_card",
+    "credit_card_expiration",
+    "cvv",
+    "password",
+    "location_address",
+    "ip_address",
+)
+
 BRIEF_PER_IP = int(os.environ.get("S42_VOICE_BRIEF_PER_IP_PER_HOUR", "20"))
 BRIEF_PER_INSTANCE = int(os.environ.get("S42_VOICE_BRIEF_PER_INSTANCE_PER_HOUR", "120"))
 BRIEF_GLOBAL = int(os.environ.get("S42_VOICE_BRIEF_GLOBAL_PER_HOUR", "200"))
@@ -236,10 +256,12 @@ def stt_fields(keyterms: list[str] | None = None) -> list[tuple[str, str]]:
         ("numbers_format", "digits"),
         ("timestamps_granularity", "word"),
         ("no_verbatim", "true"),
-        ("entity_detection", "pii"),
-        ("entity_redaction", "pii"),
         ("tag_audio_events", "false"),
     ]
+    for entity in SIGNOFF_PII_ENTITIES:
+        fields.append(("entity_detection", entity))
+    for entity in SIGNOFF_PII_ENTITIES:
+        fields.append(("entity_redaction", entity))
     for term in keyterms or []:
         fields.append(("keyterms", term))
     return fields
