@@ -84,7 +84,27 @@ class BriefTextTests(unittest.TestCase):
 class _ElevenMock(BaseHTTPRequestHandler):
     tts_calls = []
     stt_calls = []
+    token_calls = []
+    token_status = 200
+    token_body = {"token": "webrtc-token-test"}
     mp3 = b"ID3fake-mp3-bytes-for-demo"
+
+    def do_GET(self):
+        parsed = urlparse(self.path)
+        qs = parse_qs(parsed.query)
+        rec = {"path": parsed.path, "query": qs, "headers": {k.lower(): v for k, v in self.headers.items()}}
+        if parsed.path.endswith("/v1/convai/conversation/token"):
+            _ElevenMock.token_calls.append(rec)
+            status = _ElevenMock.token_status
+            body = _ElevenMock.token_body
+            raw = body if isinstance(body, (bytes, bytearray)) else json.dumps(body).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(raw)
+            return
+        self.send_response(404)
+        self.end_headers()
 
     def do_POST(self):
         length = int(self.headers.get("Content-Length") or 0)
@@ -195,13 +215,19 @@ class VoiceApiTests(unittest.TestCase):
     def setUp(self):
         _ElevenMock.tts_calls = []
         _ElevenMock.stt_calls = []
+        _ElevenMock.token_calls = []
+        _ElevenMock.token_status = 200
+        _ElevenMock.token_body = {"token": "webrtc-token-test"}
         self.m._audio_cache.clear()
         self.m._brief_hits.clear()
         self.m._brief_all.clear()
         self.m._sign_hits.clear()
         self.m._sign_all.clear()
+        self.m._token_hits.clear()
+        self.m._token_all.clear()
         self.env = {
             "ELEVENLABS_API_KEY": "test-el-key",
+            "ELEVENLABS_AGENT_ID": "agent-test-1",
             "ELEVENLABS_BASE_URL": self.base,
             "ELEVENLABS_VOICE_ID": "voice-test-1",
             "ELEVENLABS_ZRM": "false",
@@ -391,21 +417,154 @@ class VoiceApiTests(unittest.TestCase):
         self.assertNotIn("import engine", src)
         run_src = (ROOT / "api" / "run.py").read_text(encoding="utf-8")
         self.assertIn("voice_mod.app", run_src)
+        self.assertIn('"token"', run_src)
         engine = (ROOT / "s42demo" / "engine.py").read_text(encoding="utf-8")
         self.assertNotIn("elevenlabs", engine.lower())
         self.assertNotIn("ELEVENLABS", engine)
+
+    def _token_call(self, method="GET", path="/api/voice", env_overrides=None, drop=()):
+        sent = []
+
+        async def send(m):
+            sent.append(m)
+
+        async def receive():
+            return {"type": "http.request", "body": b"", "more_body": False}
+
+        scope = {"type": "http", "method": method, "path": path, "query_string": b"action=token",
+                 "headers": [(b"x-real-ip", b"203.0.113.9")]}
+        env = {**self.env, **(env_overrides or {})}
+        keys = list(self.env) + ["ELEVENLABS_AGENT_ID"]
+        old = {k: os.environ.get(k) for k in keys}
+        os.environ.update(env)
+        for k in drop:
+            os.environ.pop(k, None)
+        try:
+            asyncio.run(self.run_app.app(scope, receive, send))
+        finally:
+            for k, v in old.items():
+                os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+        start = sent[0]
+        body = b"".join(m.get("body", b"") for m in sent[1:])
+        headers = {k.decode().lower(): v.decode() for k, v in start.get("headers", [])}
+        payload = json.loads(body.decode() or "{}")
+        return start["status"], payload, headers
+
+    def test_token_happy_path_through_run_py(self):
+        status, payload, headers = self._token_call("GET", "/api/voice")
+        self.assertEqual(status, 200)
+        self.assertEqual(payload, {"token": "webrtc-token-test", "agent_id": "agent-test-1"})
+        self.assertNotIn("origin", payload)
+        self.assertNotIn("livekit_url", payload)
+        self.assertEqual(headers.get("cache-control"), "no-store")
+        self.assertEqual(len(_ElevenMock.token_calls), 1)
+        call = _ElevenMock.token_calls[0]
+        self.assertEqual(call["path"], "/v1/convai/conversation/token")
+        self.assertEqual(call["query"].get("agent_id"), ["agent-test-1"])
+        self.assertEqual(call["headers"].get("xi-api-key"), "test-el-key")
+        self.assertNotIn("test-el-key", json.dumps(payload))
+        status2, payload2, _ = self._token_call("POST", "/api/run")
+        self.assertEqual(status2, 200)
+        self.assertEqual(payload2["token"], "webrtc-token-test")
+
+    def test_token_missing_agent_id_is_503(self):
+        status, payload, _ = self._token_call(drop=("ELEVENLABS_AGENT_ID",),
+                                              env_overrides={"ELEVENLABS_AGENT_ID": ""})
+        self.assertEqual(status, 503)
+        self.assertEqual(payload, {"error": "Live counterparty voice agent is not configured on this demo."})
+        self.assertEqual(_ElevenMock.token_calls, [])
+
+    def test_token_missing_api_key_is_503(self):
+        status, payload, _ = self._token_call(drop=("ELEVENLABS_API_KEY",),
+                                              env_overrides={"ELEVENLABS_API_KEY": ""})
+        self.assertEqual(status, 503)
+        self.assertEqual(payload, {"error": "Live counterparty voice agent is not configured on this demo."})
+        self.assertEqual(_ElevenMock.token_calls, [])
+
+    def test_token_rate_limit_is_429(self):
+        old = self.m.TOKEN_PER_IP
+        self.m.TOKEN_PER_IP = 1
+        try:
+            status, _, _ = self._token_call()
+            self.assertEqual(status, 200)
+            status2, payload, _ = self._token_call()
+            self.assertEqual(status2, 429)
+            self.assertIn("rate limit", payload.get("error", "").lower())
+        finally:
+            self.m.TOKEN_PER_IP = old
+
+    def test_token_upstream_error_is_502(self):
+        _ElevenMock.token_status = 500
+        _ElevenMock.token_body = {"detail": "upstream boom", "xi-api-key": "should-not-leak"}
+        status, payload, _ = self._token_call()
+        self.assertEqual(status, 502)
+        blob = json.dumps(payload)
+        self.assertNotIn("test-el-key", blob)
+        self.assertNotIn("should-not-leak", blob)
+        self.assertNotIn("upstream boom", blob)
+        self.assertIn("error", payload)
+
+    def test_token_eu_residency_includes_region_endpoints(self):
+        self.assertIsNone(self.m.region_endpoints({**self.env, "ELEVENLABS_BASE_URL": "https://api.elevenlabs.io"}))
+        self.assertIsNone(self.m.region_endpoints(self.env))  # local mock host is not a residency region
+        seen = {}
+
+        def fake_http(method, url, headers, body, timeout):
+            seen["url"] = url
+            seen["key"] = headers.get("xi-api-key")
+            return 200, json.dumps({"token": "webrtc-token-test"}).encode(), "application/json"
+
+        old = self.m._http
+        self.m._http = fake_http
+        try:
+            out = self.m.mint_conversation_token({
+                **self.env,
+                "ELEVENLABS_BASE_URL": "https://api.eu.residency.elevenlabs.io",
+            })
+        finally:
+            self.m._http = old
+        self.assertEqual(out["token"], "webrtc-token-test")
+        self.assertEqual(out["agent_id"], "agent-test-1")
+        self.assertEqual(out["origin"], "https://api.eu.residency.elevenlabs.io")
+        self.assertEqual(out["livekit_url"], "wss://livekit.rtc.eu.residency.elevenlabs.io")
+        self.assertIn("/v1/convai/conversation/token?agent_id=agent-test-1", seen["url"])
+        self.assertEqual(seen["key"], "test-el-key")
+        us = self.m.mint_conversation_token(self.env)
+        self.assertEqual(set(us), {"token", "agent_id"})
 
 
 class VoicePageTests(unittest.TestCase):
     html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
 
     def test_relative_voice_urls_and_controls(self):
-        for needle in ("Hear officer brief", "Speak sign-off", 'api/voice?action=brief',
-                       'api/voice?action=signoff', "MediaRecorder", "getUserMedia"):
+        for needle in ("Hear officer brief", "Speak sign-off", "Call counterparty (Live)",
+                       'api/voice?action=brief', 'api/voice?action=signoff', 'api/voice?action=token',
+                       "MediaRecorder", "getUserMedia", "highlightScanField", "openCleanUploadModal",
+                       "conversationToken", 'connectionType:"webrtc"',
+                       "https://esm.sh/@elevenlabs/client@1.44.1"):
             self.assertIn(needle, self.html)
         self.assertNotIn('"/api/voice', self.html)
         self.assertNotIn("'/api/voice", self.html)
         self.assertNotIn("`/api/voice", self.html)
+        self.assertNotIn('"/api/run?vision=upload', self.html)
+        self.assertNotIn("@elevenlabs/client@0.12.2", self.html)
+
+    def test_live_call_timeout_cancel_and_error_reset_guards(self):
+        for needle in (
+            "MIC_TIMEOUT_MS=10000",
+            "SESSION_TIMEOUT_MS=15000",
+            "Promise.race",
+            "The live call could not connect (timed out). You can still decide below.",
+            "Cancel call",
+            "endLiveCall(true)",
+            "session.endSession()",
+            "resetCallAfterError",
+            "livekitUrl",
+            "j.origin",
+        ):
+            self.assertIn(needle, self.html)
+        self.assertNotIn('btn.disabled=true;btn.textContent="Connecting…"', self.html)
+        self.assertIn("if(callBusy||callSession)endLiveCall(true)", self.html)
 
     def test_vercel_single_python_function_and_voice_rewrite(self):
         cfg = json.loads((ROOT / "vercel.json").read_text())

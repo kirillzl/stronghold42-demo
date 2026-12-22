@@ -1,7 +1,8 @@
-"""ElevenLabs officer brief and spoken sign-off (stdlib only).
+"""ElevenLabs officer brief, spoken sign-off, and WebRTC conversation tokens (stdlib only).
 
 POST /api/voice?action=brief    JSON case findings -> audio/mpeg officer brief (ElevenLabs TTS)
 POST /api/voice?action=signoff  recorded audio + ledger head -> JSON OFFICER_SIGNOFF entry (ElevenLabs STT)
+GET|POST /api/voice?action=token  -> short-lived WebRTC conversation token for the counterparty agent
 
 This module sits outside the deterministic approval gate. It imports only
 s42demo.brief and s42demo.ledger. The hosted demo exposes it through the single
@@ -22,7 +23,7 @@ import urllib.request
 from collections import defaultdict, deque
 from email.parser import BytesParser
 from email.policy import HTTP
-from urllib.parse import parse_qs, urlencode
+from urllib.parse import parse_qs, urlencode, urlparse
 
 from .brief import keyterms_for, render_brief
 from .ledger import chain_entry, verify_link
@@ -35,6 +36,8 @@ MAX_AUDIO_BYTES = 2 * 1024 * 1024
 MAX_JSON_BYTES = 64 * 1024
 TTS_TIMEOUT_S = 30.0
 STT_TIMEOUT_S = 45.0
+TOKEN_TIMEOUT_S = 15.0
+TOKEN_UNCONFIGURED = "Live counterparty voice agent is not configured on this demo."
 AUDIO_TYPES = {
     "audio/webm": "webm",
     "audio/mp4": "mp4",
@@ -75,6 +78,9 @@ BRIEF_GLOBAL = int(os.environ.get("S42_VOICE_BRIEF_GLOBAL_PER_HOUR", "200"))
 SIGN_PER_IP = int(os.environ.get("S42_VOICE_SIGN_PER_IP_PER_HOUR", "10"))
 SIGN_PER_INSTANCE = int(os.environ.get("S42_VOICE_SIGN_PER_INSTANCE_PER_HOUR", "60"))
 SIGN_GLOBAL = int(os.environ.get("S42_VOICE_SIGN_GLOBAL_PER_HOUR", "80"))
+TOKEN_PER_IP = int(os.environ.get("S42_VOICE_TOKEN_PER_IP_PER_HOUR", "10"))
+TOKEN_PER_INSTANCE = int(os.environ.get("S42_VOICE_TOKEN_PER_INSTANCE_PER_HOUR", "60"))
+TOKEN_GLOBAL = int(os.environ.get("S42_VOICE_TOKEN_GLOBAL_PER_HOUR", "80"))
 
 try:  # Vercel Runtime Cache: shared across instances when the hosted extra is installed
     from vercel.cache import RuntimeCache
@@ -87,6 +93,8 @@ _brief_hits: dict[str, deque] = defaultdict(deque)
 _brief_all: deque = deque()
 _sign_hits: dict[str, deque] = defaultdict(deque)
 _sign_all: deque = deque()
+_token_hits: dict[str, deque] = defaultdict(deque)
+_token_all: deque = deque()
 _audio_cache: dict[str, bytes] = {}
 
 
@@ -109,8 +117,36 @@ def voice_id(env=None) -> str:
     return (_env(env).get("ELEVENLABS_VOICE_ID") or DEFAULT_VOICE_ID).strip() or DEFAULT_VOICE_ID
 
 
+def agent_id(env=None) -> str:
+    return _env(env).get("ELEVENLABS_AGENT_ID", "").strip()
+
+
 def base_url(env=None) -> str:
     return (_env(env).get("ELEVENLABS_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
+
+
+# Official docs use https origins; the JS SDK also accepts these residency hosts.
+_REGION_ENDPOINTS = {
+    "api.eu.residency.elevenlabs.io": {
+        "origin": "https://api.eu.residency.elevenlabs.io",
+        "livekit_url": "wss://livekit.rtc.eu.residency.elevenlabs.io",
+    },
+    "api.in.residency.elevenlabs.io": {
+        "origin": "https://api.in.residency.elevenlabs.io",
+        "livekit_url": "wss://livekit.rtc.in.residency.elevenlabs.io",
+    },
+    "api.sg.residency.elevenlabs.io": {
+        "origin": "https://api.sg.residency.elevenlabs.io",
+        "livekit_url": "wss://livekit.rtc.sg.residency.elevenlabs.io",
+    },
+}
+
+
+def region_endpoints(env=None) -> dict | None:
+    """Return origin/livekit_url for isolated residency hosts; omit on default US."""
+    host = (urlparse(base_url(env)).hostname or "").lower()
+    region = _REGION_ENDPOINTS.get(host)
+    return dict(region) if region else None
 
 
 def zrm_enabled(env=None) -> bool:
@@ -158,6 +194,10 @@ async def _allow(ip: str, kind: str) -> tuple[bool, int, str, str]:
     if kind == "brief":
         hits, all_hits, per_ip, per_inst, glob, prefix, label = (
             _brief_hits, _brief_all, BRIEF_PER_IP, BRIEF_PER_INSTANCE, BRIEF_GLOBAL, "vbrl", "officer briefs")
+    elif kind == "token":
+        hits, all_hits, per_ip, per_inst, glob, prefix, label = (
+            _token_hits, _token_all, TOKEN_PER_IP, TOKEN_PER_INSTANCE, TOKEN_GLOBAL, "vtrl",
+            "live counterparty calls")
     else:
         hits, all_hits, per_ip, per_inst, glob, prefix, label = (
             _sign_hits, _sign_all, SIGN_PER_IP, SIGN_PER_INSTANCE, SIGN_GLOBAL, "vsrl", "voice sign-offs")
@@ -234,6 +274,10 @@ def stt_url(env=None) -> str:
     return url + (("?" + urlencode(q)) if q else "")
 
 
+def token_url(aid: str, env=None) -> str:
+    return f"{base_url(env)}/v1/convai/conversation/token?{urlencode({'agent_id': aid})}"
+
+
 def _multipart(fields: list[tuple[str, str]], file_field: str, filename: str, content_type: str, data: bytes) -> tuple[bytes, str]:
     boundary = "----s42voice" + hashlib.sha256(data[:64] + filename.encode()).hexdigest()[:16]
     chunks = []
@@ -267,7 +311,7 @@ def stt_fields(keyterms: list[str] | None = None) -> list[tuple[str, str]]:
     return fields
 
 
-def _http(method: str, url: str, headers: dict, body: bytes, timeout: float) -> tuple[int, bytes, str]:
+def _http(method: str, url: str, headers: dict, body: bytes | None, timeout: float) -> tuple[int, bytes, str]:
     req = urllib.request.Request(url, data=body, method=method, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -290,6 +334,31 @@ def synthesize(text: str, env=None) -> bytes:
     if status != 200 or not raw:
         raise VoiceError(502, "The voice service could not generate the officer brief.")
     return raw
+
+
+def mint_conversation_token(env=None) -> dict:
+    key = api_key(env)
+    aid = agent_id(env)
+    if not key or not aid:
+        raise VoiceError(503, TOKEN_UNCONFIGURED)
+    status, raw, _ = _http(
+        "GET", token_url(aid, env),
+        {"xi-api-key": key, "Accept": "application/json"},
+        None, TOKEN_TIMEOUT_S)
+    if status != 200 or not raw:
+        raise VoiceError(502, "The live counterparty voice agent could not start.")
+    try:
+        data = json.loads(raw.decode())
+    except ValueError:
+        raise VoiceError(502, "The live counterparty voice agent returned an unreadable token.") from None
+    token = str((data or {}).get("token") or "").strip() if isinstance(data, dict) else ""
+    if not token:
+        raise VoiceError(502, "The live counterparty voice agent returned an empty token.")
+    out = {"token": token, "agent_id": aid}
+    region = region_endpoints(env)
+    if region:
+        out.update(region)
+    return out
 
 
 def transcribe(audio: bytes, mime: str, keyterms: list[str], env=None) -> dict:
@@ -415,6 +484,16 @@ async def handle_signoff(audio: bytes, mime: str, meta: dict, ip: str, env=None)
     }
 
 
+async def handle_token(ip: str, env=None) -> dict:
+    env = _env(env)
+    if not api_key(env) or not agent_id(env):
+        raise VoiceError(503, TOKEN_UNCONFIGURED)
+    ok, _rem, why, _lim = await _allow(ip, "token")
+    if not ok:
+        raise VoiceError(429, why)
+    return await asyncio.to_thread(mint_conversation_token, env)
+
+
 def _parse_multipart(content_type: str, body: bytes) -> tuple[dict, bytes, str]:
     msg = BytesParser(policy=HTTP).parsebytes(
         f"Content-Type: {content_type}\r\nMIME-Version: 1.0\r\n\r\n".encode() + body)
@@ -484,18 +563,28 @@ async def app(scope, receive, send):
         return await _send_json(send, 200, {
             "runtime_cache_sdk": _rc is not None,
             "api_key_configured": bool(api_key()),
+            "agent_id_configured": bool(agent_id()),
             "voice_id": voice_id(),
             "base_url": base_url(),
             "zrm": zrm_enabled(),
         })
-    if scope.get("method") not in ("POST",):
-        return await _send_json(send, 405, {"error": "POST api/voice?action=brief or action=signoff"})
     qs = parse_qs(scope.get("query_string", b"").decode())
     action = (qs.get("action") or [""])[0]
+    method = scope.get("method")
     headers = {k.decode().lower(): v.decode() for k, v in scope.get("headers", [])}
     ip = _client_ip(headers)
     ctype = headers.get("content-type", "")
     try:
+        if action == "token":
+            if method not in ("GET", "HEAD", "POST"):
+                raise VoiceError(405, "GET or POST api/voice?action=token")
+            body = await _read_body(receive, MAX_JSON_BYTES)
+            if body is None:
+                raise VoiceError(413, "token request is too large")
+            result = await handle_token(ip)
+            return await _send_json(send, 200, result)
+        if method not in ("POST",):
+            return await _send_json(send, 405, {"error": "POST api/voice?action=brief or action=signoff; GET or POST action=token"})
         if action == "brief":
             body = await _read_body(receive, MAX_JSON_BYTES)
             if body is None:
@@ -526,6 +615,6 @@ async def app(scope, receive, send):
                 raise VoiceError(415, "send audio/webm, audio/mp4, audio/ogg or audio/wav")
             result = await handle_signoff(audio, mime or "application/octet-stream", meta, ip)
             return await _send_json(send, 200, result)
-        raise VoiceError(404, "unknown action; use brief or signoff")
+        raise VoiceError(404, "unknown action; use brief, signoff or token")
     except VoiceError as e:
         return await _send_json(send, e.status, {"error": e.message})

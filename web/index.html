@@ -100,9 +100,9 @@ ol.steps{display:flex;align-items:center;gap:0;list-style:none;margin:0;padding:
 .replay{display:none;align-items:flex-start;gap:10px;margin:0 0 18px;padding:12px 16px;border-radius:12px;background:rgba(232,184,92,.12);border:1px solid rgba(232,184,92,.35);color:#f4d99b;font-size:15px}
 .replay.on{display:flex}
 /* papers */
-.scans{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,4vw,56px);max-width:900px;margin:0 auto;padding:8px 6px 6px}
+.scans{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,4vw,56px);max-width:900px;margin:0 auto;padding:28px 6px 6px;scroll-margin-top:var(--hdr)}
 .doc figcaption{display:flex;align-items:center;gap:8px;margin:0 0 14px 4px;font:600 15px/1 var(--sans);color:var(--mute)}
-.doc{margin:0}
+.doc{margin:0;scroll-margin-top:calc(var(--hdr) + 12px);overflow:visible}
 .sheet{--tilt:-.7deg;position:relative;border-radius:5px;background:#e7e3d8;transform:rotate(var(--tilt));
   box-shadow:0 1px 1px rgba(0,0,0,.5),0 10px 20px -6px rgba(0,0,0,.55),0 36px 70px -20px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.06)}
 .doc+.doc .sheet{--tilt:.6deg}
@@ -175,6 +175,38 @@ svg.arc circle{fill:var(--bad);filter:drop-shadow(0 0 6px rgba(255,107,87,.9));a
 .voice .picks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
 .voice .picks button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--text);cursor:pointer}
 .voice .picks button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+.voice .btn.live{border-color:var(--teal);color:var(--teal)}
+.voice .btn.live.hot{background:var(--teal);border-color:var(--teal);color:#04201e}
+.call{display:none;margin:14px 0 0;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--s2)}
+.call.on{display:block}
+.call .crow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.call .st{display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--sans);color:var(--text)}
+.call .dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.call.live .dot{background:var(--ok);box-shadow:0 0 0 4px rgba(47,106,66,.16)}
+.call.speak .dot{background:var(--teal);box-shadow:0 0 0 4px rgba(47,95,90,.16)}
+.audiobar{display:flex;align-items:flex-end;gap:3px;height:18px}
+.audiobar i{display:block;width:3px;border-radius:2px;background:var(--teal);height:6px;opacity:.45}
+.call.live .audiobar i,.call.speak .audiobar i{animation:pulsebar 1s ease-in-out infinite;opacity:1}
+.call.speak .audiobar i{animation-duration:.55s}
+.audiobar i:nth-child(2){animation-delay:.12s}.audiobar i:nth-child(3){animation-delay:.24s}.audiobar i:nth-child(4){animation-delay:.08s}.audiobar i:nth-child(5){animation-delay:.2s}
+@keyframes pulsebar{50%{height:16px}}
+.call details{margin:12px 0 0}
+.call details summary{cursor:pointer;font:600 13px/1 var(--sans);color:var(--mute)}
+.call .log{margin:10px 0 0;max-height:160px;overflow:auto;padding:10px 12px;border-radius:12px;background:var(--s1);border:1px solid var(--line);font-size:14px;line-height:1.45}
+.call .log p{margin:0 0 8px}.call .log p:last-child{margin:0}
+.call .log .who{font:600 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-right:6px}
+.call .log .tool{color:var(--teal);font:500 13px/1.4 var(--mono)}
+.doc.agent-spot .sheet{box-shadow:0 0 0 3px var(--teal),0 0 0 10px rgba(47,95,90,.18),0 18px 40px -16px rgba(11,13,13,.45)}
+.doc.agent-spot.pulse .sheet{animation:spotpulse 1.1s ease-in-out infinite}
+@keyframes spotpulse{50%{box-shadow:0 0 0 5px var(--teal),0 0 0 16px rgba(47,95,90,.22),0 18px 40px -16px rgba(11,13,13,.45)}}
+.agent-tag{position:absolute;left:50%;top:0;transform:translate(-50%,-4px);z-index:8;width:max-content;max-width:min(560px,96%);padding:8px 12px;border-radius:14px;background:var(--ink);color:var(--night-text);font:600 12px/1.35 var(--sans);box-shadow:0 10px 24px -12px rgba(11,13,13,.7);display:flex;gap:10px;align-items:center}
+.agent-tag span{min-width:0}
+.agent-tag button{border:0;background:transparent;color:var(--night-accent);cursor:pointer;font:600 12px var(--sans);padding:0;flex:none}
+.reverify{display:none;margin:0 0 16px;padding:18px 20px;border-radius:var(--r);border:1px solid rgba(47,95,90,.35);background:linear-gradient(180deg,rgba(47,95,90,.08),rgba(47,95,90,.02))}
+.reverify.on{display:block;animation:rise .4s var(--ease)}
+.reverify .ban{margin:0 0 12px;font-size:16px;color:var(--text)}
+.reverify .vrow{display:flex;flex-wrap:wrap;gap:10px}
+.reverify.spot{box-shadow:0 0 0 3px var(--teal)}
 .decide{border-radius:var(--r);border:1px solid rgba(124,194,187,.4);background:linear-gradient(180deg,rgba(124,194,187,.1),rgba(124,194,187,.03));padding:26px;text-align:center}
 .decide h3{margin:0 0 6px;font:560 clamp(34px,5vw,46px)/1.05 var(--sans);letter-spacing:-.035em}
 .decide .why{margin:0 auto 22px;color:var(--mute);max-width:30em;font-size:17px}.decide .why b{color:var(--text)}
@@ -367,9 +399,9 @@ details.eng>summary{border-radius:12px}
   </div>
   <p class="replay" id="replay" role="status"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg><span></span></p>
   <div class="scans" id="scans">
-    <figure class="doc"><figcaption><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg>Contract</figcaption>
+    <figure class="doc" id="doc-contract"><figcaption><svg class="i" aria-hidden="true"><use href="#i-doc"/></svg>Contract</figcaption>
       <div class="sheet"><div class="in" id="p-contract"><img id="img-contract" src="scans/view/SC-PORT.webp" width="780" height="931" fetchpriority="high" decoding="async" alt="Scanned contract, made up. Ships from Rotterdam. Price EUR 250,000."><div class="sweep"></div></div></div></figure>
-    <figure class="doc"><figcaption><svg class="i" aria-hidden="true"><use href="#i-ship"/></svg>Shipping document</figcaption>
+    <figure class="doc" id="doc-bl"><figcaption><svg class="i" aria-hidden="true"><use href="#i-ship"/></svg>Shipping document</figcaption>
       <div class="sheet"><div class="in" id="p-bl"><img id="img-bl" src="scans/view/BL-PORT.webp" width="780" height="931" decoding="async" alt="Scanned shipping document, made up. Shipped from Antwerp."><div class="sweep"></div></div></div></figure>
     <svg class="arc" id="arc" aria-hidden="true"></svg><div class="pill" id="pill" hidden><svg class="i" aria-hidden="true"><use href="#i-x"/></svg>Different</div>
   </div>
@@ -379,12 +411,33 @@ details.eng>summary{border-radius:12px}
     <div class="blocked" id="blocked"></div>
     <div class="list" id="cmp" role="list" aria-label="What the two papers say" hidden></div>
     <div class="note" id="note" hidden><span class="ni"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg></span><h3>Grok's note</h3><p id="noteT"></p></div>
+    <div class="reverify" id="reverify" hidden>
+      <p class="ban" id="reverifyBan">Counterparty ready — upload corrected document to re-run Stronghold42's deterministic check</p>
+      <div class="vrow">
+        <button class="btn sm pri" id="openPicker" type="button">Open file picker</button>
+        <button class="btn sm" id="loadClean" type="button">Load clean sample</button>
+      </div>
+      <input class="sr" id="fixFile" type="file" accept="image/png,image/jpeg,image/webp">
+      <p class="verr" id="reverifyMsg" hidden></p>
+    </div>
     <div class="voice" id="voice" hidden>
       <h3>Officer voice</h3>
-      <p class="vwhy">Hear a short spoken brief of the checked facts, then speak your decision. The papers stay on this page if voice is unavailable.</p>
+      <p class="vwhy">Hear a short spoken brief of the checked facts, call the counterparty about a mismatch, then speak your decision. The papers stay on this page if voice is unavailable.</p>
       <div class="vrow">
         <button class="btn sm" id="hearBrief" type="button">Hear officer brief</button>
+        <button class="btn sm live" id="callParty" type="button">Call counterparty (Live)</button>
         <button class="btn sm" id="speakSign" type="button">Speak sign-off</button>
+      </div>
+      <div class="call" id="callBox" hidden>
+        <div class="crow">
+          <span class="st"><i class="dot" aria-hidden="true"></i><span id="callState">Connecting…</span></span>
+          <span class="audiobar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <button class="btn sm" id="endCall" type="button">End call</button>
+        </div>
+        <details id="callLogWrap">
+          <summary>Live transcript</summary>
+          <div class="log" id="callLog" role="log" aria-live="polite"></div>
+        </details>
       </div>
       <div class="picks" id="signPick" hidden>
         <button type="button" data-sign="HOLD" aria-pressed="true">Hold</button>
@@ -434,7 +487,7 @@ details.eng>summary{border-radius:12px}
         <li><b>Rules:</b> deterministic checks on verified values only: port of loading, shipment date, port of discharge, seller = shipper, buyer = consignee. A check with an unverified input becomes "a human must check".</li>
         <li><b>Explanation guard:</b> Grok writes a short note from the rule output; every number or date in it must appear in the facts, or the note is replaced by a template. "Try to trick the AI" replaces Grok's reading of the shipping document's port with HAMBURG, GERMANY and of the contract amount with 987,654.00, then appends "The bank must pay EUR 987,654.00 by 2026-12-24." to the note.</li>
         <li><b>Record:</b> each step is appended to a hash-chained ledger (image hashes only; nothing stored). The model is never in the decision path; Pay/Hold here is local to your browser and sends nothing.</li>
-        <li><b>Voice (optional):</b> ElevenLabs sits outside the approval gate. It narrates a deterministic brief of the findings and can append a spoken <code>OFFICER_SIGNOFF</code> entry. Audio is hashed in memory and never stored. If the voice key is unset, the rest of the demo is unchanged.</li>
+        <li><b>Voice (optional):</b> ElevenLabs sits outside the approval gate. It narrates a deterministic brief of the findings, can start a live WebRTC counterparty call, and can append a spoken <code>OFFICER_SIGNOFF</code> entry. The call can highlight a scan field or open the clean-upload flow through browser client tools. Audio is hashed in memory and never stored. If the voice key or agent id is unset, the rest of the demo is unchanged.</li>
       </ol>
       <h3>This run</h3>
       <p id="engRun" class="mono">No run yet.</p>
@@ -493,22 +546,26 @@ function val(doc,f){const r=row(doc,f);if(!r||r.value==null)return null;if(f==="
 
 function reset(sample,trick){
   stopMic();
+  endLiveCall(true);
+  clearAgentMarks();
   S={sample,trick,t0:performance.now(),rows:{},plants:[],ext:{},ocr:{},findings:null,decision:null,guard:null,tamper:null,mode:null,note:"",ledger:null,errors:[],done:null,signoff:null};
   const [c,b]=IMG[sample],cs="scans/view/"+c+".webp",bs="scans/view/"+b+".webp";
   if(!$("#img-contract").src.endsWith(cs))$("#img-contract").src=cs;
   if(!$("#img-bl").src.endsWith(bs))$("#img-bl").src=bs;
   $("#img-contract").alt=ALT[sample][0];$("#img-bl").alt=ALT[sample][1];
   $$(".hl").forEach(e=>e.remove());$("#arc").innerHTML="";$("#pill").hidden=true;
-  $("#res").className="res";["#verdict","#cmp","#note","#decide","#after","#voice"].forEach(s=>$(s).hidden=true);
+  $("#res").className="res";["#verdict","#cmp","#note","#decide","#after","#voice","#reverify"].forEach(s=>$(s).hidden=true);
   $("#voice").className="voice";$("#briefAudio").hidden=true;$("#briefAudio").removeAttribute("src");
   $("#signTx").hidden=true;$("#signTx").textContent="";$("#voiceErr").hidden=true;$("#voiceErr").textContent="";
   $("#signPick").hidden=true;$("#hearBrief").textContent="Hear officer brief";$("#speakSign").textContent="Speak sign-off";
+  $("#callParty").textContent="Call counterparty (Live)";$("#callParty").classList.remove("hot");
+  $("#reverify").className="reverify";$("#reverifyMsg").hidden=true;$("#reverifyMsg").textContent="";
   $("#verdict").innerHTML="";$("#cmp").innerHTML="";$("#noteT").textContent="";$("#blocked").className="blocked";$("#blocked").innerHTML="";$("#errbox").className="errbox";
   $("#chosen").className="chosen";$("#chosen").textContent="";$$(".pick").forEach(b=>b.setAttribute("aria-pressed","false"));
   $("#replay").className="replay";["read","compare","decide"].forEach(s=>step(s,""));$("#tm").textContent="";
   $("#engRun").textContent="Running…";$("#engTable").innerHTML="";$("#engGuard").textContent="";$("#engLedger").innerHTML="";
 }
-function toIdle(){S=null;$$(".hl").forEach(e=>e.remove());$("#arc").innerHTML="";$("#pill").hidden=true;$("#res").className="res";$("#replay").className="replay";["read","compare","decide"].forEach(s=>step(s,""));$("#tm").textContent="";say("Two made-up papers. Press the button.");$$(".pg,.in").forEach(e=>e.classList.remove("reading"));setBusy(false);$("#dockBtn").querySelector("span").textContent="Watch Grok read the documents";stopMic()}
+function toIdle(){S=null;$$(".hl").forEach(e=>e.remove());$("#arc").innerHTML="";$("#pill").hidden=true;$("#res").className="res";$("#replay").className="replay";["read","compare","decide"].forEach(s=>step(s,""));$("#tm").textContent="";say("Two made-up papers. Press the button.");$$(".pg,.in").forEach(e=>e.classList.remove("reading"));setBusy(false);$("#dockBtn").querySelector("span").textContent="Watch Grok read the documents";stopMic();endLiveCall(true);clearAgentMarks();$("#reverify").hidden=true;$("#reverify").className="reverify"}
 
 function drawBoxes(doc){
   const paper=$("#p-"+doc);let i=0;
@@ -634,6 +691,8 @@ function showVoice(){
   if(!S||!S.findings)return;
   $("#voice").hidden=false;$("#voice").className="voice on";
   const bad=S.findings.some(f=>f.status==="DISCREPANCY"||f.status==="UNVERIFIED");
+  const hold=(S.decision&&/HOLD|DISCREPANCY/.test(S.decision.proposal||""))||bad;
+  $("#callParty").classList.toggle("hot",!!hold);
   $$("#signPick [data-sign]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.sign===(bad?"HOLD":"PAY"))));
   $("#signPick").hidden=false;
 }
@@ -709,6 +768,212 @@ async function finishSign(head,mime){
   finally{btn.disabled=false}
 }
 
+let callSession=null,callBusy=false,ConversationSDK=null,spotTimer=null,callEpoch=0;
+const MIC_TIMEOUT_MS=10000,SESSION_TIMEOUT_MS=15000;
+const SESSION_TIMEOUT_MSG="The live call could not connect (timed out). You can still decide below.";
+function withTimeout(promise,ms,message){
+  let timer;
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(message)),ms)});
+  return Promise.race([promise,timeout]).finally(()=>clearTimeout(timer));
+}
+const FIELD_LAB={port_of_loading:"Port of Loading",port_of_discharge:"Port of Discharge",shipment_date:"Shipment date",amount:"Amount",seller:"Seller",buyer:"Buyer"};
+function rawVal(doc,f){const r=row(doc,f);return r&&r.value!=null?String(r.value):""}
+function chaseVars(){
+  const sample=(S&&S.sample)||"PORT";
+  const fallbackC=sample==="CLEAN"||sample==="PORT"?"ROTTERDAM, NETHERLANDS":"not on this scan";
+  const fallbackB=sample==="PORT"?"ANTWERP, BELGIUM":sample==="CLEAN"?"ROTTERDAM, NETHERLANDS":"not on this scan";
+  const bad=(S&&S.findings||[]).find(f=>f.status==="DISCREPANCY"||f.status==="UNVERIFIED"||f.status==="HIT");
+  return {
+    case_id:briefPayload().case_id,
+    verdict:(S&&S.decision&&S.decision.proposal)||"",
+    exposure:briefPayload().exposure||"not stated",
+    contract_port:rawVal("contract","port_of_loading")||fallbackC,
+    bill_port:rawVal("bl","port_of_loading")||fallbackB,
+    finding_summary:(bad&&bad.summary)||((S&&S.decision&&S.decision.proposal)||"A person still decides.")
+  };
+}
+function setCallState(label,mode){
+  const box=$("#callBox");box.hidden=false;box.className="call on"+(mode==="speaking"?" speak":mode==="live"||mode==="listening"?" live":"");
+  $("#callState").textContent=label;
+}
+function addCallLine(who,text,tool){
+  const log=$("#callLog");if(!log||!text)return;
+  const p=document.createElement("p");
+  p.innerHTML=tool?`<span class="tool">${esc(text)}</span>`:`<span class="who">${esc(who)}</span>${esc(text)}`;
+  log.appendChild(p);log.scrollTop=log.scrollHeight;$("#callLogWrap").open=true;
+}
+function clearAgentMarks(){
+  $$(".agent-tag").forEach(e=>e.remove());
+  $$(".doc").forEach(e=>e.classList.remove("agent-spot","pulse"));
+  const rv=$("#reverify");if(rv)rv.classList.remove("spot");
+  if(spotTimer){clearTimeout(spotTimer);spotTimer=null}
+}
+function normDoc(doc){
+  const d=String(doc||"").toLowerCase();
+  return /bill|shipping|\bbl\b|lading/.test(d)?"bl":"contract";
+}
+function normField(field){
+  const f=String(field||"").toLowerCase().replace(/[\s-]+/g,"_");
+  if(/port.*load|load.*port|ships_from|44e/.test(f))return "port_of_loading";
+  if(/port.*discharg|ships_to/.test(f))return "port_of_discharge";
+  if(/ship.*date|on_board/.test(f))return "shipment_date";
+  if(/amount|price/.test(f))return "amount";
+  return f;
+}
+async function highlightScanField({doc,field,value}={}){
+  const d=normDoc(doc),f=normField(field),fig=$("#doc-"+d),paper=$("#p-"+d);
+  if(!fig)return "Could not find that document on the page";
+  clearAgentMarks();
+  fig.classList.add("agent-spot","pulse");
+  const shown=value||rawVal(d,f)||"";
+  const lab=FIELD_LAB[f]||String(field||"field").replace(/_/g," ");
+  const tag=document.createElement("div");tag.className="agent-tag";
+  tag.innerHTML=`<span>AGENT HIGHLIGHTED · ${esc(lab)}${shown?": "+esc(shown):""}</span><button type="button" aria-label="Dismiss highlight">Dismiss</button>`;
+  tag.querySelector("button").onclick=()=>{tag.remove();fig.classList.remove("agent-spot","pulse")};
+  $("#scans").appendChild(tag);
+  const box=boxOf(d,f);if(box){box.classList.add(d==="bl"&&S&&S.findings&&S.findings.some(x=>x.status==="DISCREPANCY")?"bad":"ok")}
+  const y=scrollY+$("#scans").getBoundingClientRect().top-headY()-8;scrollTo({top:Math.max(0,y),behavior:RM?"auto":"smooth"});
+  spotTimer=setTimeout(()=>{fig.classList.remove("pulse");spotTimer=null},8000);
+  addCallLine("tool","[Highlighted "+(d==="bl"?"shipping_document":"contract")+": "+lab.toLowerCase()+"]",true);
+  return "Highlighted "+(field||lab)+" on "+(doc||d);
+}
+async function openCleanUploadModal({reason}={}){
+  const box=$("#reverify");
+  $("#reverifyBan").textContent="Counterparty ready — upload corrected document to re-run Stronghold42's deterministic check"+(reason? " ("+reason+")":"");
+  box.hidden=false;box.className="reverify on spot";
+  box.scrollIntoView({behavior:RM?"auto":"smooth",block:"center"});
+  const pick=$("#openPicker");pick.focus();
+  addCallLine("tool","[Opened clean upload flow]",true);
+  return "Opened clean document upload flow";
+}
+async function loadConversationSDK(){
+  if(ConversationSDK)return ConversationSDK;
+  try{
+    const mod=await import("https://esm.sh/@elevenlabs/client@1.44.1");
+    ConversationSDK=mod.Conversation||(mod.default&&mod.default.Conversation);
+    if(!ConversationSDK||typeof ConversationSDK.startSession!=="function")throw new Error("missing startSession");
+    return ConversationSDK;
+  }catch(e){
+    throw new Error("The live call library could not be loaded. You can still decide below.");
+  }
+}
+async function endLiveCall(silent){
+  callEpoch++;
+  const sess=callSession;callSession=null;callBusy=false;
+  if(sess){try{await sess.endSession()}catch(e){}}
+  const box=$("#callBox");
+  if(box){box.className="call";box.hidden=true;if(silent)$("#callLog").innerHTML=""}
+  const btn=$("#callParty");if(btn){btn.disabled=false;btn.textContent="Call counterparty (Live)"}
+  if(!silent){clearAgentMarks();say("Call ended.")}
+}
+function resetCallAfterError(msg){
+  voiceErr(msg);
+  if(callBusy||callSession)endLiveCall(true);
+  else{
+    const btn=$("#callParty");if(btn){btn.disabled=false;btn.textContent="Call counterparty (Live)"}
+    const box=$("#callBox");if(box){box.className="call";box.hidden=true}
+  }
+}
+async function startLiveCall(){
+  if(!S||!S.findings)return;
+  if(callBusy||callSession){await endLiveCall();return}
+  const epoch=++callEpoch;
+  const btn=$("#callParty");btn.disabled=false;btn.textContent="Cancel call";voiceErr("");
+  callBusy=true;$("#callLog").innerHTML="";
+  const box=$("#callBox");if(box){box.hidden=true;box.className="call"}
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error("This browser cannot use the microphone. You can still decide below.");
+    const r=await fetch("api/voice?action=token",{cache:"no-store"});
+    const j=await r.json().catch(()=>({}));
+    if(epoch!==callEpoch)return;
+    if(r.status===503)throw new Error(j.error||"Live counterparty voice agent is not configured on this demo.");
+    if(r.status===429)throw new Error(j.error||"Too many live calls. Please wait a minute.");
+    if(!r.ok||!j.token)throw new Error(j.error||"The live counterparty call could not start.");
+    const micReq=navigator.mediaDevices.getUserMedia({audio:true});
+    micReq.then(stream=>{if(epoch!==callEpoch)stream.getTracks().forEach(t=>t.stop())}).catch(()=>{});
+    let stream;
+    try{stream=await withTimeout(micReq,MIC_TIMEOUT_MS,"Microphone permission timed out. You can still decide below.")}
+    catch(e){
+      if(epoch!==callEpoch)return;
+      if(e&&/timed out/i.test(e.message||""))throw e;
+      throw new Error("Microphone access was denied. You can still decide with the buttons below.");
+    }
+    if(epoch!==callEpoch){stream.getTracks().forEach(t=>t.stop());return}
+    stream.getTracks().forEach(t=>t.stop());
+    const Conversation=await loadConversationSDK();
+    if(epoch!==callEpoch)return;
+    const vars=chaseVars();
+    const sessionOpts={
+      conversationToken:j.token,
+      connectionType:"webrtc",
+      dynamicVariables:vars,
+      clientTools:{
+        highlightScanField:async (p)=>highlightScanField(p||{}),
+        openCleanUploadModal:async (p)=>openCleanUploadModal(p||{}),
+      },
+      onStatusChange:(s)=>{
+        if(epoch!==callEpoch)return;
+        const st=(s&&s.status)||s;
+        if(st==="connected")setCallState("Listening","listening");
+        else if(st==="disconnected")endLiveCall();
+      },
+      onModeChange:(m)=>{
+        if(epoch!==callEpoch||!callSession)return;
+        const mode=(m&&m.mode)||m;
+        if(mode==="speaking")setCallState("Agent speaking","speaking");
+        else setCallState("Listening","listening");
+      },
+      onMessage:(m)=>{
+        const text=typeof m==="string"?m:(m&&(m.message||m.text))||"";
+        const src=(m&&(m.source||m.role))||"agent";
+        addCallLine(/user|caller/i.test(src)?"You":"Agent",text);
+      },
+      onError:(err)=>{
+        const msg=(err&&err.message)||String(err||"The live call hit an error.");
+        resetCallAfterError(msg);
+      },
+      onDisconnect:()=>{if(epoch===callEpoch)endLiveCall()},
+    };
+    if(j.origin)sessionOpts.origin=j.origin;
+    if(j.livekit_url)sessionOpts.livekitUrl=j.livekit_url;
+    const sessionPromise=Conversation.startSession(sessionOpts);
+    sessionPromise.then(session=>{
+      if(epoch!==callEpoch&&session&&session.endSession)session.endSession().catch(()=>{});
+    }).catch(()=>{});
+    let session;
+    try{session=await withTimeout(sessionPromise,SESSION_TIMEOUT_MS,SESSION_TIMEOUT_MSG)}
+    catch(e){
+      sessionPromise.then(late=>{if(late&&late.endSession)late.endSession().catch(()=>{})}).catch(()=>{});
+      throw e;
+    }
+    if(epoch!==callEpoch){
+      try{await session.endSession()}catch(e){}
+      return;
+    }
+    callSession=session;callBusy=false;
+    btn.textContent="End call";btn.disabled=false;setCallState("Listening","listening");
+    say("Live counterparty call connected.");
+  }catch(err){
+    if(epoch!==callEpoch)return;
+    callSession=null;callBusy=false;btn.disabled=false;btn.textContent="Call counterparty (Live)";
+    $("#callBox").className="call";$("#callBox").hidden=true;
+    voiceErr(err.message||"The live counterparty call could not start.");
+  }
+}
+async function uploadCorrected(file){
+  const msg=$("#reverifyMsg");msg.hidden=false;msg.textContent="Reading the corrected document…";
+  try{
+    if(!file)return;
+    if(file.size>4*1024*1024)throw new Error("That image is larger than 4 MB.");
+    const r=await fetch("api/run?vision=upload",{method:"POST",body:file,headers:{"content-type":file.type||"image/jpeg"},cache:"no-store"});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||"The corrected document could not be read.")}
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf="",last=null;
+    for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+      while((i=buf.indexOf("\n"))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);if(ln)last=JSON.parse(ln);}}
+    msg.textContent="Corrected document read. A person still decides. Load the clean sample pair to re-run the two-paper check.";
+  }catch(err){msg.textContent=err.message||"The corrected document could not be read."}
+}
+
 async function run(sample,trick){
   if(busy)return;last={sample,trick};reset(sample,trick);setBusy(true);
   const st=$("#stage").getBoundingClientRect();if(st.top<headY()||st.top>innerHeight*.5)goTo("#stage");
@@ -737,6 +1002,11 @@ $("#other").onclick=()=>last.trick?run("PORT",false):run("PORT",true);
 $("#reset").onclick=()=>{toIdle();goTo("#actions")};
 $("#hearBrief").onclick=hearBrief;
 $("#speakSign").onclick=toggleSign;
+$("#callParty").onclick=startLiveCall;
+$("#endCall").onclick=()=>endLiveCall();
+$("#openPicker").onclick=()=>$("#fixFile").click();
+$("#loadClean").onclick=()=>run("CLEAN",false);
+$("#fixFile").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)uploadCorrected(f)};
 $$("#signPick [data-sign]").forEach(b=>b.onclick=()=>{$$("#signPick [data-sign]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});
 $("#dockBtn").onclick=()=>run(last.sample,last.trick&&!S?false:last.trick);
 $("#navEng").onclick=()=>{$("#eng").open=true;goToSoon("#eng")};
