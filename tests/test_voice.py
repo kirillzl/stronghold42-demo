@@ -141,6 +141,44 @@ def _multipart_fields(body: bytes, content_type: str) -> dict[str, list[str]]:
     return out
 
 
+class SignoffPiiEntityTests(unittest.TestCase):
+    def test_stt_fields_use_signoff_pii_entities(self):
+        fields = voice_mod.stt_fields(["Rotterdam"])
+        detection = [value for name, value in fields if name == "entity_detection"]
+        redaction = [value for name, value in fields if name == "entity_redaction"]
+        expected = list(voice_mod.SIGNOFF_PII_ENTITIES)
+        self.assertEqual(detection, expected)
+        self.assertEqual(redaction, expected)
+        self.assertEqual(detection, redaction)
+        self.assertTrue(set(redaction) <= set(detection))
+        forbidden = ("pii", "location_city", "location_country", "occupation", "date", "money")
+        for label in forbidden:
+            self.assertNotIn(label, detection)
+            self.assertNotIn(label, redaction)
+        names = {name for name, _ in fields}
+        self.assertNotIn("transcript_edit", names)
+        self.assertNotIn("infer_speaker_names", names)
+
+    def test_redact_words_keeps_enumerated_entity_markers(self):
+        transcript = "Hold for {NAME_0}; email {EMAIL_ADDRESS_0}."
+        words = [
+            {"text": "Hold", "start": 0.0, "end": 0.2, "type": "word"},
+            {"text": "for", "start": 0.2, "end": 0.3, "type": "word"},
+            {"text": "{NAME_0}", "start": 0.3, "end": 0.6, "type": "word"},
+            {"text": "email", "start": 0.6, "end": 0.8, "type": "word"},
+            {"text": "{EMAIL_ADDRESS_0}", "start": 0.8, "end": 1.1, "type": "word"},
+            {"text": ".", "start": 1.1, "end": 1.2, "type": "word"},
+        ]
+        out = voice_mod._redact_words(words, transcript)
+        self.assertEqual([w["text"] for w in out],
+                         ["Hold", "for", "{NAME_0}", "email", "{EMAIL_ADDRESS_0}", "."])
+        leaked = voice_mod._redact_words(
+            [{"text": "Jane Doe", "start": 0.3, "end": 0.6, "type": "word"}],
+            transcript,
+        )
+        self.assertEqual(leaked[0]["text"], "{REDACTED}")
+
+
 class VoiceApiTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -255,8 +293,15 @@ class VoiceApiTests(unittest.TestCase):
         self.assertEqual(fields["timestamps_granularity"], ["word"])
         self.assertEqual(fields["no_verbatim"], ["true"])
         self.assertEqual(fields["secondary_language_codes"], ["de"])
-        self.assertEqual(fields["entity_detection"], ["pii"])
-        self.assertEqual(fields["entity_redaction"], ["pii"])
+        expected = list(voice_mod.SIGNOFF_PII_ENTITIES)
+        self.assertEqual(fields["entity_detection"], expected)
+        self.assertEqual(fields["entity_redaction"], expected)
+        self.assertEqual(fields["entity_detection"], fields["entity_redaction"])
+        self.assertTrue(set(fields["entity_redaction"]) <= set(fields["entity_detection"]))
+        forbidden = ("pii", "location_city", "location_country", "occupation", "date", "money")
+        for label in forbidden:
+            self.assertNotIn(label, fields["entity_detection"])
+            self.assertNotIn(label, fields["entity_redaction"])
         self.assertEqual(fields["keyterms"], ["Rotterdam", "Antwerp", "Hold"])
         self.assertNotIn("transcript_edit", fields)
         self.assertNotIn("infer_speaker_names", fields)
