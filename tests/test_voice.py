@@ -10,6 +10,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+from s42demo import voice as voice_mod
 from s42demo.brief import grounded_ok, keyterms_for, render_brief
 from s42demo.ledger import GENESIS, Ledger, chain_entry, entry_hash, verify, verify_link
 
@@ -33,8 +34,8 @@ CLEAN_FINDINGS = [
 UPLOAD_FINDINGS = []
 
 
-def load_voice():
-    spec = importlib.util.spec_from_file_location("s42_api_voice", ROOT / "api" / "voice.py")
+def load_run():
+    spec = importlib.util.spec_from_file_location("s42_api_run_voice", ROOT / "api" / "run.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -146,7 +147,8 @@ class VoiceApiTests(unittest.TestCase):
         cls.srv = HTTPServer(("127.0.0.1", 0), _ElevenMock)
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
         cls.base = f"http://127.0.0.1:{cls.srv.server_port}"
-        cls.m = load_voice()
+        cls.m = voice_mod
+        cls.run_app = load_run()
 
     @classmethod
     def tearDownClass(cls):
@@ -304,7 +306,7 @@ class VoiceApiTests(unittest.TestCase):
         async def send(m):
             sent.append(m)
 
-        def call(payload, env_key):
+        def call(payload, env_key, path="/api/voice"):
             sent.clear()
             body = json.dumps(payload).encode()
             chunks = [{"type": "http.request", "body": body, "more_body": False}]
@@ -312,7 +314,7 @@ class VoiceApiTests(unittest.TestCase):
             async def receive():
                 return chunks.pop(0)
 
-            scope = {"type": "http", "method": "POST", "query_string": b"action=brief",
+            scope = {"type": "http", "method": "POST", "path": path, "query_string": b"action=brief",
                      "headers": [(b"content-type", b"application/json"),
                                  (b"content-length", str(len(body)).encode())]}
             old = {k: os.environ.get(k) for k in self.env}
@@ -320,24 +322,30 @@ class VoiceApiTests(unittest.TestCase):
             if env_key is None:
                 os.environ.pop("ELEVENLABS_API_KEY", None)
             try:
-                asyncio.run(self.m.app(scope, receive, send))
+                asyncio.run(self.run_app.app(scope, receive, send))
             finally:
                 for k, v in old.items():
                     os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
             return sent[0]["status"]
 
-        self.assertEqual(call(self.brief_payload(), "k"), 200)
+        self.assertEqual(call(self.brief_payload(), "k", "/api/voice"), 200)
         self.m._audio_cache.clear()
-        self.assertEqual(call(self.brief_payload(), None), 503)
+        self.assertEqual(call(self.brief_payload(), None, "/api/voice"), 503)
+        self.m._audio_cache.clear()
+        # After the Vercel rewrite, /api/voice lands on /api/run with the same query string.
+        self.assertEqual(call(self.brief_payload(), "k", "/api/run"), 200)
 
     def test_voice_module_stays_outside_the_gate(self):
-        src = (ROOT / "api" / "voice.py").read_text(encoding="utf-8")
+        self.assertFalse((ROOT / "api" / "voice.py").exists())
+        src = (ROOT / "s42demo" / "voice.py").read_text(encoding="utf-8")
         self.assertNotIn("from s42demo import engine", src)
-        self.assertNotIn("from s42demo.engine", src)
+        self.assertNotIn("from .engine", src)
         self.assertNotIn("s42demo.ocr", src)
         self.assertNotIn("s42demo.vision", src)
         self.assertNotIn("onnxruntime", src)
         self.assertNotIn("import engine", src)
+        run_src = (ROOT / "api" / "run.py").read_text(encoding="utf-8")
+        self.assertIn("voice_mod.app", run_src)
         engine = (ROOT / "s42demo" / "engine.py").read_text(encoding="utf-8")
         self.assertNotIn("elevenlabs", engine.lower())
         self.assertNotIn("ELEVENLABS", engine)
@@ -354,11 +362,11 @@ class VoicePageTests(unittest.TestCase):
         self.assertNotIn("'/api/voice", self.html)
         self.assertNotIn("`/api/voice", self.html)
 
-    def test_vercel_isolates_voice_bundle_and_allows_mic(self):
+    def test_vercel_single_python_function_and_voice_rewrite(self):
         cfg = json.loads((ROOT / "vercel.json").read_text())
-        voice = cfg["functions"]["api/voice.py"]["excludeFiles"]
-        for needle in ("s42demo/models/**", "s42demo/ocr.py", "s42demo/vision.py"):
-            self.assertIn(needle, voice)
+        self.assertEqual(list(cfg["functions"]), ["api/run.py"])
+        self.assertNotIn("api/voice.py", cfg["functions"])
+        self.assertIn({"source": "/api/voice", "destination": "/api/run"}, cfg["rewrites"])
         headers = {h["key"]: h["value"] for block in cfg["headers"] for h in block["headers"]}
         self.assertEqual(headers["Permissions-Policy"], "microphone=(self)")
 

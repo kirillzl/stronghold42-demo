@@ -7,12 +7,14 @@
     "api/run.py": {
       "maxDuration": 120,
       "excludeFiles": "{docs/*.mp4,docs/*.gif,docs/*.png,tests/**,runs/**,examples/**,tools/**,web/*.html,web/*.png,web/*.jpg,web/*.jpeg,web/*.webp,web/*.mp4,web/*.svg,web/fonts/**,web/scans/view/**,.github/**}"
-    },
-    "api/voice.py": {
-      "maxDuration": 60,
-      "excludeFiles": "{docs/**,tests/**,runs/**,examples/**,tools/**,web/**,.github/**,s42demo/models/**,s42demo/ocr.py,s42demo/vision.py,s42demo/pipeline.py,s42demo/engine.py,s42demo/explain.py,s42demo/cli.py,s42demo/mockserver.py,s42demo/__main__.py,api/run.py,data/**}"
     }
   },
+  "rewrites": [
+    {
+      "source": "/api/voice",
+      "destination": "/api/run"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

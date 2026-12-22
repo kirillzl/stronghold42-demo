@@ -167,7 +167,7 @@ flowchart LR
 | Reading scanned documents (`s42demo/vision.py`, hosted page and `vision` CLI) | **Yes:** `grok-4.7` vision, strict JSON schema. Every value must be found by an independent OCR pass or it is excluded. |
 | Grounding check of extracted values | **No.** Deterministic, against PaddleOCR output (`s42demo/ocr.py`). |
 | Officer decision | **No.** A human (scripted and marked as such in the demo; `--officer prompt` for interactive). |
-| Officer brief narration and spoken sign-off (`api/voice.py`) | **No LLM.** ElevenLabs TTS/STT only, outside the approval gate. Brief text is a strict template of the deterministic findings. |
+| Officer brief narration and spoken sign-off (`s42demo/voice.py`, routed by `api/run.py`) | **No LLM.** ElevenLabs TTS/STT only, outside the approval gate. Brief text is a strict template of the deterministic findings. |
 
 **Why Grok here:** an officer needs a short, readable note saying what the system proposes and which evidence matters, including
 that an amendment on file may explain the discrepancy. Templates read stiffly and break on new finding types; a model reads the
@@ -249,7 +249,7 @@ Released under the MIT License (see `LICENSE`).
 
 ## Hosted demo (`web/`, `api/run.py`)
 
-The page at <https://stronghold42.com/grok-demo/> (also served from its own Vercel project at <https://stronghold42-demo.vercel.app>; the stronghold42 project proxies `/grok-demo/*` to it with a routing rule, and every URL in the page is relative so both addresses work) is `web/index.html` (plain-language front page; `web/classic.html` is the technical view) plus two Vercel Python functions: `api/run.py` (the demo) and `api/voice.py` (optional ElevenLabs brief + spoken sign-off).
+The page at <https://stronghold42.com/grok-demo/> (also served from its own Vercel project at <https://stronghold42-demo.vercel.app>; the stronghold42 project proxies `/grok-demo/*` to it with a routing rule, and every URL in the page is relative so both addresses work) is `web/index.html` (plain-language front page; `web/classic.html` is the technical view) plus one Vercel Python function, `api/run.py`
 (plain ASGI, no web framework). It reuses the same `s42demo` engine and guard and streams NDJSON events: deterministic
 findings and proposal, the Grok note token by token (`stream: true` on the Responses API), the guard verdict, and a
 hash-chained ledger for the run. The xAI key is a Vercel sensitive environment variable, used server-side only.
@@ -288,8 +288,8 @@ HTTP 503 and the rest of the demo is unchanged.
 | `ELEVENLABS_BASE_URL` | Default `https://api.elevenlabs.io`. EU residency: `https://api.eu.residency.elevenlabs.io`. |
 | `ELEVENLABS_ZRM` | Default `false`. Set `true` only with an Enterprise key to send `enable_logging=false`. |
 
-See [`.env.example`](.env.example). `api/voice.py` is a separate function and `vercel.json` excludes the ONNX models and OCR
-code from that bundle.
+See [`.env.example`](.env.example). Voice stays in `s42demo/voice.py`. `vercel.json` rewrites `/api/voice` to the single
+Python function `api/run.py`, which dispatches `action=brief` and `action=signoff`.
 
 ## Layout
 
@@ -304,8 +304,8 @@ s42demo/cli.py        command line (run, verify, list, eval, vision, vision-eval
 s42demo/mockserver.py local stub of the Responses API for --explain mock
 data/cases/           synthetic cases   data/synthetic_watchlist.json   fictional list
 s42demo/brief.py      deterministic officer-brief template (no model)
-api/run.py            hosted demo endpoint (Vercel Python function, streaming)
-api/voice.py          hosted voice endpoint (TTS brief + STT sign-off; stdlib only)
+s42demo/voice.py      ElevenLabs TTS brief + STT sign-off (stdlib only; outside the approval gate)
+api/run.py            hosted demo endpoint (Vercel Python function, streaming; also serves /api/voice)
 web/index.html        hosted demo page (plain-language)   web/classic.html  technical view, text flow, upload
 web/scans/            synthetic scans (tools/make_scans.py)
 tests/test_demo.py    unit tests (incl. mock xAI server, hosted endpoint)

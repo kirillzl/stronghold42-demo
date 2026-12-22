@@ -1,10 +1,11 @@
-"""Hosted voice endpoint (Vercel Python function, plain ASGI, stdlib only).
+"""ElevenLabs officer brief and spoken sign-off (stdlib only).
 
 POST /api/voice?action=brief    JSON case findings -> audio/mpeg officer brief (ElevenLabs TTS)
 POST /api/voice?action=signoff  recorded audio + ledger head -> JSON OFFICER_SIGNOFF entry (ElevenLabs STT)
 
-ElevenLabs sits outside the deterministic approval gate. This module imports only
-s42demo.brief and s42demo.ledger. The API key stays on the server.
+This module sits outside the deterministic approval gate. It imports only
+s42demo.brief and s42demo.ledger. The hosted demo exposes it through the single
+Vercel function api/run.py. The API key stays on the server.
 """
 from __future__ import annotations
 
@@ -14,7 +15,6 @@ import hashlib
 import json
 import os
 import re
-import sys
 import threading
 import time
 import urllib.error
@@ -22,14 +22,10 @@ import urllib.request
 from collections import defaultdict, deque
 from email.parser import BytesParser
 from email.policy import HTTP
-from pathlib import Path
 from urllib.parse import parse_qs, urlencode
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-
-from s42demo.brief import keyterms_for, render_brief  # noqa: E402
-from s42demo.ledger import chain_entry, verify_link  # noqa: E402
+from .brief import keyterms_for, render_brief
+from .ledger import chain_entry, verify_link
 
 DEFAULT_BASE_URL = "https://api.elevenlabs.io"
 DEFAULT_VOICE_ID = "21m00Tcm4TlvDq8ikWAM"  # stock Rachel
