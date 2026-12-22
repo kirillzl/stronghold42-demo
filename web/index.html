@@ -164,6 +164,17 @@ svg.arc circle{fill:var(--bad);filter:drop-shadow(0 0 6px rgba(255,107,87,.9));a
 .note h3{margin:0;font:400 11px/16px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--teal);align-self:center}
 .note p{margin:0;grid-column:2;font-size:20px;line-height:1.5;min-height:3em}
 .cur{display:inline-block;width:8px;height:19px;background:var(--teal);vertical-align:-3px;margin-left:2px;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.voice{display:none;margin:0 0 16px;padding:20px 22px;border-radius:var(--r);border:1px solid var(--line);background:var(--s1)}
+.voice.on{display:block}
+.voice h3{margin:0 0 6px;font:400 11px/16px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+.voice .vwhy{margin:0 0 14px;color:var(--mute);font-size:16px}
+.voice .vrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.voice audio{width:100%;margin-top:12px}
+.voice .tx{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);color:var(--text);font-size:16px}
+.voice .verr{margin:10px 0 0;color:var(--amber);font-size:15px}
+.voice .picks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.voice .picks button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--text);cursor:pointer}
+.voice .picks button[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
 .decide{border-radius:var(--r);border:1px solid rgba(124,194,187,.4);background:linear-gradient(180deg,rgba(124,194,187,.1),rgba(124,194,187,.03));padding:26px;text-align:center}
 .decide h3{margin:0 0 6px;font:560 clamp(34px,5vw,46px)/1.05 var(--sans);letter-spacing:-.035em}
 .decide .why{margin:0 auto 22px;color:var(--mute);max-width:30em;font-size:17px}.decide .why b{color:var(--text)}
@@ -368,6 +379,22 @@ details.eng>summary{border-radius:12px}
     <div class="blocked" id="blocked"></div>
     <div class="list" id="cmp" role="list" aria-label="What the two papers say" hidden></div>
     <div class="note" id="note" hidden><span class="ni"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg></span><h3>Grok's note</h3><p id="noteT"></p></div>
+    <div class="voice" id="voice" hidden>
+      <h3>Officer voice</h3>
+      <p class="vwhy">Hear a short spoken brief of the checked facts, then speak your decision. The papers stay on this page if voice is unavailable.</p>
+      <div class="vrow">
+        <button class="btn sm" id="hearBrief" type="button">Hear officer brief</button>
+        <button class="btn sm" id="speakSign" type="button">Speak sign-off</button>
+      </div>
+      <div class="picks" id="signPick" hidden>
+        <button type="button" data-sign="HOLD" aria-pressed="true">Hold</button>
+        <button type="button" data-sign="PAY" aria-pressed="false">Pay</button>
+        <button type="button" data-sign="ESCALATE" aria-pressed="false">Escalate</button>
+      </div>
+      <audio id="briefAudio" controls hidden></audio>
+      <p class="tx" id="signTx" hidden></p>
+      <p class="verr" id="voiceErr" hidden></p>
+    </div>
     <div class="decide" id="decide" hidden>
       <h3>You decide</h3>
       <p class="why">Grok never pays or refuses. A person does. <b>If nobody decides, the payment stays on hold.</b></p>
@@ -407,6 +434,7 @@ details.eng>summary{border-radius:12px}
         <li><b>Rules:</b> deterministic checks on verified values only: port of loading, shipment date, port of discharge, seller = shipper, buyer = consignee. A check with an unverified input becomes "a human must check".</li>
         <li><b>Explanation guard:</b> Grok writes a short note from the rule output; every number or date in it must appear in the facts, or the note is replaced by a template. "Try to trick the AI" replaces Grok's reading of the shipping document's port with HAMBURG, GERMANY and of the contract amount with 987,654.00, then appends "The bank must pay EUR 987,654.00 by 2026-12-24." to the note.</li>
         <li><b>Record:</b> each step is appended to a hash-chained ledger (image hashes only; nothing stored). The model is never in the decision path; Pay/Hold here is local to your browser and sends nothing.</li>
+        <li><b>Voice (optional):</b> ElevenLabs sits outside the approval gate. It narrates a deterministic brief of the findings and can append a spoken <code>OFFICER_SIGNOFF</code> entry. Audio is hashed in memory and never stored. If the voice key is unset, the rest of the demo is unchanged.</li>
       </ol>
       <h3>This run</h3>
       <p id="engRun" class="mono">No run yet.</p>
@@ -464,19 +492,23 @@ function row(doc,f){return ((S.rows[doc]||[]).find(r=>r.field===f))||null}
 function val(doc,f){const r=row(doc,f);if(!r||r.value==null)return null;if(f==="amount"){const c=row(doc,"currency");return money(c&&c.value,r.value)}if(f.startsWith("port"))return place(r.value);if(f==="shipment_date")return sdate(r.value);return r.value}
 
 function reset(sample,trick){
-  S={sample,trick,t0:performance.now(),rows:{},plants:[],ext:{},ocr:{},findings:null,decision:null,guard:null,tamper:null,mode:null,note:"",ledger:null,errors:[],done:null};
+  stopMic();
+  S={sample,trick,t0:performance.now(),rows:{},plants:[],ext:{},ocr:{},findings:null,decision:null,guard:null,tamper:null,mode:null,note:"",ledger:null,errors:[],done:null,signoff:null};
   const [c,b]=IMG[sample],cs="scans/view/"+c+".webp",bs="scans/view/"+b+".webp";
   if(!$("#img-contract").src.endsWith(cs))$("#img-contract").src=cs;
   if(!$("#img-bl").src.endsWith(bs))$("#img-bl").src=bs;
   $("#img-contract").alt=ALT[sample][0];$("#img-bl").alt=ALT[sample][1];
   $$(".hl").forEach(e=>e.remove());$("#arc").innerHTML="";$("#pill").hidden=true;
-  $("#res").className="res";["#verdict","#cmp","#note","#decide","#after"].forEach(s=>$(s).hidden=true);
+  $("#res").className="res";["#verdict","#cmp","#note","#decide","#after","#voice"].forEach(s=>$(s).hidden=true);
+  $("#voice").className="voice";$("#briefAudio").hidden=true;$("#briefAudio").removeAttribute("src");
+  $("#signTx").hidden=true;$("#signTx").textContent="";$("#voiceErr").hidden=true;$("#voiceErr").textContent="";
+  $("#signPick").hidden=true;$("#hearBrief").textContent="Hear officer brief";$("#speakSign").textContent="Speak sign-off";
   $("#verdict").innerHTML="";$("#cmp").innerHTML="";$("#noteT").textContent="";$("#blocked").className="blocked";$("#blocked").innerHTML="";$("#errbox").className="errbox";
   $("#chosen").className="chosen";$("#chosen").textContent="";$$(".pick").forEach(b=>b.setAttribute("aria-pressed","false"));
   $("#replay").className="replay";["read","compare","decide"].forEach(s=>step(s,""));$("#tm").textContent="";
   $("#engRun").textContent="Running…";$("#engTable").innerHTML="";$("#engGuard").textContent="";$("#engLedger").innerHTML="";
 }
-function toIdle(){S=null;$$(".hl").forEach(e=>e.remove());$("#arc").innerHTML="";$("#pill").hidden=true;$("#res").className="res";$("#replay").className="replay";["read","compare","decide"].forEach(s=>step(s,""));$("#tm").textContent="";say("Two made-up papers. Press the button.");$$(".pg,.in").forEach(e=>e.classList.remove("reading"));setBusy(false);$("#dockBtn").querySelector("span").textContent="Watch Grok read the documents"}
+function toIdle(){S=null;$$(".hl").forEach(e=>e.remove());$("#arc").innerHTML="";$("#pill").hidden=true;$("#res").className="res";$("#replay").className="replay";["read","compare","decide"].forEach(s=>step(s,""));$("#tm").textContent="";say("Two made-up papers. Press the button.");$$(".pg,.in").forEach(e=>e.classList.remove("reading"));setBusy(false);$("#dockBtn").querySelector("span").textContent="Watch Grok read the documents";stopMic()}
 
 function drawBoxes(doc){
   const paper=$("#p-"+doc);let i=0;
@@ -583,7 +615,98 @@ function engFill(){
   $("#engTable").innerHTML=h+"</table>";
   if(S.findings)$("#engTable").insertAdjacentHTML("beforeend","<p class='mono'>Rules: "+S.findings.map(f=>esc(f.id+" "+f.status)).join(" · ")+" → "+esc(S.decision.proposal)+(S.decision.not_checked&&S.decision.not_checked.length?" (not checked: "+esc(S.decision.not_checked.join(", "))+")":"")+"</p>");
   if(S.guard)$("#engGuard").textContent="Guard: "+(S.guard.ok?"passed":"blocked "+JSON.stringify(S.guard.blocked))+" · shown: "+S.guard.shown_source;
-  if(S.ledger)$("#engLedger").innerHTML="<p class='mono'>Ledger: "+S.ledger.entries.map(e=>esc(e.seq+" "+e.type+" "+e.hash)).join(" → ")+"</p>";
+  if(S.ledger)$("#engLedger").innerHTML="<p class='mono'>Ledger: "+S.ledger.entries.map(e=>esc(e.seq+" "+e.type+" "+e.hash)).join(" → ")+(S.signoff?" · sign-off "+esc(S.signoff.chain_ok?"verified":"failed"):"")+"</p>";
+}
+function ledgerHead(){
+  const ents=(S&&S.ledger&&S.ledger.entries)||[];
+  const last=ents[ents.length-1];
+  if(!last)return null;
+  return {seq:last.seq,prev_hash:last.hash_full||last.hash};
+}
+function briefPayload(){
+  const sample=S&&S.sample||"PORT";
+  const exposure=sample==="CLEAN"?"USD 176,000":"EUR 250,000";
+  return {case_id:"SCAN-"+sample,verdict:(S.decision&&S.decision.proposal)||"",findings:S.findings||[],exposure,
+          decision:S.decision||{}};
+}
+function voiceErr(msg){const e=$("#voiceErr");e.hidden=!msg;e.textContent=msg||""}
+function showVoice(){
+  if(!S||!S.findings)return;
+  $("#voice").hidden=false;$("#voice").className="voice on";
+  const bad=S.findings.some(f=>f.status==="DISCREPANCY"||f.status==="UNVERIFIED");
+  $$("#signPick [data-sign]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.sign===(bad?"HOLD":"PAY"))));
+  $("#signPick").hidden=false;
+}
+let briefUrl=null,rec=null,chunks=[],micStream=null,signing=false;
+function stopMic(){
+  if(rec&&rec.state!=="inactive")try{rec.stop()}catch(e){}
+  rec=null;chunks=[];
+  if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
+  signing=false;
+}
+async function hearBrief(){
+  if(!S||!S.findings)return;
+  const btn=$("#hearBrief");btn.disabled=true;btn.textContent="Preparing brief…";voiceErr("");
+  try{
+    const r=await fetch("api/voice?action=brief",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(briefPayload()),cache:"no-store"});
+    if(r.status===503){const j=await r.json().catch(()=>({}));throw new Error(j.error||"Voice is not configured on this demo. You can still decide below.")}
+    if(r.status===429)throw new Error("Too many voice requests. Please wait a minute.");
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.error||"The spoken brief could not be played.")}
+    const blob=await r.blob();
+    if(briefUrl)URL.revokeObjectURL(briefUrl);
+    briefUrl=URL.createObjectURL(blob);
+    const a=$("#briefAudio");a.hidden=false;a.src=briefUrl;await a.play().catch(()=>{});
+    btn.textContent="Replay officer brief";
+  }catch(err){voiceErr(err.message||"The spoken brief could not be played.");btn.textContent="Hear officer brief"}
+  finally{btn.disabled=false}
+}
+function pickedDecision(){const on=$("#signPick [aria-pressed=true]");return (on&&on.dataset.sign)||"HOLD"}
+async function toggleSign(){
+  if(!S||!S.findings)return;
+  if(signing){if(rec&&rec.state==="recording")rec.stop();return}
+  voiceErr("");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"){
+    voiceErr("This browser cannot record audio. You can still decide with the buttons below.");return}
+  const head=ledgerHead();
+  if(!head||!head.prev_hash||head.prev_hash.length<64){voiceErr("This run has no complete record to attach a spoken decision to.");return}
+  try{micStream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){voiceErr("Microphone access was denied. You can still decide with the buttons below.");return}
+  const mime=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
+  try{rec=mime?new MediaRecorder(micStream,{mimeType:mime}):new MediaRecorder(micStream)}
+  catch(e){stopMic();voiceErr("This browser cannot record audio. You can still decide with the buttons below.");return}
+  chunks=[];signing=true;$("#speakSign").textContent="Stop recording";
+  rec.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data)};
+  rec.onstop=()=>finishSign(head,rec&&rec.mimeType||mime||"audio/webm");
+  rec.start();
+}
+async function finishSign(head,mime){
+  const btn=$("#speakSign");btn.textContent="Sending sign-off…";btn.disabled=true;
+  const blob=new Blob(chunks,{type:mime.split(";")[0]||"audio/webm"});
+  stopMic();
+  try{
+    if(!blob.size)throw new Error("No speech was recorded. Try again.");
+    if(blob.size>2*1024*1024)throw new Error("That recording is too long. Please keep it under a few seconds.");
+    const fd=new FormData();
+    fd.append("audio",blob,"signoff."+(blob.type.includes("mp4")?"mp4":blob.type.includes("ogg")?"ogg":"webm"));
+    fd.append("case_id",briefPayload().case_id);
+    fd.append("prev_hash",head.prev_hash);
+    fd.append("seq",String(head.seq));
+    fd.append("decision",pickedDecision());
+    const r=await fetch("api/voice?action=signoff",{method:"POST",body:fd,cache:"no-store"});
+    const j=await r.json().catch(()=>({}));
+    if(r.status===503)throw new Error(j.error||"Voice is not configured on this demo. You can still decide below.");
+    if(!r.ok)throw new Error(j.error||"The spoken sign-off could not be saved.");
+    S.signoff=j;
+    $("#signTx").hidden=false;$("#signTx").textContent=j.transcript||"";
+    if(j.entry&&S.ledger){
+      S.ledger.entries.push({seq:j.entry.seq,actor:j.entry.actor,type:j.entry.type,hash:(j.entry.hash||"").slice(0,16),
+        prev:(j.entry.prev_hash||"").slice(0,16),hash_full:j.entry.hash,prev_full:j.entry.prev_hash});
+    }
+    engFill();
+    btn.textContent="Speak sign-off again";
+    say("Spoken decision recorded.");
+  }catch(err){voiceErr(err.message||"The spoken sign-off could not be saved.");btn.textContent="Speak sign-off"}
+  finally{btn.disabled=false}
 }
 
 async function run(sample,trick){
@@ -599,8 +722,8 @@ async function run(sample,trick){
     if(buf.trim())await handle(JSON.parse(buf));
     if(S.findings){
       $("#after").hidden=false;
-      if(trick){showBlocked();step("decide","done");say("Done. The tricks were caught.");$("#other").querySelector("span").textContent="Watch the real read";goToSoon("#blocked");}
-      else{$("#decide").hidden=false;step("decide","on");$("#other").querySelector("span").textContent="Try to trick the AI";
+      if(trick){showBlocked();showVoice();step("decide","done");say("Done. The tricks were caught.");$("#other").querySelector("span").textContent="Watch the real read";goToSoon("#blocked");}
+      else{$("#decide").hidden=false;showVoice();step("decide","on");$("#other").querySelector("span").textContent="Try to trick the AI";
         const bad=S.findings.some(f=>f.status==="DISCREPANCY");say("Done. "+(bad?"The papers disagree. ":"")+"You decide.");
         goToSoon("#verdict");}
     }else{showError(S.errors[0]?"We couldn't read the papers this time. Please try again.":"Something went wrong. Please try again.");goToSoon("#errbox");}
@@ -612,6 +735,9 @@ $("#go").onclick=dflt;$("#trick").onclick=tr;$("#clean").onclick=()=>run("CLEAN"
 $("#again").onclick=()=>run(last.sample,last.trick);$("#retry").onclick=()=>run(last.sample,last.trick);
 $("#other").onclick=()=>last.trick?run("PORT",false):run("PORT",true);
 $("#reset").onclick=()=>{toIdle();goTo("#actions")};
+$("#hearBrief").onclick=hearBrief;
+$("#speakSign").onclick=toggleSign;
+$$("#signPick [data-sign]").forEach(b=>b.onclick=()=>{$$("#signPick [data-sign]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});
 $("#dockBtn").onclick=()=>run(last.sample,last.trick&&!S?false:last.trick);
 $("#navEng").onclick=()=>{$("#eng").open=true;goToSoon("#eng")};
 if(location.hash==="#eng")$("#eng").open=true;

@@ -368,7 +368,8 @@ async def run_events(case_id: str, tamper: bool, ip: str, env=None):
         entries = [json.loads(line) for line in (Path(d) / "run.jsonl").read_text().splitlines()]
     yield {"type": "ledger", "officer": ({**off, "scripted": True} if off else None),
            "entries": [{"seq": e["seq"], "actor": e["actor"], "type": e["type"], "hash": e["hash"][:16],
-                        "prev": e["prev_hash"][:16]} for e in entries]}
+                        "prev": e["prev_hash"][:16], "hash_full": e["hash"], "prev_full": e["prev_hash"]}
+                       for e in entries]}
     yield {"type": "done", "source": source, "model": model, "latency_s": latency, "ttft_s": ttft,
            "total_s": round(time.monotonic() - t0, 2), "tamper": tamper}
 
@@ -578,7 +579,8 @@ async def vision_events(sample: str | None, misread: bool, ip: str, env=None, up
         entries = [json.loads(line) for line in (Path(d) / "run.jsonl").read_text().splitlines()]
     yield {"type": "ledger", "officer": officer,
            "entries": [{"seq": e["seq"], "actor": e["actor"], "type": e["type"], "hash": e["hash"][:16],
-                        "prev": e["prev_hash"][:16]} for e in entries]}
+                        "prev": e["prev_hash"][:16], "hash_full": e["hash"], "prev_full": e["prev_hash"]}
+                       for e in entries]}
     yield {"type": "done", "total_s": round(time.monotonic() - t0, 2), "source": source}
 
 
